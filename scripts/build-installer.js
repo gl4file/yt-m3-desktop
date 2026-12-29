@@ -48,4 +48,7 @@ run(npmCmd, ['run', 'build'], path.join(root, 'installer'));
 
 if (!fs.existsSync(builtExe)) throw new Error(`Installer not found: ${builtExe}`);
 fs.copyFileSync(builtExe, finalExe);
+const finalName = `YT-Mod-M3-Setup.exe`;
+const finalReleaseExe = path.join(distDir, finalName);
+if (path.resolve(finalExe) !== path.resolve(finalReleaseExe)) fs.copyFileSync(finalExe, finalReleaseExe);
 console.log(`\nREADY: ${finalExe} (${Math.round(fs.statSync(finalExe).size / 1024 / 1024)} MB)`);

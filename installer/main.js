@@ -59,7 +59,9 @@ function shortcutPaths(mode) {
 function runPowerShell(script) {
   return new Promise((resolve, reject) => {
     const file = path.join(os.tmpdir(), `yt-m3-setup-${Date.now()}.ps1`);
-    fs.writeFileSync(file, script, 'utf8');
+    // Windows PowerShell 5.1 assumes ANSI without a BOM and breaks on Cyrillic
+    // paths; write UTF-8 BOM so the script parses correctly.
+    fs.writeFileSync(file, '\ufeff' + String(script), 'utf8');
     const child = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', file], { windowsHide: true });
     let err = '';
     child.stderr.on('data', (d) => { err += d.toString(); });
@@ -75,20 +77,38 @@ function psQuote(s) {
   return String(s).replace(/'/g, "''");
 }
 
-async function createShortcuts(targetDir, mode) {
-  const paths = shortcutPaths(mode);
+function shortcutScript(paths, targetDir) {
   const exe = path.join(targetDir, 'YT Mod M3.exe');
   const icon = path.join(targetDir, 'icon.ico');
   const uninstallBat = path.join(targetDir, 'uninstall.cmd');
-  await fsp.mkdir(path.dirname(paths.menu), { recursive: true });
-  const script = [
+  const mk = (linkPath, targetPath) =>
+    `$s = $ws.CreateShortcut('${psQuote(linkPath)}'); $s.TargetPath = '${psQuote(targetPath)}'; $s.WorkingDirectory = '${psQuote(path.dirname(targetPath))}'; $s.IconLocation = '${psQuote(icon)},0'; $s.Save()`;
+  return [
+    '$ErrorActionPreference = "Stop"',
     '$ws = New-Object -ComObject WScript.Shell',
     ...Object.values(paths).map((p) => `New-Item -ItemType Directory -Force -Path '${psQuote(path.dirname(p))}' | Out-Null`),
-    `$d = $ws.CreateShortcut('${psQuote(paths.desktop)}'); $d.TargetPath = '${psQuote(exe)}'; $d.IconLocation = '${psQuote(icon)},0'; $d.Save()`,
-    `$m = $ws.CreateShortcut('${psQuote(paths.menu)}'); $m.TargetPath = '${psQuote(exe)}'; $m.IconLocation = '${psQuote(icon)},0'; $m.Save()`,
-    `$u = $ws.CreateShortcut('${psQuote(paths.uninstall)}'); $u.TargetPath = '${psQuote(uninstallBat)}'; $u.IconLocation = '${psQuote(icon)},0'; $u.Save()`
+    mk(paths.desktop, exe),
+    mk(paths.menu, exe),
+    mk(paths.uninstall, uninstallBat)
   ].join('\r\n');
-  await runPowerShell(script);
+}
+
+function verifyShortcuts(paths) {
+  const missing = [];
+  for (const p of Object.values(paths)) {
+    if (!fs.existsSync(p)) missing.push(p);
+  }
+  return missing;
+}
+
+async function createShortcuts(targetDir, mode) {
+  const paths = shortcutPaths(mode);
+  await fsp.mkdir(path.dirname(paths.menu), { recursive: true });
+  await runPowerShell(shortcutScript(paths, targetDir));
+  const missing = verifyShortcuts(paths);
+  if (missing.length > 0) {
+    throw new Error(`Не удалось создать ярлыки: ${missing.join('; ')}`);
+  }
 }
 
 async function removeShortcuts(mode) {
@@ -127,6 +147,9 @@ async function doInstall(targetDir, mode, emit) {
   });
   const iconDst = path.join(targetDir, 'icon.ico');
   try { await fsp.copyFile(iconSrc, iconDst); } catch {}
+  if (!fs.existsSync(iconDst)) {
+    throw new Error('Не найден файл иконки приложения.');
+  }
   emit('progress', { pct: 86, label: 'Создание ярлыков…' });
   const uninstallBat = path.join(targetDir, 'uninstall.cmd');
   await fsp.writeFile(uninstallBat, [
