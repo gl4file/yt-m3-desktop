@@ -318,6 +318,11 @@ function detectButtonIconKey(btn) {
   const label = getActionLabel(btn);
   if (!label) return null;
   const has = (re) => re.test(label);
+  // Toggle buttons flip their aria-label to the undo verb when pressed:
+  // a pressed like reads "Больше не нравится" and a pressed dislike reads
+  // "Больше нравится" — the opposite glyph of what the words say.
+  if (has(/^больше не нравит|^больше не понравил|^(unlike|remove like|undo like)\b/)) return 'thumbUpPair';
+  if (has(/^больше нравит|^больше понравил/)) return 'thumbDownPair';
   if (has(/не нравится|дизлайк|dislike/)) return 'thumbDownPair';
   if (has(/нравится|лайк|\blike\b/)) return 'thumbUpPair';
   if (has(/приостановить|pause/)) return 'pause';
@@ -342,6 +347,7 @@ function detectButtonIconKey(btn) {
   if (has(/^создать|^create/)) return 'add';
   if (has(/настройки|settings/)) return 'settingsOutlined';
   if (has(/^закрыть|^\s*close\b/)) return 'close';
+  if (has(/субтитр|closed caption|\bcc\b/)) return 'subtitles';
   if (has(/изображение|image/)) return 'image';
   if (has(/опрос|poll/)) return 'poll';
   if (has(/викторин|quiz/)) return 'checklist';
@@ -446,7 +452,11 @@ const BUTTON_ICON_SELECTOR = [
   'ytd-simple-menu-header-renderer a',
   'ytd-simple-menu-header-renderer button',
   'ytd-live-chat-header-renderer button',
-  'ytd-live-chat-frame button'
+  'ytd-live-chat-frame button',
+  // Inline hover preview controls (mute with crossed-out speaker, captions)
+  'button.ytmMuteButtonButton',
+  'button.ytmClosedCaptioningButtonButton',
+  '.ytInlinePlayerControlsTopRightControls button'
 ].join(', ');
 
 function replaceButtonIconsWithM3() {
@@ -457,7 +467,20 @@ function replaceButtonIconsWithM3() {
     for (const stale of btn.querySelectorAll('.ytSpecButtonShapeNextSecondaryIcon svg.m3-yt-icon')) {
       stale.remove();
     }
-    let key = detectButtonIconKey(btn);
+    // Structure beats the aria-label for like/dislike: YouTube flips that
+    // label to the undo verb on press ("Больше не нравится" on a liked
+    // comment), which re-detects as the opposite thumb. The view-model
+    // wrapper never changes, so trust it when present.
+    let key = null;
+    if (btn.closest('like-button-view-model')) key = 'thumbUpPair';
+    else if (btn.closest('dislike-button-view-model')) key = 'thumbDownPair';
+    else if (btn.matches('.ytmMuteButtonButton')) {
+      // The label names the action ("Включить звук" = currently muted), not
+      // the visible state, so invert it to show the matching speaker glyph.
+      key = /включить звук|unmute/i.test(getActionLabel(btn)) ? 'volumeOff' : 'volumeUp';
+    } else if (btn.matches('.ytmClosedCaptioningButtonButton')) {
+      key = 'subtitles';
+    } else key = detectButtonIconKey(btn);
     if (!key) continue;
     // Fullscreen quick actions use filled M3 glyphs to match the solid
     // player controls, instead of the outlined watch-page icons.
@@ -587,10 +610,31 @@ function scheduleIconSync() {
   });
 }
 
+// Clicking a video tile's "⋮" must never leave the notifications dropdown
+// open alongside the tile menu: close any other visible popup first, using
+// Polymer's own close() so its overlay manager stays in sync.
+function closeStalePopupsOnTileMenu(ev) {
+  const target = ev.target instanceof Element ? ev.target : null;
+  const btn = target ? target.closest('button, [role="button"]') : null;
+  if (!btn) return;
+  if (!btn.closest('ytd-rich-item-renderer, ytd-video-renderer, ytd-compact-video-renderer, yt-lockup-view-model, ytd-grid-video-renderer')) return;
+  const label = getActionLabel(btn);
+  if (!/^ещё|^еще|^more\b|другие действия|меню действий|more actions/i.test(label)) return;
+  for (const dd of document.querySelectorAll('tp-yt-iron-dropdown')) {
+    if (dd.getAttribute('aria-hidden') === 'true' || !dd.getClientRects().length) continue;
+    if (dd.contains(btn)) continue;
+    if (typeof dd.close === 'function') dd.close();
+    else dd.setAttribute('aria-hidden', 'true');
+  }
+}
+
 function ensureIconListeners() {
   if (iconListenersBound) return;
   iconListenersBound = true;
-  document.addEventListener('click', scheduleIconSync, true);
+  document.addEventListener('click', (ev) => {
+    try { closeStalePopupsOnTileMenu(ev); } catch {}
+    scheduleIconSync();
+  }, true);
   document.addEventListener('keydown', scheduleIconSync, true);
   document.addEventListener('fullscreenchange', scheduleIconSync, true);
 }
@@ -2219,6 +2263,36 @@ function buildCss(cfg) {
       html[data-m3-theme="material-you"] .ytp-button:not(.ytp-play-button) svg path { fill: ${onSurface} !important; }
       html[data-m3-theme="material-you"] .ytp-button:not(.ytp-play-button):hover { background-color: ${accentSolid} !important; color: ${onAccent} !important; }
       html[data-m3-theme="material-you"] .ytp-button:not(.ytp-play-button):hover svg path { fill: ${onAccent} !important; }
+      /* Inline hover preview: never paint hidden/background player buttons
+         with the watch-page surface (that was the grey halo on previews). */
+      html[data-m3-theme="material-you"] #inline-preview-player .ytp-button:not(.ytp-play-button),
+      html[data-m3-theme="material-you"] .html5-video-player.ytp-hide-controls .ytp-button:not(.ytp-play-button) {
+        background-color: transparent !important;
+        background-image: none !important;
+      }
+      /* Inline preview top-right controls (mute + captions): solid M3 circular
+         pills with our glyphs instead of YouTube's white crossed-out speaker. */
+      html[data-m3-theme="material-you"] .ytInlinePlayerControlsTopRightControlsCircleButton {
+        background-color: ${cardHover} !important;
+        background-image: none !important;
+        border-radius: 999px !important;
+        color: ${onSurface} !important;
+      }
+      html[data-m3-theme="material-you"] button.ytmMuteButtonButton,
+      html[data-m3-theme="material-you"] button.ytmClosedCaptioningButtonButton {
+        color: ${onSurface} !important;
+      }
+      html[data-m3-theme="material-you"] .ytInlinePlayerControlsTopRightControlsCircleButton:hover {
+        background-color: ${accentSolid} !important;
+        color: ${onAccent} !important;
+      }
+      html[data-m3-theme="material-you"] button.ytmMuteButtonButton svg.m3-yt-icon,
+      html[data-m3-theme="material-you"] button.ytmClosedCaptioningButtonButton svg.m3-yt-icon {
+        display: block !important;
+        width: 24px !important;
+        height: 24px !important;
+        fill: currentColor !important;
+      }
       html[data-m3-theme="material-you"] .ytp-left-controls {
         align-items: center !important;
       }

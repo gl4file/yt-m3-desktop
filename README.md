@@ -12,6 +12,10 @@ YouTube в теме **Material You (Material Design 3)** — Electron-обёрт
 
 ![Скриншот плеера](build/readme-player.png)
 
+![Скриншот Shorts](build/readme-shorts.png)
+
+> Все скриншоты сняты в самом моде; названия, авторы, кадры и аватарки заменены на нейтральные Material You плашки.
+
 ## Скачать (Windows)
 
 Готовый установщик — в разделе [**Releases**](https://github.com/gl4file/yt-m3-desktop/releases): файл `YT-Mod-M3-Setup.exe`. Установщик полностью оформлен в Material You: тёмная поверхность, акцентная кнопка, выбор области установки и папки, прогресс и запуск приложения после установки.
@@ -23,7 +27,7 @@ npm install
 npm run dist:win
 ```
 
-Сборка создаёт кастомный Material You установщик в `dist\` (`YT Mod M3 Installer 1.0.1.exe`).
+Сборка создаёт кастомный Material You установщик в `dist\` (`YT Mod M3 Installer 1.0.2.exe`).
 
 ## Запуск из исходников
 
