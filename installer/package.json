@@ -1,0 +1,35 @@
+{
+  "name": "yt-mod-m3-setup",
+  "version": "1.0.0",
+  "description": "Material You installer for YT Mod M3",
+  "main": "main.js",
+  "private": true,
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "^25.1.8"
+  },
+  "scripts": {
+    "build": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.ytm3desktop.setup",
+    "productName": "YT Mod M3 Setup",
+    "asar": true,
+    "win": {
+      "target": "portable",
+      "icon": "../build/icon.ico"
+    },
+    "portable": {
+      "artifactName": "YT Mod M3 Setup ${version}.exe",
+      "requestExecutionLevel": "user"
+    },
+    "directories": {
+      "output": "../dist/setup",
+      "buildResources": "../build"
+    },
+    "extraResources": [
+      { "from": "../dist/win-unpacked", "to": "payload", "filter": ["**/*"] },
+      { "from": "../build/icon.ico", "to": "icon.ico" }
+    ]
+  }
+}
