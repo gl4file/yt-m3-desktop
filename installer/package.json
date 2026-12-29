@@ -1,13 +1,13 @@
 {
   "name": "yt-mod-m3-setup",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Material You installer for YT Mod M3",
   "license": "Apache-2.0",
   "main": "main.js",
   "private": true,
   "devDependencies": {
-    "electron": "33.4.11",
-    "electron-builder": "^25.1.8"
+    "electron": "^44.13.3",
+    "electron-builder": "^26.18.0"
   },
   "scripts": {
     "build": "electron-builder --win portable"
@@ -19,10 +19,12 @@
     "win": {
       "target": "portable",
       "icon": "../build/icon.ico",
-      "certificateSubjectName": "YT Mod M3",
-      "signingHashAlgorithms": ["sha256"],
-      "rfc3161TimeStampServer": "http://timestamp.digicert.com",
-      "sign": "../scripts/sign-release.js"
+      "signtoolOptions": {
+        "certificateSubjectName": "YT Mod M3",
+        "signingHashAlgorithms": ["sha256"],
+        "rfc3161TimeStampServer": "http://timestamp.digicert.com",
+        "sign": "sign-release.js"
+      }
     },
     "portable": {
       "artifactName": "YT Mod M3 Setup ${version}.exe",
@@ -32,9 +34,20 @@
       "output": "../dist/setup",
       "buildResources": "../build"
     },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "renderer.js",
+      "styles.css",
+      "sign-release.js",
+      "package.json"
+    ],
     "extraResources": [
-      { "from": "../dist/win-unpacked", "to": "payload", "filter": ["**/*"] },
-      { "from": "../build/icon.ico", "to": "icon.ico" }
+      { "from": "../dist/win-unpacked", "to": "payload", "filter": ["**/*", "!LICENSES.chromium.html"] },
+      { "from": "../build/icon.ico", "to": "icon.ico" },
+      { "from": "../build/icon.ico", "to": "payload/icon.ico" },
+      { "from": "../LICENSE", "to": "payload/LICENSE" }
     ]
   }
 }

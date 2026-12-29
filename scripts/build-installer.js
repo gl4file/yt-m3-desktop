@@ -47,8 +47,13 @@ run(npmCmd, ['run', 'dist:payload'], root);
 run(npmCmd, ['run', 'build'], path.join(root, 'installer'));
 
 if (!fs.existsSync(builtExe)) throw new Error(`Installer not found: ${builtExe}`);
-fs.copyFileSync(builtExe, finalExe);
+// Move instead of copying the 120+ MB installer: the build disk may be nearly
+// full, and a second identical copy would only waste space.
+try { fs.unlinkSync(finalExe); } catch {}
+try { fs.unlinkSync(path.join(distDir, 'YT-Mod-M3-Setup.exe')); } catch {}
+fs.linkSync(builtExe, finalExe);
+fs.unlinkSync(builtExe);
 const finalName = `YT-Mod-M3-Setup.exe`;
 const finalReleaseExe = path.join(distDir, finalName);
-if (path.resolve(finalExe) !== path.resolve(finalReleaseExe)) fs.copyFileSync(finalExe, finalReleaseExe);
+fs.linkSync(finalExe, finalReleaseExe);
 console.log(`\nREADY: ${finalExe} (${Math.round(fs.statSync(finalExe).size / 1024 / 1024)} MB)`);

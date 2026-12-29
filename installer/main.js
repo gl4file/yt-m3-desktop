@@ -111,6 +111,28 @@ async function createShortcuts(targetDir, mode) {
   }
 }
 
+async function createDesktopShortcut(targetDir) {
+  const paths = shortcutPaths('user');
+  await tryCreateShortcut(paths.desktop, path.join(targetDir, 'YT Mod M3.exe'), targetDir);
+  if (!fs.existsSync(paths.desktop)) {
+    throw new Error(`Не удалось создать ярлык на рабочем столе: ${paths.desktop}`);
+  }
+}
+
+async function tryCreateShortcut(linkPath, targetPath, workingDir) {
+  const script = [
+    '$ErrorActionPreference = "Stop"',
+    '$ws = New-Object -ComObject WScript.Shell',
+    `New-Item -ItemType Directory -Force -Path '${psQuote(path.dirname(linkPath))}' | Out-Null`,
+    `$s = $ws.CreateShortcut('${psQuote(linkPath)}')`,
+    `$s.TargetPath = '${psQuote(targetPath)}'`,
+    `$s.WorkingDirectory = '${psQuote(workingDir)}'`,
+    `$s.IconLocation = '${psQuote(path.join(workingDir, 'icon.ico'))},0'`,
+    '$s.Save()'
+  ].join('\r\n');
+  await runPowerShell(script);
+}
+
 async function removeShortcuts(mode) {
   const paths = shortcutPaths(mode);
   for (const p of Object.values(paths)) {
@@ -122,14 +144,22 @@ async function removeShortcuts(mode) {
 async function copyDir(src, dst, onProgress) {
   await fsp.mkdir(dst, { recursive: true });
   const entries = await fsp.readdir(src, { withFileTypes: true });
+  const total = entries.reduce((sum, entry) => sum + (entry.isDirectory() ? 1 : 1), 0);
   let done = 0;
   for (const entry of entries) {
     const from = path.join(src, entry.name);
     const to = path.join(dst, entry.name);
-    if (entry.isDirectory()) await copyDir(from, to, onProgress);
-    else await fsp.copyFile(from, to);
+    if (entry.isDirectory()) {
+      await copyDir(from, to, null);
+    } else {
+      try {
+        await fsp.link(from, to);
+      } catch {
+        await fsp.copyFile(from, to);
+      }
+    }
     done++;
-    if (onProgress) onProgress(done, entries.length);
+    if (onProgress) onProgress(done, Math.max(1, total));
   }
 }
 
@@ -159,6 +189,7 @@ async function doInstall(targetDir, mode, emit) {
   try { await createShortcuts(targetDir, mode); } catch (e) {
     emit('warn', `Ярлыки не созданы: ${e.message}`);
   }
+  await createDesktopShortcut(targetDir);
   emit('progress', { pct: 100, label: 'Установка завершена' });
 }
 

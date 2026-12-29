@@ -8,6 +8,10 @@ YouTube в теме **Material You (Material Design 3)** — Electron-обёрт
 
 ![Скриншот мода](build/readme-screenshot.png)
 
+![Скриншот настроек мода](build/readme-settings.png)
+
+![Скриншот плеера](build/readme-player.png)
+
 ## Скачать (Windows)
 
 Готовый установщик — в разделе [**Releases**](https://github.com/gl4file/yt-m3-desktop/releases): файл `YT-Mod-M3-Setup.exe`. Установщик полностью оформлен в Material You: тёмная поверхность, акцентная кнопка, выбор области установки и папки, прогресс и запуск приложения после установки.
@@ -19,7 +23,7 @@ npm install
 npm run dist:win
 ```
 
-Сборка создаёт кастомный Material You установщик в `dist\` (`YT Mod M3 Installer 1.0.0.exe`).
+Сборка создаёт кастомный Material You установщик в `dist\` (`YT Mod M3 Installer 1.0.1.exe`).
 
 ## Запуск из исходников
 
@@ -28,7 +32,7 @@ npm install
 npm start
 ```
 
-- Electron 33.4.9 (в `node_modules` после установки зависимостей).
+- Electron 44.13.3 (в `node_modules` после установки зависимостей).
 - Для отладки живого окна можно включить CDP: `$env:YT_M3_REMOTE_DEBUG='9223'; npm start`.
 
 ## Проверки
