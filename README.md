@@ -1,2 +1,51 @@
-# yt-m3-desktop
-YouTube в теме Material You (Material Design 3) — Electron-обёртка со своим Drawer, отдельной страницей настроек и локальной системой плагинов.
+<p align="center">
+  <img src="build/icon.png" width="112" alt="YT Mod M3 icon">
+</p>
+
+# YT Mod M3
+
+YouTube в теме **Material You (Material Design 3)** — Electron-обёртка со своим Drawer настроек, отдельной страницей `settings.html` и локальной системой плагинов (`plugins/*.js|css`, API в [`plugins/AI_PLUGIN_GUIDE.md`](plugins/AI_PLUGIN_GUIDE.md)).
+
+![Скриншот мода](build/readme-screenshot.png)
+
+## Скачать (Windows)
+
+Готовый установщик — в разделе [**Releases**](https://github.com/gl4file/yt-m3-desktop/releases): файл `YT-Mod-M3-Setup.exe`. Установщик полностью оформлен в Material You: тёмная поверхность, акцентная кнопка, выбор области установки и папки, прогресс и запуск приложения после установки.
+
+Или собрать из исходников:
+
+```powershell
+npm install
+npm run dist:win
+```
+
+Сборка создаёт кастомный Material You установщик в `dist\` (`YT Mod M3 Installer 1.0.0.exe`).
+
+## Запуск из исходников
+
+```powershell
+npm install
+npm start
+```
+
+- Electron 33.4.9 (в `node_modules` после установки зависимостей).
+- Для отладки живого окна можно включить CDP: `$env:YT_M3_REMOTE_DEBUG='9223'; npm start`.
+
+## Что внутри
+
+- **Темы:** Material You и Default; тёмный/светлый режим; акцентные палитры; форма аватара; радиусы углов; `reduceMotion`.
+- **Drawer мода:** настройки в самом YouTube (кнопки «Мод» и «Плагины» в рейле).
+- **Адблокер:** сетевые запросы к рекламным хостам, чистка ленты и предложений, перехват `youtubei/v1/player` с удалением `adPlacements`, скрытие рекламных оверлеев в плеере.
+- **Иконки Material You** вместо нативных YouTube: мастерхед, гайд, действия под видео, плеер, поиск, Shorts, уведомления и ниспадающие меню.
+- **Прогресс/скраббер в плеере** всегда в акценте мода (не красный), включая hover-превью и seek-индикатор.
+- **Плагины:** положите `.js` или `.css` в папку `plugins/` — JS-плагин экспортирует `register(api)` и возвращает функцию очистки.
+
+## Структура
+
+- `main.js` — Electron main, конфиг, список плагинов, CDP и адблокер захвата ответов.
+- `preload.js` — тема Material You, иконки, Drawer, плеер и чистка рекламы.
+- `settings.html` — отдельная страница настроек (общий конфиг с Drawer).
+- `installer/` — кастомный Material You мастер установки (Electron).
+- `scripts/build-installer.js` — сборка payload + установщика.
+- `build/` — иконка приложения и графика установщика.
+- `plugins/` — локальные плагины и руководство по API.
