@@ -1,5 +1,11 @@
 const { contextBridge, ipcRenderer } = require('electron');
-const { loadPluginSource, resolvePluginHandler } = require('./lib/plugin-sandbox.js');
+const {
+  PLUGIN_API_VERSION,
+  checkPluginApiVersion,
+  loadPluginSource,
+  resolvePluginHandler
+} = require('./lib/plugin-sandbox.js');
+const { queryAll, queryOne, selectorFor, selectorHealth } = require('./lib/selectors.js');
 const {
   AVATAR_SHAPES,
   PALETTES,
@@ -430,8 +436,9 @@ function pickButtonIconHost(btn) {
 }
 
 const BUTTON_ICON_SELECTOR = [
-  'ytd-masthead button',
-  'ytd-masthead a[role="button"]',
+  `:is(${selectorFor('masthead')}) button`,
+  `:is(${selectorFor('masthead')}) a[role="button"]`,
+  selectorFor('notificationsButton'),
   'ytd-watch-metadata #actions button',
   'ytd-watch-metadata #actions a',
   'ytd-watch-metadata #subscribe-button button',
@@ -620,7 +627,7 @@ function closeStalePopupsOnTileMenu(ev) {
   if (!btn.closest('ytd-rich-item-renderer, ytd-video-renderer, ytd-compact-video-renderer, yt-lockup-view-model, ytd-grid-video-renderer')) return;
   const label = getActionLabel(btn);
   if (!/^ещё|^еще|^more\b|другие действия|меню действий|more actions/i.test(label)) return;
-  for (const dd of document.querySelectorAll('tp-yt-iron-dropdown')) {
+  for (const dd of queryAll(document, 'ironDropdown')) {
     if (dd.getAttribute('aria-hidden') === 'true' || !dd.getClientRects().length) continue;
     if (dd.contains(btn)) continue;
     if (typeof dd.close === 'function') dd.close();
@@ -765,7 +772,7 @@ function ensureSheetObserver() {
   if (!container) return;
   sheetObserver = new MutationObserver(() => {
     if (currentCfg.theme !== 'material-you' || currentCfg.reduceMotion) return;
-    for (const dd of container.querySelectorAll('tp-yt-iron-dropdown')) {
+    for (const dd of queryAll(container, 'ironDropdown')) {
       const closing = dd.getAttribute('aria-hidden') === 'true';
       if (closing && !dd.classList.contains('m3-sheet-closing')) {
         dd.classList.add('m3-sheet-closing');
@@ -2725,9 +2732,20 @@ function buildCss(cfg) {
     .m3-plugin-meta{display:flex;flex-direction:column;gap:2px;min-width:0}
     .m3-plugin-name{font-size:13px;font-weight:600;word-break:break-all}
     .m3-plugin-sub{font-size:11px;opacity:.72}
-    .m3-actions{display:flex;gap:8px;margin-bottom:12px}
+    .m3-plugin-status{font-size:11px;margin-top:3px;opacity:.85;word-break:break-word}
+    .m3-plugin-status.is-error{color:${isLight ? '#9A2B1E' : '#F2B8B5'};opacity:1}
+    .m3-plugin-error{border:1px solid ${isLight ? 'rgba(154,43,30,.4)' : 'rgba(242,184,181,.45)'}}
+    .m3-plugin-summary{font-size:12px;font-weight:600;padding:0 4px 10px;opacity:.85}
+    .m3-warn{
+      padding:12px 14px;margin:0 0 12px;border-radius:${rCard}px;
+      background:${tertiaryContainer};color:${onSurface};font-size:12px;line-height:1.45;
+      border:1px solid ${isLight ? 'rgba(0,0,0,.14)' : `hsla(${h}, 55%, 65%, 0.28)`};
+    }
+    .m3-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
     .m3-btn{border:0;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:600;background:${primaryContainer};color:${onSurface};cursor:pointer}
     .m3-btn:hover{background:${accentSolid};color:${onAccent}}
+    #${DRAWER_PLUG_ID} .m3-btn:focus-visible,
+    #${DRAWER_PLUG_ID} input[type="checkbox"]:focus-visible{outline:2px solid ${accentSolid}!important;outline-offset:2px!important}
 
     input[type="checkbox"]{appearance:none;-webkit-appearance:none;width:48px;height:26px;border-radius:999px;background:${isLight ? 'rgba(0,0,0,.22)' : 'rgba(255,255,255,.22)'};position:relative;cursor:pointer;flex:0 0 auto}
     input[type="checkbox"]::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform 160ms ease}
@@ -2752,16 +2770,39 @@ function unloadPlugin(id) {
   }
 }
 
+const pluginStatus = new Map();
+
 function applyPlugins(plugins) {
   currentPlugins = Array.isArray(plugins) ? plugins : [];
   const enabledIds = new Set();
+  const nextStatus = new Map();
 
   for (const p of currentPlugins) {
     if (!p.enabled) {
       unloadPlugin(p.id);
+      nextStatus.set(p.id, { state: 'off', message: 'Выключен' });
       continue;
     }
     enabledIds.add(p.id);
+
+    if (p.type === 'js') {
+      const apiCheck = checkPluginApiVersion(p.content);
+      if (!apiCheck.supported) {
+        unloadPlugin(p.id);
+        nextStatus.set(p.id, { state: 'error', message: apiCheck.reason, declared: apiCheck.declared });
+        console.error('PLUGIN_API_ERR:', p.id, apiCheck.reason);
+        continue;
+      }
+      nextStatus.set(p.id, {
+        state: 'ok',
+        message: apiCheck.declared === null
+          ? `API v${PLUGIN_API_VERSION} (не объявлена, совместим)`
+          : `API v${apiCheck.declared}`,
+        declared: apiCheck.declared
+      });
+    } else {
+      nextStatus.set(p.id, { state: 'ok', message: 'CSS' });
+    }
 
     if (p.type === 'css') {
       let styleEl = activePluginStyles.get(p.id);
@@ -2803,6 +2844,7 @@ function applyPlugins(plugins) {
       } catch (e) {
         console.error('PLUGIN_EXEC_ERR:', p.id, e);
         activePluginCleanups.set(p.id, () => {});
+        nextStatus.set(p.id, { state: 'error', message: String(e?.message || e) });
       }
     }
   }
@@ -2813,15 +2855,18 @@ function applyPlugins(plugins) {
   for (const id of [...activePluginStyles.keys()]) {
     if (!enabledIds.has(id)) unloadPlugin(id);
   }
+  for (const [id, st] of nextStatus) pluginStatus.set(id, st);
+  for (const id of [...pluginStatus.keys()]) {
+    if (!nextStatus.has(id)) pluginStatus.delete(id);
+  }
 
   renderPluginsDrawer();
 }
 
 function cleanFeedAds() {
   if (!currentCfg.hideAds || !document.body) return;
-  const cards = document.querySelectorAll(
-    'ytd-rich-item-renderer,ytd-rich-shelf-renderer,ytd-compact-video-renderer,yt-lockup-view-model,ytd-video-renderer'
-  );
+  const cards = queryAll(document, 'richItem')
+    .concat(queryAll(document, 'videoRenderer'), queryAll(document, 'richShelf'));
   for (const el of cards) {
     if (el.dataset.m3Ad === 'true') continue;
     const t = (el.textContent || '').trim();
@@ -3099,6 +3144,12 @@ function renderPluginsDrawer() {
   if (!list) return;
   list.replaceChildren();
 
+  const summary = document.createElement('div');
+  summary.className = 'm3-plugin-summary';
+  const enabledCount = currentPlugins.filter((p) => p.enabled).length;
+  summary.textContent = `API v${PLUGIN_API_VERSION} · ${enabledCount} из ${currentPlugins.length} включено`;
+  list.appendChild(summary);
+
   if (!currentPlugins.length) {
     const empty = document.createElement('div');
     empty.className = 'm3-row m3-row-col';
@@ -3108,8 +3159,9 @@ function renderPluginsDrawer() {
   }
 
   for (const p of currentPlugins) {
+    const st = pluginStatus.get(p.id) || { state: p.enabled ? 'ok' : 'off', message: '' };
     const row = document.createElement('label');
-    row.className = 'm3-row';
+    row.className = 'm3-row m3-plugin-row' + (st.state === 'error' ? ' m3-plugin-error' : '');
     const meta = document.createElement('div');
     meta.className = 'm3-plugin-meta';
     const name = document.createElement('span');
@@ -3117,12 +3169,26 @@ function renderPluginsDrawer() {
     name.textContent = p.name;
     const sub = document.createElement('span');
     sub.className = 'm3-plugin-sub';
-    sub.textContent = `${p.type.toUpperCase()} · ${p.source}`;
+    sub.textContent = `${p.type.toUpperCase()} · ${p.source === 'user' ? 'пользовательские' : 'в проекте'}`;
     meta.append(name, sub);
+
+    if (st.message) {
+      const status = document.createElement('span');
+      status.className = 'm3-plugin-status' + (st.state === 'error' ? ' is-error' : '');
+      status.textContent = st.state === 'error' ? `Ошибка: ${st.message}` : st.message;
+      meta.appendChild(status);
+    }
+    if (p.error) {
+      const readErr = document.createElement('span');
+      readErr.className = 'm3-plugin-status is-error';
+      readErr.textContent = `Чтение: ${p.error}`;
+      meta.appendChild(readErr);
+    }
 
     const toggle = document.createElement('input');
     toggle.type = 'checkbox';
     toggle.checked = Boolean(p.enabled);
+    toggle.setAttribute('aria-label', `Включить плагин ${p.name}`);
     toggle.onchange = () => {
       ipcRenderer.invoke('mod:setPluginEnabled', { id: p.id, enabled: toggle.checked }).then(applyPlugins);
     };
@@ -3294,13 +3360,26 @@ function ensureModUi() {
       closeBtn.onclick = closeDrawers;
       title.append(titleText, closeBtn);
 
+      // Explicit user-facing warning: node:vm is a guardrail, not a security boundary.
+      const warn = document.createElement('div');
+      warn.className = 'm3-warn';
+      warn.textContent =
+        'Внимание: node:vm — не граница безопасности. Плагины выполняются в процессе мода ' +
+        'и имеют доступ к странице YouTube. Включайте только плагины, исходник которых вы проверили.';
+
       const actions = document.createElement('div');
       actions.className = 'm3-actions';
       const openBtn = document.createElement('button');
       openBtn.type = 'button';
       openBtn.className = 'm3-btn';
-      openBtn.textContent = 'Открыть папку plugins';
+      openBtn.textContent = 'Папка проекта';
       openBtn.onclick = () => ipcRenderer.invoke('mod:openPluginsDir', 'project');
+
+      const openUserBtn = document.createElement('button');
+      openUserBtn.type = 'button';
+      openUserBtn.className = 'm3-btn';
+      openUserBtn.textContent = 'Мои плагины';
+      openUserBtn.onclick = () => ipcRenderer.invoke('mod:openPluginsDir', 'user');
 
       const refreshBtn = document.createElement('button');
       refreshBtn.type = 'button';
@@ -3308,12 +3387,12 @@ function ensureModUi() {
       refreshBtn.textContent = 'Обновить';
       refreshBtn.onclick = () => ipcRenderer.invoke('mod:getPlugins').then(applyPlugins);
 
-      actions.append(openBtn, refreshBtn);
+      actions.append(openBtn, openUserBtn, refreshBtn);
 
       const list = document.createElement('div');
       list.id = 'm3-plugins-list';
 
-      d.append(title, actions, list);
+      d.append(title, warn, actions, list);
       document.body.appendChild(d);
       renderPluginsDrawer();
     }
@@ -3377,6 +3456,8 @@ contextBridge.exposeInMainWorld('ytModApi', {
   getCfg: () => ipcRenderer.invoke('mod:getCfg'),
   setCfg: (patch) => ipcRenderer.send('mod:setCfg', patch),
   getAvatarShapes: () => AVATAR_SHAPES.map(({ id, label, path }) => ({ id, label, path })),
+  getPluginApiVersion: () => PLUGIN_API_VERSION,
+  getSelectorHealth: () => selectorHealth(document),
   getPlugins: () => ipcRenderer.invoke('mod:getPlugins'),
   setPluginEnabled: (id, enabled) => ipcRenderer.invoke('mod:setPluginEnabled', { id, enabled }),
   openPluginsDir: (target) => ipcRenderer.invoke('mod:openPluginsDir', target),

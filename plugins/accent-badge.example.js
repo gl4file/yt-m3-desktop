@@ -1,7 +1,9 @@
 // Example plugin: a small accent badge in the bottom-right corner.
 // Demonstrates createElement + textContent (no innerHTML) and a cleanup
 // that removes both the DOM node and the injected style.
+// @m3-api-version 1
 module.exports = function register(api) {
+  api.requireVersion(1);
   const cfg = api.getConfig();
   const removeStyle = api.addStyle(`
     .yt-m3-accent-badge {

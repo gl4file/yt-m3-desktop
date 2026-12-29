@@ -115,6 +115,16 @@
       animation: none !important;
       transition: none !important;
     }
+    .notice {
+      border: 1px solid rgba(168, 199, 250, .28);
+      background: #232b3e;
+      font-size: 12px;
+      line-height: 1.5;
+      cursor: default;
+      color: var(--fg);
+    }
+    .notice strong { font-size: 13px; }
+    .notice:hover { transform: none; }
   </style>
 </head>
 <body>
@@ -148,6 +158,11 @@
     <span>Отключить анимации (слабый ПК)</span>
     <input type="checkbox" id="motion">
   </label>
+
+  <div class="row row-col notice" role="note">
+    <strong>Плагины и безопасность · API v1</strong>
+    <span><code>node:vm</code> — не граница безопасности. Локальные плагины выполняются в процессе мода и имеют доступ к странице YouTube. Включайте только плагины, исходник которых вы проверили. Управление плагинами, версия API и статус загрузки — в Drawer «Плагины».</span>
+  </div>
 
   <script>
     const theme = document.getElementById('theme');

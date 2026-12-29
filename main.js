@@ -41,9 +41,11 @@ const AI_GUIDE_TEXT = `# YT Mod M3 — AI Plugin Guide
 
 Ты пишешь локальный плагин для Electron-клиента **YT Mod M3** (YouTube с Material Design 3 / Material You).
 
+> **Внимание:** \`node:vm\` — не граница безопасности. Плагины выполняются в процессе мода и имеют доступ к странице YouTube. Включайте только плагины, исходник которых вы проверили.
+
 ## Обязательные правила совместимости
 1. **Формат файлов**:
-   - JS-плагин: \`plugins/<name>.js\` (CommonJS).
+   - JS-плагин: \`plugins/<name>.js\` (CommonJS), в первой строке можно указать \`// @m3-api-version 1\`.
    - CSS-плагин: \`plugins/<name>.css\`.
 2. **Никакого \`innerHTML\` / \`outerHTML\` / \`document.write\`**: на YouTube включён строгий Trusted Types. Создавай DOM через \`document.createElement\` / \`createElementNS\` и текст через \`textContent\`.
 3. **Экспорт JS-плагина**:
@@ -52,7 +54,9 @@ const AI_GUIDE_TEXT = `# YT Mod M3 — AI Plugin Guide
      return () => {};
    };
    \`\`\`
-4. **Доступное API (\`api\`)**:
+4. **Доступное API (\`api\`) — версия 1**:
+   - \`api.version\` — текущая версия API (1).
+   - \`api.requireVersion(1)\` — проверка совместимости, бросает ошибку при несовпадении.
    - \`api.addStyle(cssText)\` — добавляет \`<style>\` и возвращает функцию удаления.
    - \`api.getConfig()\` — возвращает копию текущего конфига мода.
 `;

@@ -27,7 +27,7 @@ npm install
 npm run dist:win
 ```
 
-Сборка создаёт кастомный Material You установщик в `dist\` (`YT Mod M3 Installer 1.0.2.exe`).
+Сборка создаёт кастомный Material You установщик в `dist\` (`YT Mod M3 Installer 1.0.3.exe`).
 
 ## Запуск из исходников
 
@@ -55,7 +55,11 @@ npm test        # unit-тесты чистой логики (lib/pure.js, lib/ad
 - **Адблокер:** сетевые запросы к рекламным хостам, чистка ленты и предложений, перехват `youtubei/v1/player` с удалением `adPlacements`, скрытие рекламных оверлеев в плеере. Логика вынесена в [`lib/adblock.js`](lib/adblock.js) и покрыта тестами.
 - **Иконки Material You** вместо нативных YouTube: мастерхед, гайд, действия под видео, плеер, поиск, Shorts, уведомления и ниспадающие меню.
 - **Прогресс/скраббер в плеере** всегда в акценте мода (не красный), включая hover-превью и seek-индикатор.
-- **Плагины:** положите `.js` или `.css` в папку `plugins/` — JS-плагин экспортирует `register(api)` и возвращает функцию очистки. Примеры: [`plugins/hello-m3.example.js`](plugins/hello-m3.example.js), [`plugins/no-scrollbar.example.js`](plugins/no-scrollbar.example.js), [`plugins/accent-badge.example.js`](plugins/accent-badge.example.js).
+- **Плагины (API v1):** положите `.js` или `.css` в папку проекта `plugins/` или в `%APPDATA%\yt-m3-desktop\plugins`. JS-плагин объявляет `// @m3-api-version 1`, экспортирует `register(api)` и возвращает функцию очистки. Менеджер в Drawer «Плагины» показывает версию API, источник, статус и ошибки загрузки, позволяет включать/выключать плагины, открыть обе папки и обновить список. Примеры: [`plugins/hello-m3.example.js`](plugins/hello-m3.example.js), [`plugins/no-scrollbar.example.js`](plugins/no-scrollbar.example.js), [`plugins/accent-badge.example.js`](plugins/accent-badge.example.js).
+
+> **Важно про безопасность плагинов:** `node:vm` здесь **не граница безопасности**, а только защита от случайных ошибок (ограничение глобалов, запрет codegen, таймаут 2 с, версионирование API). Включённый плагин выполняется в процессе мода с доступом к странице YouTube и считается доверенным локальным кодом. Включайте только плагины, исходник которых вы проверили. Подробнее — [`SECURITY.md`](SECURITY.md).
+
+> **Про хрупкость интеграции:** мод опирается на DOM-селекторы YouTube. Все селекторы и резервные варианты собраны в [`lib/selectors.js`](lib/selectors.js); при баге после обновления YouTube приложите к issue результат `window.ytModApi.getSelectorHealth()` (или `npm run smoke:selectors`).
 
 ## Структура
 

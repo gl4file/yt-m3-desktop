@@ -1,6 +1,6 @@
 {
   "name": "yt-m3-desktop",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "YouTube wrapper with Material Design 3 settings, local plugins and anti-slop mod",
   "license": "Apache-2.0",
   "main": "main.js",
@@ -9,6 +9,7 @@
     "test": "node --test test/*.test.js",
     "check": "node scripts/check.js",
     "lint": "node scripts/check.js",
+    "smoke:selectors": "node scripts/smoke-selectors.js",
     "verify:signature": "node scripts/verify-signature.js",
     "dist:win": "node scripts/build-installer.js",
     "dist:payload": "electron-builder --win dir"

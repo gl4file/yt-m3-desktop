@@ -26,5 +26,8 @@ jobs:
       - name: Static check
         run: npm run check
 
+      - name: Selector registry health
+        run: npm run smoke:selectors
+
       - name: Unit tests
         run: npm test
