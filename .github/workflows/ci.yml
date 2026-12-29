@@ -3,6 +3,9 @@ name: CI
 on:
   push:
   pull_request:
+  schedule:
+    # Weekly guard against silent breakage from YouTube DOM changes.
+    - cron: '17 6 * * 1'
 
 jobs:
   check:

@@ -55,14 +55,20 @@ npm test        # unit-тесты чистой логики (lib/pure.js, lib/ad
 - `preload.js` — тема Material You, иконки, Drawer, плеер и чистка рекламы.
 - `lib/pure.js` — чистые помощники (палитры, радиусы, формы аватаров) без DOM.
 - `lib/adblock.js` — чистая логика адблокера (хосты, URL, вырезание adPlacements).
+- `lib/plugin-sandbox.js` — песочница JS-плагинов на `node:vm`.
+- `lib/selectors.js` — реестр селекторов YouTube в одном месте.
 - `settings.html` — отдельная страница настроек (общий конфиг с Drawer).
 - `installer/` — кастомный Material You мастер установки (Electron).
 - `scripts/build-installer.js`, `scripts/check.js` — сборка и статические проверки.
-- `docs/ARCHITECTURE.md`, `SECURITY.md` — архитектура и модель безопасности.
+- `docs/ARCHITECTURE.md`, `SECURITY.md`, `CONTRIBUTING.md` — архитектура, модель безопасности и процесс вклада.
 - `build/` — иконка приложения, скриншот и графика установщика.
 - `plugins/` — локальные плагины и руководство по API.
 - `test/` — unit-тесты чистой логики.
 
 ## Ошибки и безопасность
 
-Нашли баг? Создайте issue во вкладке [**Issues**](https://github.com/gl4file/yt-m3-desktop/issues): опишите тему/режим (Material You/Default, dark/light), шаги воспроизведения и приложите скриншот. По уязвимостям см. [`SECURITY.md`](SECURITY.md).
+Нашли баг? Создайте issue во вкладке [**Issues**](https://github.com/gl4file/yt-m3-desktop/issues) по шаблону Bug report: опишите тему/режим (Material You/Default, dark/light), шаги воспроизведения и приложите скриншот. По уязвимостям см. [`SECURITY.md`](SECURITY.md), по вкладу — [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## Лицензия
+
+Apache License 2.0 — см. [`LICENSE`](LICENSE).
