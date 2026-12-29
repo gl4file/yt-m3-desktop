@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Настройки YT Mod M3</title>
+  <style>
+    :root {
+      --bg: #121318;
+      --card: #1c1d24;
+      --fg: #e3e3e3;
+      --acc: #a8c7fa;
+      --ease: cubic-bezier(0.05, 0.7, 0.1, 1);
+      --dur: 210ms;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 18px;
+      background: var(--bg);
+      color: var(--fg);
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      border-radius: 18px;
+      background: var(--card);
+      transition: transform var(--dur) var(--ease), background-color var(--dur) var(--ease);
+      will-change: transform;
+    }
+    .row:hover { transform: translateY(-1px); }
+    .row:active { transform: scale(0.985); }
+    select, input[type="color"] {
+      border: 0;
+      border-radius: 10px;
+      background: #2b2d37;
+      color: var(--fg);
+      padding: 6px 10px;
+    }
+    input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--acc);
+      cursor: pointer;
+    }
+    .row-col {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .range-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+    }
+    .range-val {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #2b2d37;
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--acc);
+      cursor: pointer;
+    }
+    .shape-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      width: 100%;
+    }
+    .shape-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 4px;
+      border: 1.5px solid transparent;
+      border-radius: 10px;
+      background: #2b2d37;
+      color: var(--fg);
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .shape-btn svg {
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
+      display: block;
+    }
+    .shape-btn.active {
+      border-color: var(--acc);
+      color: var(--acc);
+    }
+    .shape-btn:focus-visible,
+    input[type="range"]:focus-visible {
+      outline: 2px solid var(--acc);
+      outline-offset: 2px;
+    }
+    html[data-m3-amoled="true"],
+    html[data-m3-amoled="true"] .row {
+      background: #000000;
+      border: 1px solid #222222;
+    }
+    html[data-m3-motion="true"],
+    html[data-m3-motion="true"] *,
+    html[data-m3-motion="true"] *::before,
+    html[data-m3-motion="true"] *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  </style>
+</head>
+<body>
+  <label class="row">
+    <span>Тема</span>
+    <select id="theme">
+      <option value="material-you">Material You</option>
+      <option value="default">Default</option>
+    </select>
+  </label>
+  <label class="row">
+    <span>Акцентный цвет</span>
+    <input type="color" id="accent" value="#a8c7fa">
+  </label>
+  <div class="row row-col">
+    <div class="range-head">
+      <span>Скругление углов</span>
+      <span class="range-val" id="cornerRadiusVal">70%</span>
+    </div>
+    <input type="range" id="cornerRadius" min="0" max="100" step="1" value="70" aria-label="Скругление углов">
+  </div>
+  <div class="row row-col">
+    <span>Форма аватара</span>
+    <div class="shape-grid" id="avatarShapeGrid"></div>
+  </div>
+  <label class="row">
+    <span>AMOLED (чистый чёрный)</span>
+    <input type="checkbox" id="amoled">
+  </label>
+  <label class="row">
+    <span>Отключить анимации (слабый ПК)</span>
+    <input type="checkbox" id="motion">
+  </label>
+
+  <script>
+    const theme = document.getElementById('theme');
+    const accent = document.getElementById('accent');
+    const cornerRadius = document.getElementById('cornerRadius');
+    const cornerRadiusVal = document.getElementById('cornerRadiusVal');
+    const avatarShapeGrid = document.getElementById('avatarShapeGrid');
+    const amoled = document.getElementById('amoled');
+    const motion = document.getElementById('motion');
+    const svgNs = 'http://www.w3.org/2000/svg';
+    let currentShape = 'circle';
+
+    const shapes = (window.ytModApi.getAvatarShapes && window.ytModApi.getAvatarShapes()) || [];
+    for (const s of shapes) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'shape-btn';
+      btn.dataset.shape = s.id;
+      btn.title = s.label;
+      btn.setAttribute('aria-label', s.label);
+      const svg = document.createElementNS(svgNs, 'svg');
+      svg.setAttribute('viewBox', '0 0 1 1');
+      svg.setAttribute('aria-hidden', 'true');
+      const p = document.createElementNS(svgNs, 'path');
+      p.setAttribute('d', s.path);
+      svg.appendChild(p);
+      btn.appendChild(svg);
+      btn.onclick = () => {
+        currentShape = s.id;
+        syncShapeButtons();
+        send();
+      };
+      avatarShapeGrid.appendChild(btn);
+    }
+
+    function syncShapeButtons() {
+      avatarShapeGrid.querySelectorAll('.shape-btn').forEach((btn) => {
+        const active = btn.dataset.shape === currentShape;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+    }
+
+    function paint(c) {
+      document.documentElement.dataset.m3Amoled = String(Boolean(c.amoled));
+      document.documentElement.dataset.m3Motion = String(Boolean(c.reduceMotion));
+      if (c.accent) {
+        document.documentElement.style.setProperty('--acc', c.accent);
+        accent.value = c.accent;
+      }
+      theme.value = c.theme || 'material-you';
+      const pct = Number.isFinite(Number(c.cornerRadiusPct)) ? Math.max(0, Math.min(100, Math.round(Number(c.cornerRadiusPct)))) : 70;
+      cornerRadius.value = String(pct);
+      cornerRadiusVal.textContent = pct + '%';
+      currentShape = c.avatarShape || 'circle';
+      syncShapeButtons();
+      amoled.checked = Boolean(c.amoled);
+      motion.checked = Boolean(c.reduceMotion);
+    }
+
+    window.ytModApi.getCfg().then(paint);
+    window.ytModApi.onCfg(paint);
+
+    function send() {
+      const pct = Number(cornerRadius.value);
+      cornerRadiusVal.textContent = pct + '%';
+      window.ytModApi.setCfg({
+        theme: theme.value,
+        accent: accent.value,
+        cornerRadiusPct: pct,
+        avatarShape: currentShape,
+        amoled: amoled.checked,
+        reduceMotion: motion.checked
+      });
+    }
+
+    theme.onchange = accent.oninput = cornerRadius.oninput = amoled.onchange = motion.onchange = send;
+  </script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+{
+  "name": "yt-m3-desktop",
+  "version": "1.0.0",
+  "description": "YouTube wrapper with Material Design 3 settings, local plugins and anti-slop mod",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "node scripts/build-installer.js",
+    "dist:payload": "electron-builder --win dir"
+  },
+  "devDependencies": {
+    "electron": "33.4.9",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.example.ytm3desktop",
+    "productName": "YT Mod M3",
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "YT Mod M3",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeader": "build/installerHeader.bmp",
+      "installerSidebar": "build/installerSidebar.bmp",
+      "include": "build/installer.nsh",
+      "artifactName": "YT Mod M3 Setup ${version}.${ext}"
+    }
+  }
+}
