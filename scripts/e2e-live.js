@@ -16,9 +16,14 @@ const { spawn, spawnSync } = require('node:child_process');
 
 const root = path.join(__dirname, '..');
 const version = require('../package.json').version;
-const electronBin = process.platform === 'win32'
-  ? path.join(root, 'node_modules', 'electron', 'dist', 'electron.exe')
-  : path.join(root, 'node_modules', 'electron', 'dist', 'electron');
+let electronBin;
+try {
+  electronBin = require('electron');
+} catch {
+  electronBin = process.platform === 'win32'
+    ? path.join(root, 'node_modules', 'electron', 'dist', 'electron.exe')
+    : path.join(root, 'node_modules', 'electron', 'dist', 'electron');
+}
 const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'yt-m3-e2e-'));
 // Seed a policy-violating local plugin in the isolated profile for E2E checks.
 const e2ePluginsDir = path.join(userDataDir, 'plugins');
