@@ -8,6 +8,7 @@
     "test": "node --test test/*.test.js",
     "check": "node scripts/check.js",
     "lint": "node scripts/check.js",
+    "verify:signature": "node scripts/verify-signature.js",
     "dist:win": "node scripts/build-installer.js",
     "dist:payload": "electron-builder --win dir"
   },
@@ -20,7 +21,10 @@
     "productName": "YT Mod M3",
     "win": {
       "target": "nsis",
-      "icon": "build/icon.ico"
+      "icon": "build/icon.ico",
+      "certificateSubjectName": "YT Mod M3",
+      "signingHashAlgorithms": ["sha256"],
+      "timestampRfc3161": "http://timestamp.digicert.com"
     },
     "nsis": {
       "oneClick": false,

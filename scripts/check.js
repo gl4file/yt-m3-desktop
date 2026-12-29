@@ -10,11 +10,13 @@ const jsFiles = [
   'preload.js',
   'lib/pure.js',
   'lib/adblock.js',
+  'lib/plugin-sandbox.js',
   'installer/main.js',
   'installer/preload.js',
   'installer/renderer.js',
   'scripts/build-installer.js',
   'scripts/check.js',
+  'scripts/verify-signature.js',
   'plugins/hello-m3.example.js',
   'plugins/no-scrollbar.example.js',
   'plugins/accent-badge.example.js'
@@ -46,18 +48,21 @@ for (const needle of banned) {
   }
 }
 // Plugin loader is the single allowed dynamic-code site: it must go through
-// node:vm with a timeout, never bare new Function/eval.
+// lib/plugin-sandbox.js (node:vm, strings disabled, timeout), never bare
+// new Function/eval in preload itself.
+const pluginSandboxSrc = fs.readFileSync(path.join(root, 'lib', 'plugin-sandbox.js'), 'utf8');
 const pluginLoaderOk =
-  preload.includes("require('node:vm')") &&
-  preload.includes('new vm.Script') &&
-  preload.includes('strings: false') &&
-  preload.includes('timeout: 2000');
+  preload.includes("require('./lib/plugin-sandbox.js')") &&
+  pluginSandboxSrc.includes("require('node:vm')") &&
+  pluginSandboxSrc.includes('new vm.Script') &&
+  pluginSandboxSrc.includes('strings: false') &&
+  pluginSandboxSrc.includes('PLUGIN_TIMEOUT_MS = 2000');
 if (!pluginLoaderOk) {
-  console.error('PLUGIN LOADER must use node:vm with codeGeneration.strings=false and timeout');
+  console.error('PLUGIN LOADER must use lib/plugin-sandbox.js (node:vm, strings=false, timeout)');
   failed = true;
 }
 if (preload.includes('new Function')) {
-  console.error('BANNED in preload.js: new Function (use node:vm sandbox)');
+  console.error('BANNED in preload.js: new Function (use lib/plugin-sandbox.js)');
   failed = true;
 }
 
@@ -69,7 +74,7 @@ for (const needle of banned) {
   }
 }
 
-for (const rel of ['lib/pure.js', 'lib/adblock.js']) {
+for (const rel of ['lib/pure.js', 'lib/adblock.js', 'lib/plugin-sandbox.js']) {
   const src = fs.readFileSync(path.join(root, rel), 'utf8');
   if (!src.includes('module.exports')) {
     console.error(`NO EXPORTS ${rel}`);

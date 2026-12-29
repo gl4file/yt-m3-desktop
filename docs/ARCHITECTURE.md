@@ -27,8 +27,9 @@ Installer (installer/)
 Декомпозиция идёт инкрементально и без изменения поведения:
 
 1. `lib/pure.js` — чистые функции без DOM: геометрия форм аватаров, радиусы, палитры и HSL-конверсии. Покрыты unit-тестами.
-2. `lib/adblock.js` — чистая логика адблокера: хосты, проверка URL, вырезание adPlacements. Покрыта unit-тестами.
-3. Остальная часть `preload.js` остаётся DOM-кодом; новые чистые помощники выносятся в `lib/` по мере добавления тестов.
+2. `lib/adblock.js` — чистая логика адблокера: хосты, проверка URL, вырезание adPlacements и решение `processPlayerResponse` для перехвата API. Покрыта unit-тестами.
+3. `lib/plugin-sandbox.js` — выполнение JS-плагинов в `node:vm` песочнице без `require`/`process`, с запретом codegen из строк и таймаутом. Покрыта unit-тестами.
+4. Остальная часть `preload.js` остаётся DOM-кодом; новые чистые помощники выносятся в `lib/` по мере добавления тестов.
 
 ## Адблокер: слои и пределы
 
@@ -45,5 +46,6 @@ Installer (installer/)
 ## Проверки
 
 - `npm run check` — синтаксис всех JS-файлов и запрет `innerHTML`/`outerHTML`/`document.write`/`eval(`/`new Function` в preload.
-- `npm test` — unit-тесты чистой логики (`lib/pure.js`, `lib/adblock.js`).
+- `npm test` — unit-тесты чистой логики (`lib/pure.js`, `lib/adblock.js`, `lib/plugin-sandbox.js`).
 - CI (`.github/workflows/ci.yml`) — те же проверки на push/PR.
+- `npm run verify:signature` — проверка Authenticode-подписи готового EXE через `signtool verify` (без сертификата сборка остаётся неподписанной).

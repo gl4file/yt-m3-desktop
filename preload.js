@@ -1,5 +1,5 @@
 const { contextBridge, ipcRenderer } = require('electron');
-const vm = require('node:vm');
+const { loadPluginSource, resolvePluginHandler } = require('./lib/plugin-sandbox.js');
 const {
   AVATAR_SHAPES,
   PALETTES,
@@ -2709,26 +2709,21 @@ function applyPlugins(plugins) {
           },
           getConfig: () => ({ ...currentCfg })
         };
-        const mod = { exports: {} };
-        const sandbox = {
-          module: mod,
-          exports: mod.exports,
+        const exported = loadPluginSource(String(p.content || ''), {
+          filename: p.id,
           api: pluginApi,
-          console,
           document,
           window,
-          setTimeout,
-          clearTimeout,
-          setInterval,
-          clearInterval,
-          requestAnimationFrame,
-          cancelAnimationFrame
-        };
-        const script = new vm.Script(String(p.content || ''), { filename: p.id });
-        script.runInContext(vm.createContext(sandbox, { codeGeneration: { strings: false, wasm: false } }), {
-          timeout: 2000
+          timers: {
+            setTimeout,
+            clearTimeout,
+            setInterval,
+            clearInterval,
+            requestAnimationFrame,
+            cancelAnimationFrame
+          }
         });
-        const handler = typeof mod.exports === 'function' ? mod.exports : mod.exports?.register;
+        const handler = resolvePluginHandler(exported);
         const cleanup = typeof handler === 'function' ? handler(pluginApi) : null;
         activePluginCleanups.set(p.id, typeof cleanup === 'function' ? cleanup : () => {});
       } catch (e) {

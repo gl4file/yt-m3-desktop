@@ -4,8 +4,10 @@ const path = require('path');
 const {
   AD_HOSTS,
   MAX_RESPONSE_BYTES,
+  hasJsonContentType,
   isPlayerResponseUrl,
   parsePlayerResponse,
+  processPlayerResponse,
   shouldBlockRequest,
   stripAdPlacements
 } = require('./lib/adblock.js');
@@ -223,28 +225,22 @@ app.whenReady().then(() => {
         await continueRequest();
         return;
       }
-      const contentType = (responseHeaders || []).find(
-        (h) => h && typeof h.name === 'string' && h.name.toLowerCase() === 'content-type'
-      );
-      if (!contentType || !/application\/json/i.test(contentType.value || '')) {
+      if (!hasJsonContentType(responseHeaders)) {
         await continueRequest();
         return;
       }
       try {
         const resp = await dbg.sendCommand('Fetch.getResponseBody', { requestId });
-        const text = resp.base64Encoded ? Buffer.from(resp.body, 'base64').toString('utf8') : resp.body;
-        const data = parsePlayerResponse(text);
-        if (!data) {
-          await continueRequest();
-          return;
-        }
-        const stripped = stripAdPlacements(data);
-        if (!stripped.changed) {
-          await continueRequest();
-          return;
-        }
-        const json = JSON.stringify(stripped.data);
-        if (Buffer.byteLength(json, 'utf8') > MAX_RESPONSE_BYTES) {
+        const bodyBase64 = resp.base64Encoded
+          ? resp.body
+          : Buffer.from(resp.body || '', 'utf8').toString('base64');
+        const decision = processPlayerResponse({
+          url: request.url,
+          headers: responseHeaders,
+          bodyBase64,
+          hideAds: cfg.hideAds
+        });
+        if (decision.action !== 'fulfill') {
           await continueRequest();
           return;
         }
@@ -252,10 +248,10 @@ app.whenReady().then(() => {
           requestId,
           responseCode: responseStatusCode || 200,
           responseHeaders: [
-            { name: 'Content-Type', value: 'application/json' },
-            { name: 'Content-Length', value: String(Buffer.byteLength(json, 'utf8')) }
+            { name: 'Content-Type', value: decision.contentType },
+            { name: 'Content-Length', value: String(Buffer.byteLength(decision.body, 'utf8')) }
           ],
-          body: Buffer.from(json, 'utf8').toString('base64')
+          body: Buffer.from(decision.body, 'utf8').toString('base64')
         });
       } catch {
         await continueRequest();

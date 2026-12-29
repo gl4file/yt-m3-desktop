@@ -17,7 +17,10 @@
     "asar": true,
     "win": {
       "target": "portable",
-      "icon": "../build/icon.ico"
+      "icon": "../build/icon.ico",
+      "certificateSubjectName": "YT Mod M3",
+      "signingHashAlgorithms": ["sha256"],
+      "timestampRfc3161": "http://timestamp.digicert.com"
     },
     "portable": {
       "artifactName": "YT Mod M3 Setup ${version}.exe",
