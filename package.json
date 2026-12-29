@@ -20,12 +20,21 @@
   "build": {
     "appId": "com.example.ytm3desktop",
     "productName": "YT Mod M3",
+    "files": [
+      "main.js",
+      "preload.js",
+      "settings.html",
+      "lib/**/*",
+      "LICENSE",
+      "package.json"
+    ],
     "win": {
       "target": "nsis",
       "icon": "build/icon.ico",
       "certificateSubjectName": "YT Mod M3",
       "signingHashAlgorithms": ["sha256"],
-      "timestampRfc3161": "http://timestamp.digicert.com"
+      "rfc3161TimeStampServer": "http://timestamp.digicert.com",
+      "sign": "scripts/sign-release.js"
     },
     "nsis": {
       "oneClick": false,

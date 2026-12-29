@@ -2,6 +2,7 @@
   "name": "yt-mod-m3-setup",
   "version": "1.0.0",
   "description": "Material You installer for YT Mod M3",
+  "license": "Apache-2.0",
   "main": "main.js",
   "private": true,
   "devDependencies": {
@@ -20,7 +21,8 @@
       "icon": "../build/icon.ico",
       "certificateSubjectName": "YT Mod M3",
       "signingHashAlgorithms": ["sha256"],
-      "timestampRfc3161": "http://timestamp.digicert.com"
+      "rfc3161TimeStampServer": "http://timestamp.digicert.com",
+      "sign": "../scripts/sign-release.js"
     },
     "portable": {
       "artifactName": "YT Mod M3 Setup ${version}.exe",
