@@ -15,6 +15,7 @@ const {
   getFontStack,
   t
 } = require('./lib/i18n.js');
+const { REGIONS, getValidRegionId } = require('./lib/region.js');
 const {
   AVATAR_SHAPES,
   PALETTES,
@@ -122,6 +123,7 @@ const ICONS = {
   gaming: 'M15.97 2.615 12 4.998 8.03 2.615a2 2 0 00-2.06 0l-5 3A2 2 0 000 7.33v7.34a2 2 0 00.97 1.715l10 6c.634.38 1.426.38 2.06 0l10-6A1.998 1.998 0 0024 14.67V7.33a2 2 0 00-.97-1.715l-5-3a2 2 0 00-2.06 0ZM12 7.33l5-3 5 3v7.34l-10 6-10-6V7.33l5-3 5 3ZM7 7.5a1 1 0 00-1 1v1.502H4.5a1 1 0 000 2H6V13.5a1 1 0 102 0v-1.498h1.5a1 1 0 000-2H8V8.5a1 1 0 00-1-1Zm11.5 1.502a1.5 1.5 0 100 3 1.5 1.5 0 000-3Zm-4 2a1.5 1.5 0 100 3 1.5 1.5 0 000-3Z',
   playables: 'M12 1a3 3 0 100 6 3 3 0 000-6Zm8 0a3 3 0 100 6 3 3 0 000-6ZM5.556 1C4.92 1 4.355 1.295 4 1.75A1.97 1.97 0 002.444 1C1.37 1 .5 1.839.5 2.875.5 5.263 3.976 6.988 4 7c.024-.012 3.5-1.737 3.5-4.125C7.5 1.84 6.629 1 5.556 1ZM12 2.75a1.25 1.25 0 110 2.5 1.25 1.25 0 010-2.5Zm8 0a1.25 1.25 0 110 2.5 1.25 1.25 0 010-2.5Zm-5 7.5L12 8.5l-3 1.75v3.5l3 1.75 3-1.75v-3.5ZM4 9a3 3 0 100 6 3 3 0 000-6Zm16 0a3 3 0 100 6 3 3 0 000-6ZM4 10.75a1.25 1.25 0 110 2.5 1.25 1.25 0 010-2.5Zm16 0a1.25 1.25 0 110 2.5 1.25 1.25 0 010-2.5ZM4 17a3 3 0 100 6 3 3 0 000-6Zm8 0a3 3 0 100 6 3 3 0 000-6Zm11.5 2.4L21.75 17h-3.5l-1.75 2.4L20 23l3.5-3.6ZM4 18.75a1.25 1.25 0 110 2.5 1.25 1.25 0 010-2.5Zm8 0a1.25 1.25 0 110 2.5 1.25 1.25 0 010-2.5Z',
   sponsor: 'M12 1C5.925 1 1 5.925 1 12s4.925 11 11 11 11-4.925 11-11S18.075 1 12 1Zm0 2a9 9 0 110 18.001A9 9 0 0112 3Zm-.538 2.09-.347.702-.214.434-.016.034-1.237 2.504-2.763.402-.037.004-.479.07-.774.114a.6.6 0 00-.333 1.022l.561.547.346.338.027.026 1.999 1.949-.471 2.752-.006.037-.082.477-.133.771a.6.6 0 00.871.633l.692-.364.429-.225.033-.017L12 16l2.472 1.3.032.017.43.225.692.364a.6.6 0 00.871-.633l-.133-.771-.082-.477-.006-.037-.472-2.751 2-1.95.027-.026.346-.338.561-.547a.6.6 0 00-.333-1.022l-.774-.113-.479-.07-.037-.005-2.763-.402-1.237-2.504-.016-.034-.214-.434-.347-.702a.6.6 0 00-1.076 0Zm-.02 4.56L12 8.52l.558 1.129.465.943 1.04.152 1.247.18-.902.88-.753.734.178 1.036.213 1.242-1.116-.586-.93-.49-.931.489-1.115.587.213-1.242.178-1.036-.753-.734-.903-.879 1.248-.182 1.04-.151.465-.942Z',
+  check: 'M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
   expandMore: 'M18.707 8.793a1 1 0 00-1.414 0L12 14.086 6.707 8.793a1 1 0 10-1.414 1.414L12 16.914l6.707-6.707a1 1 0 000-1.414Z',
   expandLess: 'M5.293 15.207a1 1 0 001.414 0L12 9.914l5.293 5.293a1 1 0 101.414-1.414L12 7.086l-6.707 6.707a1 1 0 000 1.414Z',
   liked: 'M9.221 1.795a1 1 0 011.109-.656l1.04.173a4 4 0 013.252 4.784L14 9h4.061a3.664 3.664 0 013.576 2.868A3.68 3.68 0 0121 14.85l.02.087A3.815 3.815 0 0120 18.5v.043l-.01.227a2.82 2.82 0 01-.135.663l-.106.282A3.754 3.754 0 0116.295 22h-3.606l-.392-.007a12.002 12.002 0 01-5.223-1.388l-.343-.189-.27-.154a2.005 2.005 0 00-.863-.26l-.13-.004H3.5a1.5 1.5 0 01-1.5-1.5V12.5A1.5 1.5 0 013.5 11h1.79l.157-.013a1 1 0 00.724-.512l.063-.145 2.987-8.535Zm-1.1 9.196A3 3 0 015.29 13H4v4.998h1.468a4 4 0 011.986.528l.27.155.285.157A10 10 0 0012.69 20h3.606c.754 0 1.424-.483 1.663-1.2l.03-.126a.819.819 0 00.012-.131v-.872l.587-.586c.388-.388.577-.927.523-1.465l-.038-.23-.02-.087-.21-.9.55-.744A1.663 1.663 0 0018.061 11H14a2.002 2.002 0 01-1.956-2.418l.623-2.904a2 2 0 00-1.626-2.392l-.21-.035-2.71 7.741Z',
@@ -208,11 +210,13 @@ let currentCfg = {
   discordClientId: '',
   language: 'ru',
   fontStyle: 'sans',
+  region: '',
   pluginsEnabled: {}
 };
 
 let currentPlugins = [];
 let rafId = 0;
+let activeDrawerTab = 'appearance';
 let iconObserver = null;
 const activePluginCleanups = new Map();
 const activePluginStyles = new Map();
@@ -2786,19 +2790,23 @@ function buildCss(cfg) {
       position:fixed;top:64px;left:88px;width:390px;max-height:calc(100vh - 84px);overflow:auto;z-index:99999;
       padding:20px;border-radius:${rDrawer}px;
       background:${bgTint};color:${onSurface};
-      border:1px solid ${isLight ? 'rgba(0,0,0,.08)' : `hsla(${h}, 55%, 65%, 0.24)`};
       box-shadow:0 22px 54px rgba(0,0,0,${isLight ? '.22' : '.65'});
       transform:translateX(-14px) scale(.98);opacity:0;pointer-events:none;
       font-family:${getFontStack(cfg.fontStyle)};
     }
+    #${DRAWER_MOD_ID},#${DRAWER_PLUG_ID},#${DRAWER_MOD_ID} *,#${DRAWER_PLUG_ID} *{box-sizing:border-box}
     #${DRAWER_MOD_ID}.open,#${DRAWER_PLUG_ID}.open{transform:translateX(0) scale(1);opacity:1;pointer-events:auto}
     #${DRAWER_MOD_ID} *,#${DRAWER_PLUG_ID} *{outline:none!important;box-shadow:none!important}
 
+    .m3-tabs{display:flex;gap:4px;padding:4px;margin:0 0 14px;border-radius:${rCtrl}px;background:${isLight ? 'rgba(0,0,0,.06)' : 'rgba(255,255,255,.08)'}}
+    .m3-tab{flex:1;border:0;border-radius:${Math.max(8, rCtrl - 4)}px;padding:9px 10px;background:transparent;color:${onSurface};font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+    .m3-tab[aria-selected="true"]{background:${primaryContainer};color:${isLight ? ctaColor : validHex}}
+    .m3-tab:hover:not([aria-selected="true"]){background:${cardHover}}
+    .m3-panel[hidden]{display:none!important}
+
     .m3-title{font-size:20px;font-weight:600;letter-spacing:-0.02em;margin:0 0 16px;padding:0 4px;display:flex;justify-content:space-between;align-items:center}
     .m3-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;margin-bottom:10px;border-radius:${rCard}px;background:${cardTint};font-size:14px;cursor:pointer}
-    .m3-row-col{flex-direction:column;align-items:flex-start;gap:10px;cursor:default}
-    #${DRAWER_MOD_ID} .m3-row:nth-of-type(3){background:${secondaryContainer}}
-    #${DRAWER_MOD_ID} .m3-row:nth-of-type(4){background:${tertiaryContainer}}
+    .m3-row-col{flex-direction:column;align-items:stretch;gap:10px;cursor:default}
     .m3-row:hover{background:${cardHover}}
 
     .m3-range-head{display:flex;align-items:center;justify-content:space-between;width:100%;font-size:14px}
@@ -2839,13 +2847,47 @@ function buildCss(cfg) {
       background:${tertiaryContainer};color:${onSurface};font-size:12px;line-height:1.45;
       border:1px solid ${isLight ? 'rgba(0,0,0,.14)' : `hsla(${h}, 55%, 65%, 0.28)`};
     }
-    .m3-select,.m3-text{
-      border:1px solid ${isLight ? 'rgba(0,0,0,.18)' : `hsla(${h}, 45%, 70%, .28)`};
-      border-radius:12px;padding:7px 10px;background:${isLight ? '#fff' : 'rgba(0,0,0,.28)'};
-      color:${onSurface};font-size:12px;max-width:180px;font-family:${getFontStack(cfg.fontStyle)};
+    /* Material 3 exposed dropdown menus (no grey native select chrome) */
+    .m3-menu-btn{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;
+      min-width:132px;max-width:190px;padding:8px 10px 8px 14px;
+      border:1px solid ${isLight ? 'rgba(0,0,0,.24)' : `hsla(${h}, 40%, 75%, .48)`};
+      border-radius:12px;background:${cardHover};color:${onSurface};
+      font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;text-align:left;
     }
-    .m3-select:focus-visible,.m3-text:focus-visible{outline:2px solid ${accentSolid}!important;outline-offset:2px!important}
-    .m3-hint{font-size:11px;line-height:1.4;opacity:.75;padding:0 4px 10px}
+    .m3-menu-btn:hover{background:${primaryContainer}}
+    .m3-menu-btn:focus-visible{outline:2px solid ${accentSolid}!important;outline-offset:2px!important}
+    .m3-menu-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .m3-menu-icon{width:18px;height:18px;flex:0 0 auto;fill:currentColor;display:block;transition:transform 160ms ease}
+    .m3-menu-btn[aria-expanded="true"] .m3-menu-icon{transform:rotate(180deg)}
+    html[data-m3-theme] .m3-menu-list{
+      position:fixed;z-index:100001;min-width:220px;max-width:280px;max-height:300px;overflow:auto;
+      margin:0;padding:6px 0;border:0;border-radius:${rPopup}px;
+      background:${cardTint};color:${onSurface};
+      box-shadow:0 14px 36px rgba(0,0,0,${isLight ? '.24' : '.6'});
+      font-family:${getFontStack(cfg.fontStyle)};
+      scrollbar-width:none;
+    }
+    html[data-m3-theme] .m3-menu-list::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+    .m3-menu-item{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
+      padding:10px 14px;border:0;background:transparent;color:${onSurface};
+      font-size:13px;font-family:inherit;text-align:left;cursor:pointer;
+    }
+    .m3-menu-item > span{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .m3-menu-item:hover,.m3-menu-item:focus-visible{background:${primaryContainer};outline:none}
+    .m3-menu-item[aria-selected="true"]{color:${isLight ? ctaColor : validHex};font-weight:600}
+    .m3-menu-check{width:18px;height:18px;flex:0 0 auto;fill:currentColor;display:block;visibility:hidden}
+    .m3-menu-item[aria-selected="true"] .m3-menu-check{visibility:visible}
+    .m3-text{
+      box-sizing:border-box;width:100%;max-width:100%;
+      border:1px solid ${isLight ? 'rgba(0,0,0,.24)' : `hsla(${h}, 40%, 75%, .48)`};
+      border-radius:12px;padding:10px 14px;background:${cardHover};
+      color:${onSurface};font-size:13px;font-family:${getFontStack(cfg.fontStyle)};
+    }
+    .m3-text::placeholder{color:${disabledFg};opacity:.8}
+    .m3-text:focus-visible{border-color:${validHex};outline:2px solid ${accentSolid}!important;outline-offset:2px!important}
+    .m3-hint{font-size:11px;line-height:1.45;opacity:.8;padding:0 4px 2px}
     .m3-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
     .m3-btn{border:0;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:600;background:${primaryContainer};color:${onSurface};cursor:pointer}
     .m3-btn:hover{background:${accentSolid};color:${onAccent}}
@@ -3183,28 +3225,140 @@ function makeInputRow(labelKey, id, type) {
   return { row, control: input, labelEl: span };
 }
 
-function makeSelectRow(labelKey, id, options) {
-  const row = document.createElement('label');
+const m3MenuRefs = new Map();
+let openM3MenuEl = null;
+let openM3MenuCleanup = null;
+
+function createPlainSvg(pathData, cls) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.classList.add(cls);
+  const p = document.createElementNS(SVG_NS, 'path');
+  p.setAttribute('d', pathData);
+  svg.appendChild(p);
+  return svg;
+}
+
+function closeM3Menu() {
+  if (openM3MenuCleanup) {
+    openM3MenuCleanup();
+    openM3MenuCleanup = null;
+  }
+  if (openM3MenuEl) {
+    openM3MenuEl.remove();
+    openM3MenuEl = null;
+  }
+  for (const btn of document.querySelectorAll('.m3-menu-btn')) {
+    btn.setAttribute('aria-expanded', 'false');
+  }
+}
+
+function openM3Menu(btn, options, currentValue, onSelect) {
+  closeM3Menu();
+  const list = document.createElement('div');
+  list.className = 'm3-menu-list';
+  list.setAttribute('role', 'listbox');
+  const items = [];
+  for (const [val, labelText] of options) {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'm3-menu-item';
+    item.setAttribute('role', 'option');
+    item.setAttribute('aria-selected', String(val === currentValue));
+    const lbl = document.createElement('span');
+    lbl.textContent = labelText;
+    item.append(lbl, createPlainSvg(ICONS.check, 'm3-menu-check'));
+    item.onclick = () => {
+      closeM3Menu();
+      onSelect(val);
+    };
+    list.appendChild(item);
+    items.push(item);
+  }
+  document.body.appendChild(list);
+  openM3MenuEl = list;
+  btn.setAttribute('aria-expanded', 'true');
+
+  const rect = btn.getBoundingClientRect();
+  const width = list.getBoundingClientRect().width || rect.width;
+  const belowSpace = window.innerHeight - rect.bottom - 12;
+  const aboveSpace = rect.top - 12;
+  const placeBelow = belowSpace >= aboveSpace;
+  const maxH = Math.max(120, Math.min(300, placeBelow ? belowSpace : aboveSpace));
+  list.style.maxHeight = `${Math.round(maxH)}px`;
+  const height = list.getBoundingClientRect().height;
+  const left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8));
+  const top = placeBelow ? rect.bottom + 6 : rect.top - height - 6;
+  list.style.left = `${Math.round(left)}px`;
+  list.style.top = `${Math.round(Math.max(8, Math.min(top, window.innerHeight - height - 8)))}px`;
+
+  const onKey = (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeM3Menu();
+      return;
+    }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const idx = items.indexOf(document.activeElement);
+      const next = e.key === 'ArrowDown'
+        ? (idx + 1) % items.length
+        : (idx - 1 + items.length) % items.length;
+      items[next]?.focus();
+    }
+  };
+  const onOutside = (e) => {
+    if (!list.contains(e.target) && !btn.contains(e.target)) closeM3Menu();
+  };
+  document.addEventListener('keydown', onKey, true);
+  document.addEventListener('pointerdown', onOutside, true);
+  openM3MenuCleanup = () => {
+    document.removeEventListener('keydown', onKey, true);
+    document.removeEventListener('pointerdown', onOutside, true);
+  };
+  (items.find((i) => i.getAttribute('aria-selected') === 'true') || items[0])?.focus();
+}
+
+function makeMenuRow(labelKey, id, getOptions, getValue, onSelect) {
+  const row = document.createElement('div');
   row.className = 'm3-row';
   const span = document.createElement('span');
   span.dataset.i18n = labelKey;
   span.textContent = t(currentCfg.language, labelKey);
-  const sel = document.createElement('select');
-  sel.className = 'm3-select';
-  sel.id = id;
-  sel.setAttribute('aria-label', t(currentCfg.language, labelKey));
-  for (const [val, text] of options) {
-    const opt = document.createElement('option');
-    opt.value = val;
-    opt.textContent = text;
-    sel.appendChild(opt);
-  }
-  row.append(span, sel);
-  return { row, control: sel };
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.id = id;
+  btn.className = 'm3-menu-btn';
+  btn.setAttribute('aria-haspopup', 'listbox');
+  btn.setAttribute('aria-expanded', 'false');
+  const val = document.createElement('span');
+  val.className = 'm3-menu-value';
+  btn.append(val, createPlainSvg(ICONS.expandMore, 'm3-menu-icon'));
+  const refresh = () => {
+    const options = getOptions();
+    const cur = getValue();
+    const found = options.find(([v]) => v === cur);
+    val.textContent = found ? found[1] : (options[0]?.[1] || '');
+    btn.setAttribute('aria-label', `${t(getValidLanguageId(currentCfg.language), labelKey)}: ${val.textContent}`);
+  };
+  btn.onclick = () => openM3Menu(btn, getOptions(), getValue(), (v) => {
+    onSelect(v);
+    refresh();
+  });
+  row.append(span, btn);
+  const ref = { row, control: btn, refresh };
+  m3MenuRefs.set(id, ref);
+  refresh();
+  return ref;
+}
+
+function refreshM3Menus() {
+  for (const ref of m3MenuRefs.values()) ref.refresh();
 }
 
 function makeTextFieldRow(labelKey, id, value) {
-  const row = document.createElement('label');
+  const row = document.createElement('div');
   row.className = 'm3-row m3-row-col';
   const span = document.createElement('span');
   span.dataset.i18n = labelKey;
@@ -3216,8 +3370,6 @@ function makeTextFieldRow(labelKey, id, value) {
   input.value = String(value || '');
   input.placeholder = '123456789012345678';
   input.setAttribute('aria-label', t(currentCfg.language, labelKey));
-  input.style.width = '100%';
-  input.style.maxWidth = 'none';
   row.append(span, input);
   return { row, control: input };
 }
@@ -3229,6 +3381,7 @@ function applyLocalization() {
     el.textContent = t(lang, key);
     if (el.matches('input, select')) el.setAttribute('aria-label', t(lang, key));
   }
+  refreshM3Menus();
 }
 
 // Discord Rich Presence context: only a generic section name, never video
@@ -3281,12 +3434,10 @@ function syncDrawerValues(cfg) {
 
   const discord = d.querySelector('#m3-discord');
   const discordId = d.querySelector('#m3-discord-id');
-  const lang = d.querySelector('#m3-language');
-  const font = d.querySelector('#m3-font');
   if (discord) discord.checked = Boolean(cfg.discordRpc);
-  if (discordId) discordId.value = String(cfg.discordClientId || '');
-  if (lang) lang.value = getValidLanguageId(cfg.language);
-  if (font) font.value = getValidFontStyleId(cfg.fontStyle);
+  if (discordId && discordId.value !== String(cfg.discordClientId || '')) {
+    discordId.value = String(cfg.discordClientId || '');
+  }
   applyLocalization();
 }
 
@@ -3502,6 +3653,47 @@ function ensureModUi() {
       closeBtn.onclick = closeDrawers;
       title.append(titleText, closeBtn);
 
+      const tabs = document.createElement('div');
+      tabs.className = 'm3-tabs';
+      tabs.setAttribute('role', 'tablist');
+      const appearancePanel = document.createElement('div');
+      appearancePanel.className = 'm3-panel';
+      appearancePanel.id = 'm3-panel-appearance';
+      appearancePanel.setAttribute('role', 'tabpanel');
+      const morePanel = document.createElement('div');
+      morePanel.className = 'm3-panel';
+      morePanel.id = 'm3-panel-more';
+      morePanel.setAttribute('role', 'tabpanel');
+
+      const makeTab = (key, panel, id) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'm3-tab';
+        btn.dataset.tab = id;
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-controls', panel.id);
+        const span = document.createElement('span');
+        span.dataset.i18n = key;
+        span.textContent = t(currentCfg.language, key);
+        btn.appendChild(span);
+        return btn;
+      };
+      const appTab = makeTab('appearanceTab', appearancePanel, 'appearance');
+      const moreTab = makeTab('moreTab', morePanel, 'more');
+      tabs.append(appTab, moreTab);
+
+      const selectTab = (id) => {
+        activeDrawerTab = id;
+        appTab.setAttribute('aria-selected', String(id === 'appearance'));
+        moreTab.setAttribute('aria-selected', String(id === 'more'));
+        appearancePanel.hidden = id !== 'appearance';
+        morePanel.hidden = id !== 'more';
+        closeM3Menu();
+      };
+      appTab.onclick = () => selectTab('appearance');
+      moreTab.onclick = () => selectTab('more');
+      selectTab(activeDrawerTab);
+
       const themeRow = makeSegmentedRow('theme', 'm3-theme', [
         ['material-you', 'Material You'],
         ['default', 'Default']
@@ -3514,21 +3706,45 @@ function ensureModUi() {
       const radiusRow = makeRangeRow('cornerRadius', 'm3-corner-radius', 0, 100, getCornerRadii(currentCfg).pct);
       const shapeRow = makeAvatarShapeRow('avatarShape', 'm3-avatar-shape', AVATAR_SHAPES);
       const amoledRow = makeInputRow('amoled', 'm3-amoled', 'checkbox');
+      const langRow = makeMenuRow(
+        'language', 'm3-language',
+        () => LANGUAGES.map((l) => [l.id, l.label]),
+        () => getValidLanguageId(currentCfg.language),
+        (val) => push({ language: val })
+      );
+      const fontRow = makeMenuRow(
+        'fontStyle', 'm3-font',
+        () => FONT_STYLES.map((f) => [f.id, f.label]),
+        () => getValidFontStyleId(currentCfg.fontStyle),
+        (val) => push({ fontStyle: val })
+      );
+
       const adsRow = makeInputRow('hideAds', 'm3-ads', 'checkbox');
       const motionRow = makeInputRow('reduceMotion', 'm3-motion', 'checkbox');
-      const langRow = makeSelectRow('language', 'm3-language', LANGUAGES.map((l) => [l.id, l.label]));
-      const fontRow = makeSelectRow('fontStyle', 'm3-font', FONT_STYLES.map((f) => [f.id, f.label]));
+      const regionRow = makeMenuRow(
+        'region', 'm3-region',
+        () => REGIONS.map((r) => [r.id, r.id ? `${r.code} · ${r.label}` : r.label]),
+        () => getValidRegionId(currentCfg.region),
+        (val) => push({ region: val })
+      );
+      const regionHint = document.createElement('div');
+      regionHint.className = 'm3-hint';
+      regionHint.dataset.i18n = 'regionHint';
       const discordRow = makeInputRow('discordRpc', 'm3-discord', 'checkbox');
       const discordIdRow = makeTextFieldRow('discordClientId', 'm3-discord-id', currentCfg.discordClientId || '');
       const discordHint = document.createElement('div');
       discordHint.className = 'm3-hint';
       discordHint.dataset.i18n = 'pluginHintDiscord';
 
-      d.append(
-        title, themeRow.row, appearanceRow.row, paletteRow.row, radiusRow.row, shapeRow.row,
-        amoledRow.row, adsRow.row, motionRow.row,
-        langRow.row, fontRow.row, discordRow.row, discordIdRow.row, discordHint
+      appearancePanel.append(
+        themeRow.row, appearanceRow.row, paletteRow.row, radiusRow.row, shapeRow.row,
+        amoledRow.row, langRow.row, fontRow.row
       );
+      morePanel.append(
+        regionRow.row, regionHint, adsRow.row, motionRow.row,
+        discordRow.row, discordIdRow.row, discordHint
+      );
+      d.append(title, tabs, appearancePanel, morePanel);
       document.body.appendChild(d);
 
       const push = (patch) => {
@@ -3553,8 +3769,6 @@ function ensureModUi() {
       amoledRow.control.onchange = () => push({ amoled: amoledRow.control.checked });
       adsRow.control.onchange = () => push({ hideAds: adsRow.control.checked });
       motionRow.control.onchange = () => push({ reduceMotion: motionRow.control.checked });
-      langRow.control.onchange = () => push({ language: getValidLanguageId(langRow.control.value) });
-      fontRow.control.onchange = () => push({ fontStyle: getValidFontStyleId(fontRow.control.value) });
       discordRow.control.onchange = () => push({ discordRpc: discordRow.control.checked });
       discordIdRow.control.onchange = () => push({ discordClientId: String(discordIdRow.control.value || '').trim() });
       syncDrawerValues(currentCfg);
@@ -3678,6 +3892,7 @@ contextBridge.exposeInMainWorld('ytModApi', {
   getPluginApiVersion: () => PLUGIN_API_VERSION,
   getSelectorHealth: () => selectorHealth(document),
   getI18n: () => ({ languages: LANGUAGES, fonts: FONT_STYLES, strings: STRINGS }),
+  getRegions: () => REGIONS.map(({ id, code, label }) => ({ id, code, label })),
   getPlugins: () => ipcRenderer.invoke('mod:getPlugins'),
   setPluginEnabled: (id, enabled) => ipcRenderer.invoke('mod:setPluginEnabled', { id, enabled }),
   openPluginsDir: (target) => ipcRenderer.invoke('mod:openPluginsDir', target),

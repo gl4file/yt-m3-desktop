@@ -12,6 +12,13 @@ const {
   stripAdPlacements
 } = require('./lib/adblock.js');
 const { createDiscordRpc } = require('./lib/discord-rpc.js');
+const {
+  applyRegionPref,
+  getValidRegionId,
+  regionLanguage,
+  withRegionBody,
+  withRegionParams
+} = require('./lib/region.js');
 
 // Opt-in CDP for direct inspection of the live YouTube page:
 //   $env:YT_M3_REMOTE_DEBUG='9223'; npm start   (or: electron . --remote-debugging-port=9223)
@@ -39,6 +46,7 @@ const defaults = {
   discordClientId: '',
   language: 'ru',
   fontStyle: 'sans',
+  region: '',
   pluginsEnabled: {}
 };
 
@@ -162,6 +170,34 @@ function listPlugins() {
 
 let mainWin;
 let cfg = loadCfg();
+let appliedRegion = getValidRegionId(cfg.region);
+
+// Built-in region emulation: keep YouTube's PREF cookie gl/hl in sync with
+// the selected region. This changes YouTube's region/locale signals, not IP.
+async function applyRegionPrefCookies() {
+  try {
+    const store = session.defaultSession;
+    const list = await store.cookies.get({ url: 'https://www.youtube.com', name: 'PREF' });
+    const existing = list && list[0] ? list[0].value : '';
+    const next = applyRegionPref(existing, cfg.region);
+    if (next === existing) return;
+    if (!next) {
+      await store.cookies.remove('https://www.youtube.com', 'PREF');
+    } else {
+      await store.cookies.set({
+        url: 'https://www.youtube.com',
+        domain: '.youtube.com',
+        name: 'PREF',
+        value: next,
+        path: '/',
+        secure: true,
+        sameSite: 'no_restriction'
+      });
+    }
+  } catch (err) {
+    console.error('REGION COOKIE ERROR:', err);
+  }
+}
 
 function syncCfg() {
   saveCfg(cfg);
@@ -174,8 +210,25 @@ function syncPlugins() {
 
 app.whenReady().then(() => {
   ensurePluginDirs();
+  applyRegionPrefCookies();
   syncDiscordRpc();
   const preloadPath = path.join(__dirname, 'preload.js');
+
+  // Region locale via Accept-Language on YouTube requests (no IP change).
+  try {
+    session.defaultSession.webRequest.onBeforeSendHeaders(
+      { urls: ['*://www.youtube.com/*'] },
+      (details, callback) => {
+        const lang = regionLanguage(cfg.region);
+        if (lang && details.requestHeaders) {
+          details.requestHeaders['Accept-Language'] = lang;
+        }
+        callback({ requestHeaders: details.requestHeaders });
+      }
+    );
+  } catch (err) {
+    console.error('REGION HEADER ERROR:', err);
+  }
 
   // Network adblock (active only when hideAds is on): cancel requests to the
   // ad-serving hosts so companion/display/teaser creatives never load. The
@@ -224,7 +277,25 @@ app.whenReady().then(() => {
     dbg.on('message', async (_event, method, params) => {
       if (method !== 'Fetch.requestPaused' || !params) return;
       const { requestId, responseStatusCode, request, responseHeaders } = params;
-      const continueRequest = () => dbg.sendCommand('Fetch.continueRequest', { requestId }).catch(() => {});
+      const continueRequest = (extra = {}) => dbg.sendCommand('Fetch.continueRequest', { requestId, ...extra }).catch(() => {});
+
+      // Region emulation: rewrite gl/hl query params and Innertube JSON body
+      // on YouTube API requests (never changes the source host).
+      if (params.requestStage === 'Request') {
+        const region = getValidRegionId(cfg.region);
+        if (region && request) {
+          const url = withRegionParams(request.url, region);
+          let postData = request.postData;
+          if (postData) {
+            try { postData = withRegionBody(postData, region); } catch {}
+          }
+          await continueRequest({ url, postData });
+        } else {
+          await continueRequest();
+        }
+        return;
+      }
+
       if (!cfg.hideAds) {
         await continueRequest();
         return;
@@ -268,7 +339,10 @@ app.whenReady().then(() => {
       }
     });
     dbg.sendCommand('Fetch.enable', {
-      patterns: [{ urlPattern: 'https://www.youtube.com/youtubei/v1/player*', requestStage: 'Response' }]
+      patterns: [
+        { urlPattern: 'https://www.youtube.com/youtubei/v1/*', requestStage: 'Request' },
+        { urlPattern: 'https://www.youtube.com/youtubei/v1/player*', requestStage: 'Response' }
+      ]
     }).catch(() => {});
   };
   attachAdBlocker();
@@ -362,8 +436,15 @@ ipcMain.on('mod:setCfg', (_, patch) => {
       ...(patch?.pluginsEnabled || {})
     }
   };
+  const nextRegion = getValidRegionId(patch?.region !== undefined ? patch.region : cfg.region);
+  const regionChanged = nextRegion !== appliedRegion;
+  if (regionChanged) appliedRegion = nextRegion;
   syncCfg();
   syncDiscordRpc();
+  if (regionChanged) {
+    applyRegionPrefCookies();
+    mainWin?.webContents.reload();
+  }
 });
 
 ipcMain.handle('mod:getPlugins', () => listPlugins());

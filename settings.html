@@ -35,13 +35,17 @@
     .row:hover { transform: translateY(-1px); }
     .row:active { transform: scale(0.985); }
     select, input[type="color"], input[type="text"] {
-      border: 0;
-      border-radius: 10px;
-      background: #2b2d37;
+      border: 1px solid rgba(168, 199, 250, .28);
+      border-radius: 12px;
+      background: #252833;
       color: var(--fg);
-      padding: 6px 10px;
+      padding: 8px 12px;
       max-width: 200px;
+      font: inherit;
     }
+    option { background: #252833; color: var(--fg); }
+    select:focus-visible,
+    input:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
     input[type="checkbox"] {
       width: 20px;
       height: 20px;
@@ -126,10 +130,12 @@
       --fg: #10141c;
     }
     html[data-m3-appearance="light"] select,
+    html[data-m3-appearance="light"] option,
     html[data-m3-appearance="light"] input[type="text"],
     html[data-m3-appearance="light"] .range-val,
     html[data-m3-appearance="light"] .shape-btn {
-      background: #dbe3f0;
+      background: #e4ebf7;
+      color: #10141c;
     }
     .notice {
       border: 1px solid rgba(168, 199, 250, .28);
@@ -195,6 +201,13 @@
     <select id="fontStyle"></select>
   </label>
   <label class="row">
+    <span data-i18n="region">Регион YouTube</span>
+    <select id="region"></select>
+  </label>
+  <div class="row row-col">
+    <span class="hint" data-i18n="regionHint">Эмуляция региона без смены IP: gl/hl в запросах и PREF. Геоблоки по IP могут остаться.</span>
+  </div>
+  <label class="row">
     <span data-i18n="discordRpc">Discord Rich Presence</span>
     <input type="checkbox" id="discordRpc">
   </label>
@@ -223,6 +236,7 @@
     const motion = el('motion');
     const language = el('language');
     const fontStyle = el('fontStyle');
+    const region = el('region');
     const discordRpc = el('discordRpc');
     const discordClientId = el('discordClientId');
     const svgNs = 'http://www.w3.org/2000/svg';
@@ -255,6 +269,13 @@
         opt.value = f.id;
         opt.textContent = f.label;
         fontStyle.appendChild(opt);
+      }
+      const regions = (api.getRegions && api.getRegions()) || [];
+      for (const r of regions) {
+        const opt = document.createElement('option');
+        opt.value = r.id;
+        opt.textContent = r.id ? r.code + ' · ' + r.label : r.label;
+        region.appendChild(opt);
       }
       const shapes = (api.getAvatarShapes && api.getAvatarShapes()) || [];
       for (const s of shapes) {
@@ -313,6 +334,7 @@
       motion.checked = Boolean(c.reduceMotion);
       language.value = c.language || 'ru';
       fontStyle.value = c.fontStyle || 'sans';
+      region.value = c.region || '';
       discordRpc.checked = Boolean(c.discordRpc);
       discordClientId.value = String(c.discordClientId || '');
       document.documentElement.style.setProperty('--font', fontStack(fontStyle.value));
@@ -338,6 +360,7 @@
         reduceMotion: motion.checked,
         language: language.value,
         fontStyle: fontStyle.value,
+        region: region.value,
         discordRpc: discordRpc.checked,
         discordClientId: discordClientId.value.trim()
       });
@@ -346,6 +369,7 @@
     theme.onchange = appearance.onchange = accent.oninput = cornerRadius.oninput = amoled.onchange = hideAds.onchange = motion.onchange = send;
     language.onchange = () => { applyI18n(); send(); };
     fontStyle.onchange = () => { document.documentElement.style.setProperty('--font', fontStack(fontStyle.value)); send(); };
+    region.onchange = send;
     discordRpc.onchange = discordClientId.onchange = send;
     applyI18n();
   </script>
