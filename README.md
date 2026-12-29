@@ -27,7 +27,7 @@ npm install
 npm run dist:win
 ```
 
-Сборка создаёт кастомный Material You установщик в `dist\` (`YT Mod M3 Installer 1.0.5.exe`).
+Сборка создаёт кастомный Material You установщик в `dist\` (`YT Mod M3 Installer 1.0.6.exe`).
 
 ## Запуск из исходников
 

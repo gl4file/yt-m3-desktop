@@ -63,24 +63,24 @@ test('plugin can export an object with register()', () => {
   assert.equal(handler(fakePluginApi())(), 'ok');
 });
 
-test('plugin code cannot use require or process', () => {
+test('plugin code cannot use require or process (vm-level guard)', () => {
   assert.throws(
-    () => loadPluginSource("require('fs');", { api: fakePluginApi() }),
+    () => loadPluginSource("require('fs');", { api: fakePluginApi(), enforcePolicy: false }),
     /require is not defined/
   );
   assert.throws(
-    () => loadPluginSource("module.exports = process.pid;", { api: fakePluginApi() }),
+    () => loadPluginSource("module.exports = process.pid;", { api: fakePluginApi(), enforcePolicy: false }),
     /process is not defined/
   );
 });
 
-test('plugin code cannot use eval or Function constructor', () => {
+test('plugin code cannot use eval or Function constructor (vm-level guard)', () => {
   assert.throws(
-    () => loadPluginSource("eval('1+1');", { api: fakePluginApi() }),
+    () => loadPluginSource("eval('1+1');", { api: fakePluginApi(), enforcePolicy: false }),
     /Code generation from strings disallowed/
   );
   assert.throws(
-    () => loadPluginSource("new Function('return 1')();", { api: fakePluginApi() }),
+    () => loadPluginSource("new Function('return 1')();", { api: fakePluginApi(), enforcePolicy: false }),
     /Code generation from strings disallowed/
   );
 });

@@ -2,6 +2,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 const {
   PLUGIN_API_VERSION,
   checkPluginApiVersion,
+  inspectPluginPolicy,
   loadPluginSource,
   resolvePluginHandler
 } = require('./lib/plugin-sandbox.js');
@@ -211,6 +212,7 @@ let currentCfg = {
   language: 'ru',
   fontStyle: 'sans',
   region: '',
+  pluginConsent: false,
   pluginsEnabled: {}
 };
 
@@ -2888,6 +2890,11 @@ function buildCss(cfg) {
     .m3-text::placeholder{color:${disabledFg};opacity:.8}
     .m3-text:focus-visible{border-color:${validHex};outline:2px solid ${accentSolid}!important;outline-offset:2px!important}
     .m3-hint{font-size:11px;line-height:1.45;opacity:.8;padding:0 4px 2px}
+    .m3-consent{padding:0 0 12px}
+    .m3-consent[hidden]{display:none!important}
+    .m3-consent-btn{width:100%;border-radius:12px;padding:11px 14px;background:${accentSolid};color:${onAccent}}
+    .m3-consent-btn:hover{filter:brightness(1.06)}
+    .m3-consent-btn:focus-visible{outline:2px solid ${accentSolid}!important;outline-offset:2px!important}
     .m3-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
     .m3-btn{border:0;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:600;background:${primaryContainer};color:${onSurface};cursor:pointer}
     .m3-btn:hover{background:${accentSolid};color:${onAccent}}
@@ -2930,9 +2937,23 @@ function applyPlugins(plugins) {
       nextStatus.set(p.id, { state: 'off', message: 'Выключен' });
       continue;
     }
+    if (!currentCfg.pluginConsent) {
+      unloadPlugin(p.id);
+      nextStatus.set(p.id, { state: 'off', message: 'Требуется согласие на запуск плагинов' });
+      continue;
+    }
     enabledIds.add(p.id);
 
     if (p.type === 'js') {
+      const policy = inspectPluginPolicy(p.content, 'js');
+      if (!policy.allowed) {
+        unloadPlugin(p.id);
+        nextStatus.set(p.id, {
+          state: 'error',
+          message: `Запрещённые API: ${policy.violations.join(', ')}`
+        });
+        continue;
+      }
       const apiCheck = checkPluginApiVersion(p.content);
       if (!apiCheck.supported) {
         unloadPlugin(p.id);
@@ -2948,6 +2969,15 @@ function applyPlugins(plugins) {
         declared: apiCheck.declared
       });
     } else {
+      const cssPolicy = inspectPluginPolicy(p.content, 'css');
+      if (!cssPolicy.allowed) {
+        unloadPlugin(p.id);
+        nextStatus.set(p.id, {
+          state: 'error',
+          message: `Запрещённые внешние ресурсы: ${cssPolicy.violations.join(', ')}`
+        });
+        continue;
+      }
       nextStatus.set(p.id, { state: 'ok', message: 'CSS' });
     }
 
@@ -3482,6 +3512,9 @@ function renderPluginsDrawer() {
   if (!list) return;
   list.replaceChildren();
 
+  const consent = d.querySelector('#m3-plugin-consent');
+  if (consent) consent.hidden = Boolean(currentCfg.pluginConsent);
+
   const summary = document.createElement('div');
   summary.className = 'm3-plugin-summary';
   const enabledCount = currentPlugins.filter((p) => p.enabled).length;
@@ -3507,7 +3540,12 @@ function renderPluginsDrawer() {
     name.textContent = p.name;
     const sub = document.createElement('span');
     sub.className = 'm3-plugin-sub';
-    sub.textContent = `${p.type.toUpperCase()} · ${p.source === 'user' ? 'пользовательские' : 'в проекте'}`;
+    const kind = p.type === 'js'
+      ? 'JS · полный доступ к странице'
+      : 'CSS · только стили';
+    const origin = p.source === 'user' ? 'пользовательские' : 'в проекте';
+    const hash = p.sha256 ? ` · SHA-256 ${p.sha256.slice(0, 8)}` : '';
+    sub.textContent = `${kind} · ${origin}${hash}`;
     meta.append(name, sub);
 
     if (st.message) {
@@ -3528,7 +3566,17 @@ function renderPluginsDrawer() {
     toggle.checked = Boolean(p.enabled);
     toggle.setAttribute('aria-label', `Включить плагин ${p.name}`);
     toggle.onchange = () => {
-      ipcRenderer.invoke('mod:setPluginEnabled', { id: p.id, enabled: toggle.checked }).then(applyPlugins);
+      if (toggle.checked && !currentCfg.pluginConsent) {
+        toggle.checked = false;
+        if (consent) {
+          consent.hidden = false;
+          consent.querySelector('button')?.focus();
+        }
+        return;
+      }
+      ipcRenderer.invoke('mod:setPluginEnabled', { id: p.id, enabled: toggle.checked }).then((res) => {
+        if (Array.isArray(res)) applyPlugins(res);
+      });
     };
 
     row.append(meta, toggle);
@@ -3796,6 +3844,22 @@ function ensureModUi() {
       warn.dataset.i18n = 'pluginsWarning';
       warn.textContent = t(currentCfg.language, 'pluginsWarning');
 
+      // Explicit opt-in consent before any plugin is allowed to execute.
+      const consent = document.createElement('div');
+      consent.className = 'm3-consent';
+      consent.id = 'm3-plugin-consent';
+      consent.hidden = true;
+      const consentBtn = document.createElement('button');
+      consentBtn.type = 'button';
+      consentBtn.className = 'm3-consent-btn';
+      consentBtn.dataset.i18n = 'pluginConsentButton';
+      consentBtn.textContent = t(currentCfg.language, 'pluginConsentButton');
+      consentBtn.onclick = () => ipcRenderer.invoke('mod:grantPluginConsent').then(() => {
+        currentCfg = { ...currentCfg, pluginConsent: true };
+        ipcRenderer.invoke('mod:getPlugins').then(applyPlugins);
+      });
+      consent.appendChild(consentBtn);
+
       const actions = document.createElement('div');
       actions.className = 'm3-actions';
       const openBtn = document.createElement('button');
@@ -3824,7 +3888,7 @@ function ensureModUi() {
       const list = document.createElement('div');
       list.id = 'm3-plugins-list';
 
-      d.append(title, warn, actions, list);
+      d.append(title, warn, consent, actions, list);
       document.body.appendChild(d);
       renderPluginsDrawer();
     }
@@ -3895,6 +3959,7 @@ contextBridge.exposeInMainWorld('ytModApi', {
   getRegions: () => REGIONS.map(({ id, code, label }) => ({ id, code, label })),
   getPlugins: () => ipcRenderer.invoke('mod:getPlugins'),
   setPluginEnabled: (id, enabled) => ipcRenderer.invoke('mod:setPluginEnabled', { id, enabled }),
+  grantPluginConsent: () => ipcRenderer.invoke('mod:grantPluginConsent'),
   openPluginsDir: (target) => ipcRenderer.invoke('mod:openPluginsDir', target),
   onCfg: (cb) => ipcRenderer.on('mod:cfg', (_, cfg) => cb(cfg)),
   onPlugins: (cb) => ipcRenderer.on('mod:plugins', (_, list) => cb(list))

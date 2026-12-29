@@ -1,4 +1,5 @@
 const { app, BrowserWindow, ipcMain, session, shell } = require('electron');
+const crypto = require('node:crypto');
 const fs = require('fs');
 const path = require('path');
 const {
@@ -47,6 +48,7 @@ const defaults = {
   language: 'ru',
   fontStyle: 'sans',
   region: '',
+  pluginConsent: false,
   pluginsEnabled: {}
 };
 
@@ -72,15 +74,19 @@ const AI_GUIDE_TEXT = `# YT Mod M3 — AI Plugin Guide
    - \`api.requireVersion(1)\` — проверка совместимости, бросает ошибку при несовпадении.
    - \`api.addStyle(cssText)\` — добавляет \`<style>\` и возвращает функцию удаления.
    - \`api.getConfig()\` — возвращает копию текущего конфига мода.
+5. **Политика и согласие:** перед первым включением требуется явное согласие в Drawer «Плагины». Статический фильтр отклоняет \`require\`, \`process\`, \`fetch\`, \`WebSocket\`, \`location\`, \`document.cookie\`, \`eval\` и другие опасные API; в UI показывается SHA-256 файла. Это guardrail, а не песочница.
 `;
 
 function loadCfg() {
   try {
     const parsed = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+    const pluginsEnabled = { ...defaults.pluginsEnabled, ...(parsed.pluginsEnabled || {}) };
     return {
       ...defaults,
       ...parsed,
-      pluginsEnabled: { ...defaults.pluginsEnabled, ...(parsed.pluginsEnabled || {}) }
+      pluginsEnabled,
+      // Existing configs with plugins already enabled imply prior consent.
+      pluginConsent: parsed.pluginConsent === true || Object.values(pluginsEnabled).some(Boolean)
     };
   } catch {
     return { ...defaults, pluginsEnabled: {} };
@@ -132,12 +138,14 @@ function scanPluginsFromDir(dir, source) {
     const id = `${source}:${entry.name}`;
     try {
       const content = fs.readFileSync(fullPath, 'utf8');
+      const sha256 = crypto.createHash('sha256').update(content).digest('hex');
       result.push({
         id,
         name: entry.name,
         type: ext === '.css' ? 'css' : 'js',
         source,
         path: fullPath,
+        sha256,
         content,
         error: null
       });
@@ -148,6 +156,7 @@ function scanPluginsFromDir(dir, source) {
         type: ext === '.css' ? 'css' : 'js',
         source,
         path: fullPath,
+        sha256: '',
         content: '',
         error: String(err?.message || err)
       });
@@ -448,7 +457,14 @@ ipcMain.on('mod:setCfg', (_, patch) => {
 });
 
 ipcMain.handle('mod:getPlugins', () => listPlugins());
+ipcMain.handle('mod:grantPluginConsent', () => {
+  cfg.pluginConsent = true;
+  saveCfg(cfg);
+  mainWin?.webContents.send('mod:cfg', cfg);
+  return true;
+});
 ipcMain.handle('mod:setPluginEnabled', (_, { id, enabled }) => {
+  if (enabled && !cfg.pluginConsent) return listPlugins();
   cfg.pluginsEnabled = { ...cfg.pluginsEnabled, [id]: Boolean(enabled) };
   saveCfg(cfg);
   const plugins = listPlugins();

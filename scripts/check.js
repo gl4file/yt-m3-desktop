@@ -20,6 +20,7 @@ const jsFiles = [
   'installer/renderer.js',
   'scripts/build-installer.js',
   'scripts/check.js',
+  'scripts/e2e-live.js',
   'scripts/verify-signature.js',
   'plugins/hello-m3.example.js',
   'plugins/no-scrollbar.example.js',
