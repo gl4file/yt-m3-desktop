@@ -27,7 +27,7 @@ npm install
 npm run dist:win
 ```
 
-Сборка создаёт кастомный Material You установщик в `dist\` (`YT Mod M3 Installer 1.0.3.exe`).
+Сборка создаёт кастомный Material You установщик в `dist\` (`YT Mod M3 Installer 1.0.4.exe`).
 
 ## Запуск из исходников
 
@@ -43,7 +43,7 @@ npm start
 
 ```powershell
 npm run check   # синтаксис + запрет innerHTML/outerHTML/document.write/eval в preload
-npm test        # unit-тесты чистой логики (lib/pure.js, lib/adblock.js)
+npm test        # unit-тесты: pure, adblock, plugin-sandbox, selectors, i18n, discord-rpc
 ```
 
 Те же проверки гоняет CI (`.github/workflows/ci.yml`) на каждый push и pull request.
@@ -51,7 +51,11 @@ npm test        # unit-тесты чистой логики (lib/pure.js, lib/ad
 ## Что внутри
 
 - **Темы:** Material You и Default; тёмный/светлый режим; акцентные палитры; форма аватара; радиусы углов; `reduceMotion`.
+- **Языки и шрифты:** язык интерфейса мода (12 языков: русский, английский, китайский, немецкий, испанский, французский, португальский, японский, корейский, украинский, турецкий, итальянский) и стиль шрифта (Sans, Rounded, Serif) — в Drawer «Мод» и `settings.html`.
+- **Discord Rich Presence:** переключатель и Client ID в настройках мода; активность показывает раздел YouTube (Главная, Shorts, Подписки и т. д.) без названий видео и каналов. Локальный IPC-клиент без сторонних зависимостей (`lib/discord-rpc.js`).
+- **Версия мода** — компактная плашка `vX.Y.Z` внизу слева (скрывается при открытом гайде).
 - **Drawer мода:** настройки в самом YouTube (кнопки «Мод» и «Плагины» в рейле).
+- **Гайд (три полоски):** ровная M3-поверхность без чёрной полосы вокруг иконок и без полосы прокрутки при наведении.
 - **Адблокер:** сетевые запросы к рекламным хостам, чистка ленты и предложений, перехват `youtubei/v1/player` с удалением `adPlacements`, скрытие рекламных оверлеев в плеере. Логика вынесена в [`lib/adblock.js`](lib/adblock.js) и покрыта тестами.
 - **Иконки Material You** вместо нативных YouTube: мастерхед, гайд, действия под видео, плеер, поиск, Shorts, уведомления и ниспадающие меню.
 - **Прогресс/скраббер в плеере** всегда в акценте мода (не красный), включая hover-превью и seek-индикатор.
@@ -69,6 +73,8 @@ npm test        # unit-тесты чистой логики (lib/pure.js, lib/ad
 - `lib/adblock.js` — чистая логика адблокера (хосты, URL, вырезание adPlacements).
 - `lib/plugin-sandbox.js` — песочница JS-плагинов на `node:vm`.
 - `lib/selectors.js` — реестр селекторов YouTube в одном месте.
+- `lib/i18n.js` — словари интерфейса мода (12 языков) и стили шрифта.
+- `lib/discord-rpc.js` — минимальный клиент Discord Rich Presence (локальный IPC).
 - `settings.html` — отдельная страница настроек (общий конфиг с Drawer).
 - `installer/` — кастомный Material You мастер установки (Electron).
 - `scripts/build-installer.js`, `scripts/check.js` — сборка и статические проверки.

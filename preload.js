@@ -7,6 +7,15 @@ const {
 } = require('./lib/plugin-sandbox.js');
 const { queryAll, queryOne, selectorFor, selectorHealth } = require('./lib/selectors.js');
 const {
+  LANGUAGES,
+  FONT_STYLES,
+  STRINGS,
+  getValidLanguageId,
+  getValidFontStyleId,
+  getFontStack,
+  t
+} = require('./lib/i18n.js');
+const {
   AVATAR_SHAPES,
   PALETTES,
   getCornerRadii,
@@ -16,6 +25,8 @@ const {
   getPaletteTokens
 } = require('./lib/pure.js');
 
+const APP_VERSION = require('./package.json').version;
+const VERSION_CHIP_ID = 'yt-mod-m3-version';
 const STYLE_ID = 'yt-mod-m3-style';
 const BTN_MINI_MOD_ID = 'yt-mod-m3-rail-btn';
 const BTN_FULL_MOD_ID = 'yt-mod-m3-drawer-btn';
@@ -27,6 +38,27 @@ const DRAWER_MOD_ID = 'yt-mod-m3-drawer';
 const DRAWER_PLUG_ID = 'yt-mod-m3-plugins-drawer';
 const BACKDROP_ID = 'yt-mod-m3-backdrop';
 const AVATAR_DEFS_ID = 'yt-mod-m3-avatar-defs';
+
+// Polymer occasionally fails to toggle the full guide drawer on a masthead
+// click after a theme or layout re-stamp. Watch the actual opened state and
+// flip it ourselves only when the native handler did nothing.
+function ensureGuideButtonFallback() {
+  const btn = document.querySelector('#guide-button button');
+  const drawer = document.querySelector('tp-yt-app-drawer#guide');
+  if (!btn || !drawer || btn.dataset.m3GuideBound) return;
+  btn.dataset.m3GuideBound = '1';
+  btn.addEventListener('click', () => {
+    const wasOpen = Boolean(drawer.opened || drawer.hasAttribute('opened'));
+    setTimeout(() => {
+      if (currentCfg.theme !== 'material-you') return;
+      const nowOpen = Boolean(drawer.opened || drawer.hasAttribute('opened'));
+      if (nowOpen === wasOpen) {
+        if ('opened' in drawer) drawer.opened = !wasOpen;
+        else drawer.toggleAttribute('opened', !wasOpen);
+      }
+    }, 220);
+  }, true);
+}
 
 function ensureAvatarClipDefs() {
   if (document.getElementById(AVATAR_DEFS_ID)) return;
@@ -172,6 +204,10 @@ let currentCfg = {
   accent: '#a8c7fa',
   avatarShape: 'circle',
   cornerRadiusPct: 70,
+  discordRpc: false,
+  discordClientId: '',
+  language: 'ru',
+  fontStyle: 'sans',
   pluginsEnabled: {}
 };
 
@@ -1271,9 +1307,34 @@ function buildCss(cfg) {
     html[data-m3-theme] #items.ytd-mini-guide-renderer,
     html[data-m3-theme] ytd-guide-renderer,
     html[data-m3-theme] #sections.ytd-guide-renderer,
+    html[data-m3-theme] #guide-wrapper,
+    html[data-m3-theme] #guide-content,
+    html[data-m3-theme] #guide-inner-content,
     html[data-m3-theme] tp-yt-app-drawer #contentWrapper {
       background-color: ${bgTint} !important;
       color: ${onSurface} !important;
+    }
+    /* Guide drawer scrollbar leaked on hover and the native #guide-content
+       painted a pure-black band over the M3 surface */
+    html[data-m3-theme] #guide-inner-content {
+      scrollbar-width: none !important;
+    }
+    html[data-m3-theme] #guide-inner-content::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+    /* Font style chosen in the mod settings applies to YouTube's UI text and
+       the mod's own panels (icons are SVG, so they are unaffected) */
+    html[data-m3-theme] body,
+    html[data-m3-theme] ytd-app,
+    html[data-m3-theme] ytd-app *:not(yt-icon):not(yt-icon-shape):not(svg):not(path),
+    html[data-m3-theme] #${DRAWER_MOD_ID},
+    html[data-m3-theme] #${DRAWER_MOD_ID} *,
+    html[data-m3-theme] #${DRAWER_PLUG_ID},
+    html[data-m3-theme] #${DRAWER_PLUG_ID} *,
+    html[data-m3-theme] #${VERSION_CHIP_ID} {
+      font-family: ${getFontStack(cfg.fontStyle)} !important;
     }
     /* Frosted chipbar/masthead layer: paint it with the page surface instead
        of translucent dark blur (grey strip under the chips in light theme,
@@ -1351,6 +1412,22 @@ function buildCss(cfg) {
       color: ${accentSolid};
       fill: currentColor;
     }
+    /* Version chip at the bottom of the left rail */
+    #${VERSION_CHIP_ID} {
+      position: fixed;
+      left: 8px;
+      bottom: 10px;
+      z-index: 2028;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: ${cardTint};
+      color: ${onSurface};
+      font: 600 10px/1.4 ${getFontStack(cfg.fontStyle)};
+      opacity: .85;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    html:has(tp-yt-app-drawer#guide[opened]) #${VERSION_CHIP_ID} { display: none !important; }
     /* Player progress + hover scrubber: always the mod accent, never YouTube
        red, in every theme. Scoped to .html5-video-player so the inline feed
        preview player (#inline-preview-player) is covered too, not just the
@@ -2559,6 +2636,27 @@ function buildCss(cfg) {
     }
     html[data-m3-theme] :is(button, a, [role="button"])[aria-pressed="true"] svg.m3-yt-icon.m3-icon-off { display: none; }
     html[data-m3-theme] .ytSpecButtonShapeNextIcon > svg.m3-yt-icon { display: block; width: 24px; height: 24px; flex: 0 0 auto; }
+    /* Masthead hamburger + accent search magnifier: never clipped, hidden or
+       zero-sized by a late Polymer re-stamp or overlay rule. */
+    html[data-m3-theme] #guide-button button svg.m3-yt-icon,
+    html[data-m3-theme] .ytSearchboxComponentSearchButton svg.m3-yt-icon,
+    html[data-m3-theme] button.ytSearchboxComponentSearchButton svg.m3-yt-icon {
+      display: block !important;
+      width: 24px !important;
+      height: 24px !important;
+      min-width: 24px !important;
+      min-height: 24px !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+      fill: currentColor !important;
+      pointer-events: none !important;
+    }
+    html[data-m3-theme] #guide-button button,
+    html[data-m3-theme] .ytSearchboxComponentSearchButton {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
     html[data-m3-theme] .ytSpecButtonShapeNextIcon[data-m3-icon-mode="overlay"] {
       position: relative;
       display: inline-flex !important;
@@ -2691,7 +2789,7 @@ function buildCss(cfg) {
       border:1px solid ${isLight ? 'rgba(0,0,0,.08)' : `hsla(${h}, 55%, 65%, 0.24)`};
       box-shadow:0 22px 54px rgba(0,0,0,${isLight ? '.22' : '.65'});
       transform:translateX(-14px) scale(.98);opacity:0;pointer-events:none;
-      font-family:system-ui,-apple-system,sans-serif;
+      font-family:${getFontStack(cfg.fontStyle)};
     }
     #${DRAWER_MOD_ID}.open,#${DRAWER_PLUG_ID}.open{transform:translateX(0) scale(1);opacity:1;pointer-events:auto}
     #${DRAWER_MOD_ID} *,#${DRAWER_PLUG_ID} *{outline:none!important;box-shadow:none!important}
@@ -2741,6 +2839,13 @@ function buildCss(cfg) {
       background:${tertiaryContainer};color:${onSurface};font-size:12px;line-height:1.45;
       border:1px solid ${isLight ? 'rgba(0,0,0,.14)' : `hsla(${h}, 55%, 65%, 0.28)`};
     }
+    .m3-select,.m3-text{
+      border:1px solid ${isLight ? 'rgba(0,0,0,.18)' : `hsla(${h}, 45%, 70%, .28)`};
+      border-radius:12px;padding:7px 10px;background:${isLight ? '#fff' : 'rgba(0,0,0,.28)'};
+      color:${onSurface};font-size:12px;max-width:180px;font-family:${getFontStack(cfg.fontStyle)};
+    }
+    .m3-select:focus-visible,.m3-text:focus-visible{outline:2px solid ${accentSolid}!important;outline-offset:2px!important}
+    .m3-hint{font-size:11px;line-height:1.4;opacity:.75;padding:0 4px 10px}
     .m3-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
     .m3-btn{border:0;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:600;background:${primaryContainer};color:${onSurface};cursor:pointer}
     .m3-btn:hover{background:${accentSolid};color:${onAccent}}
@@ -2957,11 +3062,12 @@ function findFullGuideMoreAnchor() {
   return sections[sections.length - 1] || null;
 }
 
-function makeSegmentedRow(labelText, id, options) {
+function makeSegmentedRow(labelKey, id, options) {
   const row = document.createElement('div');
   row.className = 'm3-row';
   const span = document.createElement('span');
-  span.textContent = labelText;
+  span.dataset.i18n = labelKey;
+  span.textContent = t(currentCfg.language, labelKey);
   const seg = document.createElement('div');
   seg.className = 'm3-seg';
   seg.id = id;
@@ -2978,11 +3084,12 @@ function makeSegmentedRow(labelText, id, options) {
   return { row, seg, buttons };
 }
 
-function makePaletteRow(labelText, id, palettes) {
+function makePaletteRow(labelKey, id, palettes) {
   const row = document.createElement('div');
   row.className = 'm3-row m3-row-col';
   const span = document.createElement('span');
-  span.textContent = labelText;
+  span.dataset.i18n = labelKey;
+  span.textContent = t(currentCfg.language, labelKey);
   const wrap = document.createElement('div');
   wrap.className = 'm3-swatches';
   wrap.id = id;
@@ -3005,13 +3112,14 @@ function makePaletteRow(labelText, id, palettes) {
   return { row, wrap, buttons };
 }
 
-function makeRangeRow(labelText, id, min, max, value) {
+function makeRangeRow(labelKey, id, min, max, value) {
   const row = document.createElement('div');
   row.className = 'm3-row m3-row-col';
   const head = document.createElement('div');
   head.className = 'm3-range-head';
   const span = document.createElement('span');
-  span.textContent = labelText;
+  span.dataset.i18n = labelKey;
+  span.textContent = t(currentCfg.language, labelKey);
   const valLabel = document.createElement('span');
   valLabel.className = 'm3-range-val';
   valLabel.id = `${id}-val`;
@@ -3025,16 +3133,17 @@ function makeRangeRow(labelText, id, min, max, value) {
   input.max = String(max);
   input.step = '1';
   input.value = String(value);
-  input.setAttribute('aria-label', labelText);
+  input.setAttribute('aria-label', t(currentCfg.language, labelKey));
   row.append(head, input);
-  return { row, control: input, valLabel };
+  return { row, control: input, valLabel, labelEl: span };
 }
 
-function makeAvatarShapeRow(labelText, id, shapes) {
+function makeAvatarShapeRow(labelKey, id, shapes) {
   const row = document.createElement('div');
   row.className = 'm3-row m3-row-col';
   const span = document.createElement('span');
-  span.textContent = labelText;
+  span.dataset.i18n = labelKey;
+  span.textContent = t(currentCfg.language, labelKey);
   const grid = document.createElement('div');
   grid.className = 'm3-shape-grid';
   grid.id = id;
@@ -3060,16 +3169,84 @@ function makeAvatarShapeRow(labelText, id, shapes) {
   return { row, grid, buttons };
 }
 
-function makeInputRow(labelText, id, type) {
+function makeInputRow(labelKey, id, type) {
   const row = document.createElement('label');
   row.className = 'm3-row';
   const span = document.createElement('span');
-  span.textContent = labelText;
+  span.dataset.i18n = labelKey;
+  span.textContent = t(currentCfg.language, labelKey);
   const input = document.createElement('input');
   input.type = type;
   input.id = id;
+  input.setAttribute('aria-label', t(currentCfg.language, labelKey));
+  row.append(span, input);
+  return { row, control: input, labelEl: span };
+}
+
+function makeSelectRow(labelKey, id, options) {
+  const row = document.createElement('label');
+  row.className = 'm3-row';
+  const span = document.createElement('span');
+  span.dataset.i18n = labelKey;
+  span.textContent = t(currentCfg.language, labelKey);
+  const sel = document.createElement('select');
+  sel.className = 'm3-select';
+  sel.id = id;
+  sel.setAttribute('aria-label', t(currentCfg.language, labelKey));
+  for (const [val, text] of options) {
+    const opt = document.createElement('option');
+    opt.value = val;
+    opt.textContent = text;
+    sel.appendChild(opt);
+  }
+  row.append(span, sel);
+  return { row, control: sel };
+}
+
+function makeTextFieldRow(labelKey, id, value) {
+  const row = document.createElement('label');
+  row.className = 'm3-row m3-row-col';
+  const span = document.createElement('span');
+  span.dataset.i18n = labelKey;
+  span.textContent = t(currentCfg.language, labelKey);
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'm3-text';
+  input.id = id;
+  input.value = String(value || '');
+  input.placeholder = '123456789012345678';
+  input.setAttribute('aria-label', t(currentCfg.language, labelKey));
+  input.style.width = '100%';
+  input.style.maxWidth = 'none';
   row.append(span, input);
   return { row, control: input };
+}
+
+function applyLocalization() {
+  const lang = getValidLanguageId(currentCfg.language);
+  for (const el of document.querySelectorAll('[data-i18n]')) {
+    const key = el.dataset.i18n;
+    el.textContent = t(lang, key);
+    if (el.matches('input, select')) el.setAttribute('aria-label', t(lang, key));
+  }
+}
+
+// Discord Rich Presence context: only a generic section name, never video
+// titles, channel names or URLs.
+let lastDiscordContext = '';
+function syncDiscordActivity() {
+  const p = location.pathname || '/';
+  let state = 'Home';
+  if (p.startsWith('/watch')) state = 'Watching';
+  else if (p.startsWith('/shorts')) state = 'Shorts';
+  else if (p.startsWith('/feed/subscriptions')) state = 'Subscriptions';
+  else if (p.startsWith('/results')) state = 'Search';
+  else if (p.startsWith('/feed/library')) state = 'Library';
+  else if (p.startsWith('/playlist')) state = 'Playlist';
+  else if (p.startsWith('/@') || p.startsWith('/channel') || p.startsWith('/c/')) state = 'Channel';
+  if (state === lastDiscordContext) return;
+  lastDiscordContext = state;
+  ipcRenderer.send('mod:discordActivity', { state });
 }
 
 function syncDrawerValues(cfg) {
@@ -3101,6 +3278,16 @@ function syncDrawerValues(cfg) {
   if (amoled) amoled.checked = Boolean(cfg.amoled);
   if (ads) ads.checked = Boolean(cfg.hideAds);
   if (motion) motion.checked = Boolean(cfg.reduceMotion);
+
+  const discord = d.querySelector('#m3-discord');
+  const discordId = d.querySelector('#m3-discord-id');
+  const lang = d.querySelector('#m3-language');
+  const font = d.querySelector('#m3-font');
+  if (discord) discord.checked = Boolean(cfg.discordRpc);
+  if (discordId) discordId.value = String(cfg.discordClientId || '');
+  if (lang) lang.value = getValidLanguageId(cfg.language);
+  if (font) font.value = getValidFontStyleId(cfg.fontStyle);
+  applyLocalization();
 }
 
 function openDrawer(which) {
@@ -3153,7 +3340,7 @@ function renderPluginsDrawer() {
   if (!currentPlugins.length) {
     const empty = document.createElement('div');
     empty.className = 'm3-row m3-row-col';
-    empty.textContent = 'Локальных плагинов пока нет. Положите .js или .css файл в папку plugins.';
+    empty.textContent = t(currentCfg.language, 'noPlugins');
     list.appendChild(empty);
     return;
   }
@@ -3216,6 +3403,7 @@ function ensureModUi() {
     if (!document.body) return;
     ensureIconObserver();
     ensureSheetObserver();
+    syncDiscordActivity();
 
     const mini =
       document.querySelector('ytd-mini-guide-renderer #items') ||
@@ -3227,7 +3415,8 @@ function ensureModUi() {
         modBtn.id = BTN_MINI_MOD_ID;
         modBtn.type = 'button';
         const lbl = document.createElement('span');
-        lbl.textContent = 'Мод';
+        lbl.dataset.i18n = 'modShort';
+        lbl.textContent = t(currentCfg.language, 'modShort');
         modBtn.append(createSvgIcon('gear', 22), lbl);
         modBtn.onclick = () => openDrawer('mod');
       }
@@ -3239,7 +3428,8 @@ function ensureModUi() {
         plugBtn.id = BTN_MINI_PLUG_ID;
         plugBtn.type = 'button';
         const lbl = document.createElement('span');
-        lbl.textContent = 'Плагины';
+        lbl.dataset.i18n = 'plugins';
+        lbl.textContent = t(currentCfg.language, 'plugins');
         plugBtn.append(createSvgIcon('plugin', 22), lbl);
         plugBtn.onclick = () => openDrawer('plugins');
       }
@@ -3257,7 +3447,8 @@ function ensureModUi() {
         fullMod.id = BTN_FULL_MOD_ID;
         fullMod.type = 'button';
         const lbl = document.createElement('span');
-        lbl.textContent = 'Настройки мода';
+        lbl.dataset.i18n = 'modSettings';
+        lbl.textContent = t(currentCfg.language, 'modSettings');
         fullMod.append(createSvgIcon('gear', 20), lbl);
         fullMod.onclick = () => openDrawer('mod');
       }
@@ -3271,13 +3462,22 @@ function ensureModUi() {
         fullPlug.id = BTN_FULL_PLUG_ID;
         fullPlug.type = 'button';
         const lbl = document.createElement('span');
-        lbl.textContent = 'Плагины';
+        lbl.dataset.i18n = 'plugins';
+        lbl.textContent = t(currentCfg.language, 'plugins');
         fullPlug.append(createSvgIcon('plugin', 20), lbl);
         fullPlug.onclick = () => openDrawer('plugins');
       }
       if (fullPlug.previousElementSibling !== fullMod) {
         fullMod.insertAdjacentElement('afterend', fullPlug);
       }
+    }
+
+    if (!document.getElementById(VERSION_CHIP_ID)) {
+      const chip = document.createElement('div');
+      chip.id = VERSION_CHIP_ID;
+      chip.textContent = `v${APP_VERSION}`;
+      chip.title = `YT Mod M3 ${APP_VERSION}`;
+      document.body.appendChild(chip);
     }
 
     if (!document.getElementById(BACKDROP_ID)) {
@@ -3302,22 +3502,33 @@ function ensureModUi() {
       closeBtn.onclick = closeDrawers;
       title.append(titleText, closeBtn);
 
-      const themeRow = makeSegmentedRow('Тема', 'm3-theme', [
+      const themeRow = makeSegmentedRow('theme', 'm3-theme', [
         ['material-you', 'Material You'],
         ['default', 'Default']
       ]);
-      const appearanceRow = makeSegmentedRow('Режим', 'm3-appearance', [
+      const appearanceRow = makeSegmentedRow('mode', 'm3-appearance', [
         ['dark', 'Dark'],
         ['light', 'Light']
       ]);
-      const paletteRow = makePaletteRow('Палитра Material You', 'm3-accent', PALETTES);
-      const radiusRow = makeRangeRow('Скругление углов', 'm3-corner-radius', 0, 100, getCornerRadii(currentCfg).pct);
-      const shapeRow = makeAvatarShapeRow('Форма аватара', 'm3-avatar-shape', AVATAR_SHAPES);
-      const amoledRow = makeInputRow('AMOLED', 'm3-amoled', 'checkbox');
-      const adsRow = makeInputRow('Скрывать рекламу', 'm3-ads', 'checkbox');
-      const motionRow = makeInputRow('Без анимаций', 'm3-motion', 'checkbox');
+      const paletteRow = makePaletteRow('palette', 'm3-accent', PALETTES);
+      const radiusRow = makeRangeRow('cornerRadius', 'm3-corner-radius', 0, 100, getCornerRadii(currentCfg).pct);
+      const shapeRow = makeAvatarShapeRow('avatarShape', 'm3-avatar-shape', AVATAR_SHAPES);
+      const amoledRow = makeInputRow('amoled', 'm3-amoled', 'checkbox');
+      const adsRow = makeInputRow('hideAds', 'm3-ads', 'checkbox');
+      const motionRow = makeInputRow('reduceMotion', 'm3-motion', 'checkbox');
+      const langRow = makeSelectRow('language', 'm3-language', LANGUAGES.map((l) => [l.id, l.label]));
+      const fontRow = makeSelectRow('fontStyle', 'm3-font', FONT_STYLES.map((f) => [f.id, f.label]));
+      const discordRow = makeInputRow('discordRpc', 'm3-discord', 'checkbox');
+      const discordIdRow = makeTextFieldRow('discordClientId', 'm3-discord-id', currentCfg.discordClientId || '');
+      const discordHint = document.createElement('div');
+      discordHint.className = 'm3-hint';
+      discordHint.dataset.i18n = 'pluginHintDiscord';
 
-      d.append(title, themeRow.row, appearanceRow.row, paletteRow.row, radiusRow.row, shapeRow.row, amoledRow.row, adsRow.row, motionRow.row);
+      d.append(
+        title, themeRow.row, appearanceRow.row, paletteRow.row, radiusRow.row, shapeRow.row,
+        amoledRow.row, adsRow.row, motionRow.row,
+        langRow.row, fontRow.row, discordRow.row, discordIdRow.row, discordHint
+      );
       document.body.appendChild(d);
 
       const push = (patch) => {
@@ -3342,6 +3553,10 @@ function ensureModUi() {
       amoledRow.control.onchange = () => push({ amoled: amoledRow.control.checked });
       adsRow.control.onchange = () => push({ hideAds: adsRow.control.checked });
       motionRow.control.onchange = () => push({ reduceMotion: motionRow.control.checked });
+      langRow.control.onchange = () => push({ language: getValidLanguageId(langRow.control.value) });
+      fontRow.control.onchange = () => push({ fontStyle: getValidFontStyleId(fontRow.control.value) });
+      discordRow.control.onchange = () => push({ discordRpc: discordRow.control.checked });
+      discordIdRow.control.onchange = () => push({ discordClientId: String(discordIdRow.control.value || '').trim() });
       syncDrawerValues(currentCfg);
     }
 
@@ -3352,7 +3567,8 @@ function ensureModUi() {
       const title = document.createElement('div');
       title.className = 'm3-title';
       const titleText = document.createElement('span');
-      titleText.textContent = 'Плагины';
+      titleText.dataset.i18n = 'plugins';
+      titleText.textContent = t(currentCfg.language, 'plugins');
       const closeBtn = document.createElement('button');
       closeBtn.type = 'button';
       closeBtn.className = 'm3-close';
@@ -3363,28 +3579,30 @@ function ensureModUi() {
       // Explicit user-facing warning: node:vm is a guardrail, not a security boundary.
       const warn = document.createElement('div');
       warn.className = 'm3-warn';
-      warn.textContent =
-        'Внимание: node:vm — не граница безопасности. Плагины выполняются в процессе мода ' +
-        'и имеют доступ к странице YouTube. Включайте только плагины, исходник которых вы проверили.';
+      warn.dataset.i18n = 'pluginsWarning';
+      warn.textContent = t(currentCfg.language, 'pluginsWarning');
 
       const actions = document.createElement('div');
       actions.className = 'm3-actions';
       const openBtn = document.createElement('button');
       openBtn.type = 'button';
       openBtn.className = 'm3-btn';
-      openBtn.textContent = 'Папка проекта';
+      openBtn.dataset.i18n = 'openProjectDir';
+      openBtn.textContent = t(currentCfg.language, 'openProjectDir');
       openBtn.onclick = () => ipcRenderer.invoke('mod:openPluginsDir', 'project');
 
       const openUserBtn = document.createElement('button');
       openUserBtn.type = 'button';
       openUserBtn.className = 'm3-btn';
-      openUserBtn.textContent = 'Мои плагины';
+      openUserBtn.dataset.i18n = 'openUserDir';
+      openUserBtn.textContent = t(currentCfg.language, 'openUserDir');
       openUserBtn.onclick = () => ipcRenderer.invoke('mod:openPluginsDir', 'user');
 
       const refreshBtn = document.createElement('button');
       refreshBtn.type = 'button';
       refreshBtn.className = 'm3-btn';
-      refreshBtn.textContent = 'Обновить';
+      refreshBtn.dataset.i18n = 'refresh';
+      refreshBtn.textContent = t(currentCfg.language, 'refresh');
       refreshBtn.onclick = () => ipcRenderer.invoke('mod:getPlugins').then(applyPlugins);
 
       actions.append(openBtn, openUserBtn, refreshBtn);
@@ -3398,6 +3616,7 @@ function ensureModUi() {
     }
 
     ensureAvatarClipDefs();
+    ensureGuideButtonFallback();
     replaceYouTubeIconsWithM3();
     stampEmptyYtIcons();
     replaceYouTubeLogoWithM3();
@@ -3458,6 +3677,7 @@ contextBridge.exposeInMainWorld('ytModApi', {
   getAvatarShapes: () => AVATAR_SHAPES.map(({ id, label, path }) => ({ id, label, path })),
   getPluginApiVersion: () => PLUGIN_API_VERSION,
   getSelectorHealth: () => selectorHealth(document),
+  getI18n: () => ({ languages: LANGUAGES, fonts: FONT_STYLES, strings: STRINGS }),
   getPlugins: () => ipcRenderer.invoke('mod:getPlugins'),
   setPluginEnabled: (id, enabled) => ipcRenderer.invoke('mod:setPluginEnabled', { id, enabled }),
   openPluginsDir: (target) => ipcRenderer.invoke('mod:openPluginsDir', target),

@@ -11,6 +11,7 @@ const {
   shouldBlockRequest,
   stripAdPlacements
 } = require('./lib/adblock.js');
+const { createDiscordRpc } = require('./lib/discord-rpc.js');
 
 // Opt-in CDP for direct inspection of the live YouTube page:
 //   $env:YT_M3_REMOTE_DEBUG='9223'; npm start   (or: electron . --remote-debugging-port=9223)
@@ -34,6 +35,10 @@ const defaults = {
   accent: '#a8c7fa',
   avatarShape: 'circle',
   cornerRadiusPct: 70,
+  discordRpc: false,
+  discordClientId: '',
+  language: 'ru',
+  fontStyle: 'sans',
   pluginsEnabled: {}
 };
 
@@ -169,6 +174,7 @@ function syncPlugins() {
 
 app.whenReady().then(() => {
   ensurePluginDirs();
+  syncDiscordRpc();
   const preloadPath = path.join(__dirname, 'preload.js');
 
   // Network adblock (active only when hideAds is on): cancel requests to the
@@ -305,6 +311,47 @@ app.whenReady().then(() => {
   });
 });
 
+// Discord Rich Presence (local IPC, no external dependency).
+// Only generic page context is sent — no video titles, channel names or URLs.
+let discordRpc = null;
+let discordRpcClientId = '';
+let discordActivity = {
+  details: 'YT Mod M3',
+  state: 'Material You',
+  timestamps: { start: Math.floor(Date.now() / 1000) }
+};
+
+function syncDiscordRpc() {
+  const id = String(cfg.discordClientId || '').trim();
+  if (!cfg.discordRpc || !/^\d{10,25}$/.test(id)) {
+    if (discordRpc) {
+      discordRpc.close();
+      discordRpc = null;
+      discordRpcClientId = '';
+    }
+    return;
+  }
+  if (!discordRpc || discordRpcClientId !== id) {
+    if (discordRpc) discordRpc.close();
+    discordRpcClientId = id;
+    discordRpc = createDiscordRpc({ clientId: id });
+  }
+  discordRpc.setActivity(discordActivity);
+}
+
+ipcMain.on('mod:discordActivity', (_, patch = {}) => {
+  const context = String(patch.state || '').slice(0, 80);
+  discordActivity = {
+    ...discordActivity,
+    state: context || 'Material You'
+  };
+  syncDiscordRpc();
+});
+
+app.on('will-quit', () => {
+  if (discordRpc) discordRpc.close();
+});
+
 ipcMain.handle('mod:getCfg', () => cfg);
 ipcMain.on('mod:setCfg', (_, patch) => {
   cfg = {
@@ -316,6 +363,7 @@ ipcMain.on('mod:setCfg', (_, patch) => {
     }
   };
   syncCfg();
+  syncDiscordRpc();
 });
 
 ipcMain.handle('mod:getPlugins', () => listPlugins());

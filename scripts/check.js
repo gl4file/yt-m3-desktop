@@ -11,6 +11,9 @@ const jsFiles = [
   'lib/pure.js',
   'lib/adblock.js',
   'lib/plugin-sandbox.js',
+  'lib/selectors.js',
+  'lib/i18n.js',
+  'lib/discord-rpc.js',
   'installer/main.js',
   'installer/preload.js',
   'installer/renderer.js',
@@ -74,7 +77,7 @@ for (const needle of banned) {
   }
 }
 
-for (const rel of ['lib/pure.js', 'lib/adblock.js', 'lib/plugin-sandbox.js']) {
+for (const rel of ['lib/pure.js', 'lib/adblock.js', 'lib/plugin-sandbox.js', 'lib/selectors.js', 'lib/i18n.js', 'lib/discord-rpc.js']) {
   const src = fs.readFileSync(path.join(root, rel), 'utf8');
   if (!src.includes('module.exports')) {
     console.error(`NO EXPORTS ${rel}`);
