@@ -1,6 +1,14 @@
 const { app, BrowserWindow, ipcMain, session, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
+const {
+  AD_HOSTS,
+  MAX_RESPONSE_BYTES,
+  isPlayerResponseUrl,
+  parsePlayerResponse,
+  shouldBlockRequest,
+  stripAdPlacements
+} = require('./lib/adblock.js');
 
 // Opt-in CDP for direct inspection of the live YouTube page:
 //   $env:YT_M3_REMOTE_DEBUG='9223'; npm start   (or: electron . --remote-debugging-port=9223)
@@ -160,29 +168,11 @@ app.whenReady().then(() => {
   // Network adblock (active only when hideAds is on): cancel requests to the
   // ad-serving hosts so companion/display/teaser creatives never load. The
   // in-stream video ad itself is handled in the renderer (cleanVideoAds).
-  const AD_HOSTS = [
-    'doubleclick.net',
-    'googlesyndication.com',
-    'googleadservices.com',
-    'pagead2.googlesyndication.com',
-    'tpc.googlesyndication.com',
-    'static.doubleclick.net',
-    'adservice.google.com',
-    'ads.youtube.com'
-  ];
   try {
     session.defaultSession.webRequest.onBeforeRequest(
       { urls: AD_HOSTS.map((h) => `*://${h}/*`).concat(AD_HOSTS.map((h) => `*://*.${h}/*`)) },
       (details, callback) => {
-        if (!cfg.hideAds) {
-          callback({ cancel: false });
-          return;
-        }
-        let host = '';
-        try {
-          host = new URL(details.url).hostname.toLowerCase();
-        } catch {}
-        callback({ cancel: AD_HOSTS.some((h) => host === h || host.endsWith(`.${h}`)) });
+        callback({ cancel: shouldBlockRequest(details.url, cfg.hideAds) });
       }
     );
   } catch (err) {
@@ -221,34 +211,43 @@ app.whenReady().then(() => {
     }
     dbg.on('message', async (_event, method, params) => {
       if (method !== 'Fetch.requestPaused' || !params) return;
-      const { requestId, responseStatusCode } = params;
+      const { requestId, responseStatusCode, request, responseHeaders } = params;
       const continueRequest = () => dbg.sendCommand('Fetch.continueRequest', { requestId }).catch(() => {});
       if (!cfg.hideAds) {
+        await continueRequest();
+        return;
+      }
+      // Only the exact Innertube player endpoint is ever inspected. Anything
+      // else (including lookalike hosts/paths) passes through untouched.
+      if (!request || !isPlayerResponseUrl(request.url)) {
+        await continueRequest();
+        return;
+      }
+      const contentType = (responseHeaders || []).find(
+        (h) => h && typeof h.name === 'string' && h.name.toLowerCase() === 'content-type'
+      );
+      if (!contentType || !/application\/json/i.test(contentType.value || '')) {
         await continueRequest();
         return;
       }
       try {
         const resp = await dbg.sendCommand('Fetch.getResponseBody', { requestId });
         const text = resp.base64Encoded ? Buffer.from(resp.body, 'base64').toString('utf8') : resp.body;
-        let data;
-        try {
-          data = JSON.parse(text);
-        } catch {
+        const data = parsePlayerResponse(text);
+        if (!data) {
           await continueRequest();
           return;
         }
-        let changed = false;
-        for (const key of ['adPlacements', 'adSlots', 'playerAds']) {
-          if (Array.isArray(data[key]) && data[key].length > 0) {
-            data[key] = [];
-            changed = true;
-          }
-        }
-        if (!changed) {
+        const stripped = stripAdPlacements(data);
+        if (!stripped.changed) {
           await continueRequest();
           return;
         }
-        const json = JSON.stringify(data);
+        const json = JSON.stringify(stripped.data);
+        if (Buffer.byteLength(json, 'utf8') > MAX_RESPONSE_BYTES) {
+          await continueRequest();
+          return;
+        }
         await dbg.sendCommand('Fetch.fulfillRequest', {
           requestId,
           responseCode: responseStatusCode || 200,
@@ -263,7 +262,7 @@ app.whenReady().then(() => {
       }
     });
     dbg.sendCommand('Fetch.enable', {
-      patterns: [{ urlPattern: '*youtubei/v1/player*', requestStage: 'Response' }]
+      patterns: [{ urlPattern: 'https://www.youtube.com/youtubei/v1/player*', requestStage: 'Response' }]
     }).catch(() => {});
   };
   attachAdBlocker();

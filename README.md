@@ -31,21 +31,38 @@ npm start
 - Electron 33.4.9 (в `node_modules` после установки зависимостей).
 - Для отладки живого окна можно включить CDP: `$env:YT_M3_REMOTE_DEBUG='9223'; npm start`.
 
+## Проверки
+
+```powershell
+npm run check   # синтаксис + запрет innerHTML/outerHTML/document.write/eval в preload
+npm test        # unit-тесты чистой логики (lib/pure.js, lib/adblock.js)
+```
+
+Те же проверки гоняет CI (`.github/workflows/ci.yml`) на каждый push и pull request.
+
 ## Что внутри
 
 - **Темы:** Material You и Default; тёмный/светлый режим; акцентные палитры; форма аватара; радиусы углов; `reduceMotion`.
 - **Drawer мода:** настройки в самом YouTube (кнопки «Мод» и «Плагины» в рейле).
-- **Адблокер:** сетевые запросы к рекламным хостам, чистка ленты и предложений, перехват `youtubei/v1/player` с удалением `adPlacements`, скрытие рекламных оверлеев в плеере.
+- **Адблокер:** сетевые запросы к рекламным хостам, чистка ленты и предложений, перехват `youtubei/v1/player` с удалением `adPlacements`, скрытие рекламных оверлеев в плеере. Логика вынесена в [`lib/adblock.js`](lib/adblock.js) и покрыта тестами.
 - **Иконки Material You** вместо нативных YouTube: мастерхед, гайд, действия под видео, плеер, поиск, Shorts, уведомления и ниспадающие меню.
 - **Прогресс/скраббер в плеере** всегда в акценте мода (не красный), включая hover-превью и seek-индикатор.
-- **Плагины:** положите `.js` или `.css` в папку `plugins/` — JS-плагин экспортирует `register(api)` и возвращает функцию очистки.
+- **Плагины:** положите `.js` или `.css` в папку `plugins/` — JS-плагин экспортирует `register(api)` и возвращает функцию очистки. Примеры: [`plugins/hello-m3.example.js`](plugins/hello-m3.example.js), [`plugins/no-scrollbar.example.js`](plugins/no-scrollbar.example.js), [`plugins/accent-badge.example.js`](plugins/accent-badge.example.js).
 
 ## Структура
 
 - `main.js` — Electron main, конфиг, список плагинов, CDP и адблокер захвата ответов.
 - `preload.js` — тема Material You, иконки, Drawer, плеер и чистка рекламы.
+- `lib/pure.js` — чистые помощники (палитры, радиусы, формы аватаров) без DOM.
+- `lib/adblock.js` — чистая логика адблокера (хосты, URL, вырезание adPlacements).
 - `settings.html` — отдельная страница настроек (общий конфиг с Drawer).
 - `installer/` — кастомный Material You мастер установки (Electron).
-- `scripts/build-installer.js` — сборка payload + установщика.
-- `build/` — иконка приложения и графика установщика.
+- `scripts/build-installer.js`, `scripts/check.js` — сборка и статические проверки.
+- `docs/ARCHITECTURE.md`, `SECURITY.md` — архитектура и модель безопасности.
+- `build/` — иконка приложения, скриншот и графика установщика.
 - `plugins/` — локальные плагины и руководство по API.
+- `test/` — unit-тесты чистой логики.
+
+## Ошибки и безопасность
+
+Нашли баг? Создайте issue во вкладке [**Issues**](https://github.com/gl4file/yt-m3-desktop/issues): опишите тему/режим (Material You/Default, dark/light), шаги воспроизведения и приложите скриншот. По уязвимостям см. [`SECURITY.md`](SECURITY.md).
