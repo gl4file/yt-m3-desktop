@@ -81,3 +81,21 @@ test('processPlayerResponse rejects oversized bodies', () => {
   const decision = processPlayerResponse({ url: PLAYER_URL, headers: JSON_HEADERS, bodyBase64: body, hideAds: true });
   assert.equal(decision.action, 'continue');
 });
+
+test('processPlayerResponse fails open with a warning on bad bodies', () => {
+  const warnings = [];
+  const logger = { warn: (m) => warnings.push(m) };
+  const html = Buffer.from('<html>x</html>', 'utf8').toString('base64');
+  const bad = processPlayerResponse({ url: PLAYER_URL, headers: JSON_HEADERS, bodyBase64: html, hideAds: true, logger });
+  assert.equal(bad.action, 'continue');
+  assert.equal(warnings.length, 1, 'parse failure must be logged exactly once');
+
+  const noBody = processPlayerResponse({ url: PLAYER_URL, headers: JSON_HEADERS, bodyBase64: undefined, hideAds: true, logger });
+  assert.equal(noBody.action, 'continue');
+  assert.equal(warnings.length, 2, 'missing body must warn and continue');
+
+  // The logger itself failing must never break the decision.
+  const throwingLogger = { warn: () => { throw new Error('logger exploded'); } };
+  const stillContinue = processPlayerResponse({ url: PLAYER_URL, headers: JSON_HEADERS, bodyBase64: html, hideAds: true, logger: throwingLogger });
+  assert.equal(stillContinue.action, 'continue');
+});

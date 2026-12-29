@@ -27,6 +27,58 @@ const jsFiles = [
   'plugins/accent-badge.example.js'
 ];
 
+// Repository-wide static threat scan (scripts/check.js runs it in CI). The
+// allowlisted sites are the project's own privileged code; everything else
+// must stay free of the dangerous sinks listed in SECURITY.md.
+const SCAN_SKIP_DIRS = new Set(['node_modules', 'dist', '.git']);
+const SCAN_AUTHENTICATED_FILES = new Set([
+  'preload.js',
+  'main.js',
+  'lib/plugin-sandbox.js',
+  'installer/main.js',
+  'installer/preload.js',
+  'scripts/check.js'
+]);
+// Test fixtures intentionally exercise dangerous sinks to prove guards work.
+const SCAN_AUTHENTICATED_PATH_PREFIXES = ['test/'];
+const SCAN_BANNED_PATTERNS = [
+  [/\.innerHTML\b/, 'innerHTML'],
+  [/\.outerHTML\b/, 'outerHTML'],
+  [/document\.write\b/, 'document.write'],
+  [/insertAdjacentHTML\b/, 'insertAdjacentHTML'],
+  [/\beval\s*\(/, 'eval('],
+  [/new\s+Function\b/, 'new Function']
+];
+
+function listRepoJsFiles() {
+  const out = [];
+  const walk = (dir, rel) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isDirectory()) {
+        if (SCAN_SKIP_DIRS.has(entry.name)) continue;
+        walk(path.join(dir, entry.name), rel ? `${rel}/${entry.name}` : entry.name);
+      } else if (entry.isFile() && entry.name.endsWith('.js')) {
+        out.push(rel ? `${rel}/${entry.name}` : entry.name);
+      }
+    }
+  };
+  walk(root, '');
+  return out.sort();
+}
+
+function scanForBannedSinks() {
+  const findings = [];
+  for (const rel of listRepoJsFiles()) {
+    if (SCAN_AUTHENTICATED_FILES.has(rel)) continue;
+    if (SCAN_AUTHENTICATED_PATH_PREFIXES.some((prefix) => rel.startsWith(prefix))) continue;
+    const src = fs.readFileSync(path.join(root, rel), 'utf8');
+    for (const [re, label] of SCAN_BANNED_PATTERNS) {
+      if (re.test(src)) findings.push(`${rel}: ${label}`);
+    }
+  }
+  return findings;
+}
+
 let failed = false;
 
 for (const rel of jsFiles) {
@@ -77,6 +129,14 @@ for (const needle of banned) {
     console.error(`BANNED in installer/preload.js: ${needle}`);
     failed = true;
   }
+}
+
+// Whole-repo scan: dynamic-code sinks are forbidden outside the authenticated
+// privileged files above (preload/main/installer/sandbox/check itself).
+const repoFindings = scanForBannedSinks();
+for (const finding of repoFindings) {
+  console.error(`BANNED SINK: ${finding}`);
+  failed = true;
 }
 
 for (const rel of ['lib/pure.js', 'lib/adblock.js', 'lib/plugin-sandbox.js', 'lib/selectors.js', 'lib/i18n.js', 'lib/discord-rpc.js', 'lib/region.js']) {

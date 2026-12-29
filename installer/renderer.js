@@ -29,6 +29,19 @@ function status(text, activeIndex) {
   });
 }
 
+function renderStatusList(labels) {
+  const host = $('statusList');
+  host.replaceChildren();
+  for (const labelText of labels) {
+    const item = document.createElement('div');
+    item.className = 'status-item';
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    item.append(dot, document.createTextNode(labelText));
+    host.appendChild(item);
+  }
+}
+
 async function init() {
   info = await api.info();
   targetDir = info.defaultDir;
@@ -42,10 +55,10 @@ async function init() {
     setStep(2);
     $('steps').classList.add('hidden');
     $('progressTitle').textContent = 'Удаление YT Mod M3';
-    $('statusList').innerHTML = [
-      '<div class="status-item"><span class="dot"></span>Ярлыки на рабочем столе и в меню «Пуск»</div>',
-      '<div class="status-item"><span class="dot"></span>Файлы приложения</div>'
-    ].join('');
+    renderStatusList([
+      'Ярлыки на рабочем столе и в меню «Пуск»',
+      'Файлы приложения'
+    ]);
     status('Подготовка удаления…', 0);
     api.uninstall();
   } else {
@@ -60,10 +73,10 @@ $('removeBtn').onclick = () => {
   $('panel-progress').classList.add('active');
   $('panel-welcome').classList.remove('active');
   $('progressTitle').textContent = 'Удаление YT Mod M3';
-  $('statusList').innerHTML = [
-    '<div class="status-item"><span class="dot"></span>Ярлыки на рабочем столе и в меню «Пуск»</div>',
-    '<div class="status-item"><span class="dot"></span>Файлы приложения</div>'
-  ].join('');
+  renderStatusList([
+    'Ярлыки на рабочем столе и в меню «Пуск»',
+    'Файлы приложения'
+  ]);
   status('Подготовка удаления…', 0);
   api.uninstall();
 };
@@ -85,11 +98,11 @@ $('installBtn').onclick = () => {
   setStep(2);
   $('steps').classList.remove('hidden');
   $('progressTitle').textContent = 'Установка YT Mod M3';
-  $('statusList').innerHTML = [
-    '<div class="status-item"><span class="dot"></span>Подготовка папки</div>',
-    '<div class="status-item"><span class="dot"></span>Копирование приложения</div>',
-    '<div class="status-item"><span class="dot"></span>Ярлыки на рабочем столе и в меню «Пуск»</div>'
-  ].join('');
+  renderStatusList([
+    'Подготовка папки',
+    'Копирование приложения',
+    'Ярлыки на рабочем столе и в меню «Пуск»'
+  ]);
   status('Подготовка…', 0);
   api.start({ targetDir, mode });
 };

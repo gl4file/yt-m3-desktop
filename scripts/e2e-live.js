@@ -200,7 +200,9 @@ async function main() {
         hasYtdApp: Boolean(document.querySelector('ytd-app')),
         guideInnerSbw: (() => { const e = document.getElementById('guide-inner-content'); return e ? getComputedStyle(e).scrollbarWidth : null; })(),
         searchIcon: (() => { const e = document.querySelector('.ytSearchboxComponentSearchButton svg.m3-yt-icon'); return e ? Math.round(e.getBoundingClientRect().width) : 0; })(),
-        guideIcon: (() => { const e = document.querySelector('#guide-button button svg.m3-yt-icon'); return e ? Math.round(e.getBoundingClientRect().width) : 0; })()
+        guideIcon: (() => { const e = document.querySelector('#guide-button button svg.m3-yt-icon'); return e ? Math.round(e.getBoundingClientRect().width) : 0; })(),
+        searchBorder: (() => { const e = document.querySelector('.ytSearchboxComponentInputBox'); return e ? getComputedStyle(e).borderTopWidth : null; })(),
+        voiceBorder: (() => { const e = document.querySelector('#voice-search-button button'); return e ? getComputedStyle(e).borderTopWidth : null; })()
       });
     })()`));
 
@@ -284,6 +286,14 @@ async function main() {
       } else {
         skip('masthead M3 icons', 'YouTube did not render the masthead search/guide buttons');
       }
+      if (state.searchBorder !== null) {
+        check('search bar and voice button have no outline border', () => {
+          assert.equal(state.searchBorder, '0px');
+          assert.equal(state.voiceBorder, '0px');
+        });
+      } else {
+        skip('search bar border', 'YouTube did not render the search box');
+      }
       if (state.selectorHealth && state.selectorHealth.ok) {
         check('selector health reports OK on live YouTube', () => {
           assert.equal(state.selectorHealth.ok, true);
@@ -320,6 +330,40 @@ async function main() {
       assert.equal(pluginTest.stillOff, true);
       assert.match(pluginTest.status, /Запрещённые API.*fetch/);
     });
+
+    // Tile "⋮" menu must render every item in M3 without leaving the
+    // notifications dropdown open beside it.
+    const tileMenu = JSON.parse(await evRetry(`(() => {
+      const btn = [...document.querySelectorAll('ytd-rich-item-renderer button[aria-label="Ещё"], yt-lockup-view-model button[aria-label="Ещё"]')].find(b => b.getClientRects().length);
+      return JSON.stringify({ found: Boolean(btn) });
+    })()`));
+    if (tileMenu.found) {
+      const tileIcons = JSON.parse(await evRetry(`(() => {
+        const btn = [...document.querySelectorAll('ytd-rich-item-renderer button[aria-label="Ещё"], yt-lockup-view-model button[aria-label="Ещё"]')].find(b => b.getClientRects().length);
+        btn.scrollIntoView({ block: 'center' });
+        return JSON.stringify({ x: Math.round(btn.getBoundingClientRect().x + btn.getBoundingClientRect().width / 2), y: Math.round(btn.getBoundingClientRect().y + btn.getBoundingClientRect().height / 2) });
+      })()`));
+      await sleep(500);
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: tileIcons.x, y: tileIcons.y });
+      await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: tileIcons.x, y: tileIcons.y, button: 'left', clickCount: 1 });
+      await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: tileIcons.x, y: tileIcons.y, button: 'left', clickCount: 1 });
+      await sleep(1200);
+      const tileResult = JSON.parse(await evRetry(`(() => {
+        const visible = [...document.querySelectorAll('tp-yt-iron-dropdown')].filter(d => d.getBoundingClientRect().height > 10);
+        const drop = visible.find(d => d.getAttribute('aria-hidden') !== 'true');
+        if (!drop) return JSON.stringify({ open: false, count: visible.length });
+        const items = [...drop.querySelectorAll('yt-list-item-view-model')];
+        const m3Count = items.filter(e => e.querySelector('svg.m3-yt-icon')).length;
+        return JSON.stringify({ open: true, count: items.length, m3Count });
+      })()`));
+      check('tile overflow menu opens alone with all M3 icons', () => {
+        assert.equal(tileResult.open, true);
+        assert.ok(tileResult.count >= 5);
+        assert.equal(tileResult.m3Count, tileResult.count);
+      });
+    } else {
+      skip('tile overflow menu icons', 'no rich-item overflow button on this page');
+    }
 
     check('no uncaught preload/renderer exceptions during the run', () => {
       assert.deepEqual(exceptions, []);

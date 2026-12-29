@@ -5,11 +5,13 @@ const assert = require('node:assert/strict');
 const {
   SELECTORS,
   SELECTOR_FALLBACKS,
+  SELECTOR_DEGRADATION,
   REQUIRED_SELECTOR_GROUPS,
   REQUIRED_WATCH_SELECTORS,
   REQUIRED_HOME_SELECTORS,
   listSelectorValues,
   selectorFor,
+  degradationFor,
   queryAll,
   queryOne,
   selectorHealth
@@ -98,4 +100,21 @@ test('selectorHealth reports drift and page type', () => {
   assert.equal(health.checked, 8);
   assert.ok(health.missing.some((m) => m.key === 'scrubber'));
   assert.equal(selectorHealth(null).ok, false);
+});
+
+test('exhausted fallbacks degrade gracefully with named loss', () => {
+  const emptyRoot = {
+    querySelector: () => null,
+    querySelectorAll: () => []
+  };
+  const health = selectorHealth(emptyRoot);
+  assert.equal(health.ok, false);
+  assert.equal(health.page, 'unknown');
+  for (const entry of health.missing) {
+    assert.equal(typeof entry.key, 'string');
+    assert.ok(entry.selectors.length > 0, `${entry.key} should list attempted selectors`);
+    assert.ok(typeof entry.degrades === 'string' && entry.degrades.length > 0, `${entry.key} should name its degraded surface`);
+  }
+  assert.equal(degradationFor('player'), SELECTOR_DEGRADATION.player);
+  assert.equal(degradationFor('unknownKey'), 'surface tinting only');
 });

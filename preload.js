@@ -156,7 +156,10 @@ const ICONS = {
   sparkle: 'M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z',
   favorite: 'M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z',
   playlistAdd: 'M14 10H2v2h12v-2zm0-4H2v2h12V6zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM2 16h8v-2H2v2z',
-  moreVert: 'M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z',
+  queue: 'M3 6h13v2H3V6zm0 5h13v2H3v-2zm0 5h8v2H3v-2zm11-3.5v5l4-2.5-4-2.5z',
+  notInterested: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.83 12.41-3.5-3.5a.75.75 0 0 0-1.06 0l-2.97 2.97-1.94-1.94a.75.75 0 1 0-1.06 1.06l2.47 2.47a.75.75 0 0 0 1.06 0l3.5-3.5a.75.75 0 0 0 .5-.56Zm-1.95 4.11a8.5 8.5 0 1 1-10.27-13.38A8.5 8.5 0 0 1 14.88 18.52Z',
+  flag: 'M5 3h2v18H5V3zm4.5 1h8.28a1 1 0 0 1 .88.88L20 7.5l-1.22 2.62a1 1 0 0 1-.9.62H9.5V4Zm0 9.5v8H7.5v-6.94L9.5 7h8.28l.71 1.5H9.5Z',
+  moreVert: 'M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2-.9 2-2 2zm0 2c-1.1 0 2-.9 2-2s.9-2 2 2 2-.9 2-2-2 .9-2 2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z',
   comment: 'M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z',
   sort: 'M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z',
   play: 'M8 5v14l11-7z',
@@ -381,10 +384,20 @@ function detectButtonIconKey(btn) {
   if (has(/предыдущ|previous/)) return 'expandLess';
   if (has(/следующее видео|next video/)) return 'expandMore';
   if (has(/меню действий|comment actions/)) return 'moreVert';
+  if (has(/Добавить в очередь|add to queue|очередь|queue/)) return 'queue';
+  if (has(/не интересует|not interested/)) return 'notInterested';
+  if (has(/не рекомендовать видео с этого канала|don't recommend this channel|не рекомендовать канал/)) return 'notInterested';
+  if (has(/пожаловаться|\breport\b/)) return 'flag';
   if (has(/поделиться|\bshare\b/)) return 'share';
   if (has(/задавайте вопросы|задать вопросы|спросить|ask/)) return 'sparkle';
   if (has(/спасибо|thanks|поддержать автора/)) return 'favorite';
+  if (has(/смотреть позже|watch later|later/)) return 'later';
+  if (has(/добавить в очередь|add to queue|очередь/)) return 'queue';
+  if (has(/не интересует|not interested/)) return 'notInterested';
+  if (has(/не рекомендовать|don't recommend/)) return 'notInterested';
+  if (has(/пожаловаться|\breport\b/)) return 'flag';
   if (has(/добавить в плейлист|сохранить|save to|playlist/)) return 'playlistAdd';
+  if (has(/поделиться|\bshare\b/)) return 'share';
   if (has(/скачать|download/)) return 'download';
   if (has(/комментар|\bcomments?\b/)) return 'comment';
   if (has(/^ещё|^еще|другие действия|дополнительн|\bmore\b/)) return 'moreVert';
@@ -443,7 +456,10 @@ function iconNodesMatch(nodes, key) {
 // re-applies when YouTube re-stamps its own icon (Polymer re-render).
 function replaceIconHost(host, key) {
   const own = [...host.children];
-  if (host.dataset.m3IconKey === key && host.dataset.m3IconMode === 'replace' && iconNodesMatch(own, key)) return;
+  // If Polymer re-stamped a native svg alongside ours, host.children holds
+  // both; treating that as "already replaced" left a doubled glyph visible.
+  const nativeLeft = own.some((n) => n.matches?.('svg:not(.m3-yt-icon)'));
+  if (!nativeLeft && host.dataset.m3IconKey === key && host.dataset.m3IconMode === 'replace' && iconNodesMatch(own, key)) return;
   host.replaceChildren(...buildIconNodes(key));
   host.dataset.m3IconKey = key;
   host.dataset.m3IconMode = 'replace';
@@ -472,11 +488,29 @@ function pickButtonIconHost(btn) {
     (d) => !d.closest('.ytSpecButtonShapeNextSecondaryIcon') && !d.querySelector('img, yt-img-shadow')
   );
   if (divs.length) return { host: divs[0], mode: 'replace' };
+
+  // Newer view-models stamp a bare leading <svg> next to the label (home tile
+  // menus, avatar sheet, Shorts sheet). Replace that native glyph in place;
+  // only the SVG itself is swapped, the item's text and click target stay.
+  const nativeSvg = [...btn.querySelectorAll(':scope svg')].find(
+    (s) => !s.closest('.ytSpecButtonShapeNextSecondaryIcon') && !s.closest('svg.m3-yt-icon')
+  ) || [...btn.querySelectorAll('svg')].find((s) => !s.closest('svg.m3-yt-icon'));
+  if (nativeSvg) return { host: nativeSvg.parentElement, mode: 'replace', replaceParent: true };
+
   const spec = btn.querySelector('.ytSpecButtonShapeNextIcon');
   if (spec) return { host: spec, mode: 'overlay' };
+
+  // Sheet list items carry their glyph in a dedicated image column.
+  const imageDiv = btn.querySelector('.ytListItemViewModelImage span.yt-icon-shape > div');
+  if (imageDiv) return { host: imageDiv, mode: 'replace' };
   return null;
 }
 
+// Inline hover-preview, Shorts and avatar/sheet menus stamp icon SVG inline
+// through a shared list-item renderer that carries NO m3 class: unclaimed
+// native glyphs remain white YouTube paths. Route those list items through
+// resolveIcon + the standard replace-icon-host path so every menu item gets
+// our M3 glyph instead of YouTube's outline set.
 const BUTTON_ICON_SELECTOR = [
   `:is(${selectorFor('masthead')}) button`,
   `:is(${selectorFor('masthead')}) a[role="button"]`,
@@ -502,15 +536,25 @@ const BUTTON_ICON_SELECTOR = [
   'ytd-simple-menu-header-renderer button',
   'ytd-live-chat-header-renderer button',
   'ytd-live-chat-frame button',
+  'ytd-multi-page-menu-renderer yt-list-item-view-model',
+  'ytd-multi-page-menu-renderer button',
+  'tp-yt-iron-dropdown yt-list-item-view-model',
+  'tp-yt-iron-dropdown ytd-menu-service-item-renderer',
+  'tp-yt-iron-dropdown ytd-menu-navigation-item-renderer',
+  // Shorts + avatar menu + home tile menus use list-view-model items
+  'ytd-reel-player-overlay-renderer yt-list-item-view-model',
+  'ytd-shorts yt-list-item-view-model',
   // Inline hover preview controls (mute with crossed-out speaker, captions)
   'button.ytmMuteButtonButton',
   'button.ytmClosedCaptioningButtonButton',
+  '.ytdVolumeControlsMuteIconButton',
   '.ytInlinePlayerControlsTopRightControls button'
 ].join(', ');
 
 function replaceButtonIconsWithM3() {
   const buttons = document.querySelectorAll(BUTTON_ICON_SELECTOR);
   for (const btn of buttons) {
+    if (btn.closest('#yt-mod-m3-drawer, #yt-mod-m3-plugins-drawer, #yt-mod-m3-fallback-rail')) continue;
     // Self-heal pages stamped by the older picker: our glyph must never sit
     // in the secondary (chevron) slot next to the native primary icon.
     for (const stale of btn.querySelectorAll('.ytSpecButtonShapeNextSecondaryIcon svg.m3-yt-icon')) {
@@ -523,10 +567,16 @@ function replaceButtonIconsWithM3() {
     let key = null;
     if (btn.closest('like-button-view-model')) key = 'thumbUpPair';
     else if (btn.closest('dislike-button-view-model')) key = 'thumbDownPair';
-    else if (btn.matches('.ytmMuteButtonButton')) {
-      // The label names the action ("Включить звук" = currently muted), not
-      // the visible state, so invert it to show the matching speaker glyph.
-      key = /включить звук|unmute/i.test(getActionLabel(btn)) ? 'volumeOff' : 'volumeUp';
+    else if (btn.matches('.ytmMuteButtonButton, .ytdVolumeControlsMuteIconButton')) {
+      // Shorts / inline-preview labels name a state, not the button glyph:
+      // YouTube's Shorts mute reads "Включить звук (M)" while muted and
+      // "Отключить звук (M)" while playing — never the current look. Trust
+      // the <video> element (muted → crossed-out speaker, playing → speaker),
+      // falling back to the inverted action label only without an element.
+      const scope = btn.closest('ytd-reel-video-renderer') || document;
+      const vid = scope.querySelector?.('video');
+      if (vid) key = (vid.muted || vid.volume === 0) ? 'volumeOff' : 'volumeUp';
+      else key = /включить звук|unmute/i.test(getActionLabel(btn)) ? 'volumeOff' : 'volumeUp';
     } else if (btn.matches('.ytmClosedCaptioningButtonButton')) {
       key = 'subtitles';
     } else key = detectButtonIconKey(btn);
@@ -554,6 +604,9 @@ function replaceButtonIconsWithM3() {
         spec.removeAttribute('data-m3-icon-mode');
       }
       replaceIconHost(picked.host, key);
+      // Polymer's inline <svg> root carries width/height; our M3 glyph is
+      // normalized again by replaceIconHost via iconNodesMatch on later
+      // passes, so a single stray native root never survives a re-stamp.
     } else {
       overlayIconHost(picked.host, key);
     }
@@ -591,7 +644,14 @@ const PLAYER_ICONS = [
   {
     sel: '.ytp-volume-icon', kind: 'states',
     icons: [['volumeUp', 'm3-pi-a'], ['volumeOff', 'm3-pi-b']],
-    state: (btn) => /включить звук|unmute/i.test(getActionLabel(btn)) ? 'b' : 'a'
+    state: (btn, player) => {
+      // The watch player's own label flips with the action, same trap as
+      // Shorts: a muted player's volume icon reads "Unmute …". Read the
+      // player element instead of trusting aria-label.
+      const vid = player?.querySelector('video');
+      if (vid) return (vid.muted || vid.volume === 0) ? 'b' : 'a';
+      return /включить звук|unmute/i.test(getActionLabel(btn)) ? 'b' : 'a';
+    }
   },
   { sel: '.ytp-subtitles-button', kind: 'single', icon: 'subtitles' },
   { sel: '.ytp-settings-button', kind: 'single', icon: 'settingsOutlined' },
@@ -1640,15 +1700,17 @@ function buildCss(cfg) {
         background: ${cardTint} !important;
         background-color: ${cardTint} !important;
         background-image: none !important;
-        border: 1px solid ${searchBorder} !important;
+        border: 0 !important;
+        outline: 0 !important;
         border-radius: 999px !important;
         box-shadow: none !important;
         overflow: hidden !important;
         box-sizing: border-box !important;
-        transition: border-color 160ms cubic-bezier(0.2, 0, 0, 1), background-color 160ms cubic-bezier(0.2, 0, 0, 1) !important;
+        transition: background-color 160ms cubic-bezier(0.2, 0, 0, 1) !important;
       }
       html[data-m3-theme="material-you"] .ytSearchboxComponentInputBox:focus-within {
-        border-color: ${accentSolid} !important;
+        background: ${cardHover} !important;
+        border-color: transparent !important;
       }
       html[data-m3-theme="material-you"] .ytSearchboxComponentSearchForm {
         flex: 1 1 auto !important;
@@ -1958,6 +2020,117 @@ function buildCss(cfg) {
       html[data-m3-theme="material-you"] ytd-watch-metadata #description {
         background: ${cardTint} !important;
         border-radius: ${rCard}px !important;
+      }
+      /* Description card matches the "YouTube Детям" banner: same surface
+         tokens, flat fill, no striping, contained by one rounded rect. */
+      html[data-m3-theme="material-you"] #description,
+      html[data-m3-theme="material-you"] #description-inner {
+        background: ${cardTint} !important;
+        background-color: ${cardTint} !important;
+        background-image: none !important;
+        color: ${onSurface} !important;
+        border: 0 !important;
+        border-radius: ${rCard}px !important;
+        box-shadow: none !important;
+      }
+      /* All icon buttons lose their outline rim (search bar, masthead,
+         voice, keyboard, Shorts overlay): flat tonal fill only. */
+      html[data-m3-theme="material-you"] .ytSpecButtonShapeNextHost,
+      html[data-m3-theme="material-you"] #voice-search-button button,
+      html[data-m3-theme="material-you"] .ytdTextInputAssistantButton,
+      html[data-m3-theme="material-you"] .ytSearchboxComponentSearchButton {
+        border: 0 !important;
+        outline: 0 !important;
+        box-shadow: none !important;
+      }
+      html[data-m3-theme="material-you"] .ytSpecButtonShapeNextOutline {
+        border: 0 !important;
+        box-shadow: none !important;
+      }
+      /* Menu list items (bell preference, tile ⋮, avatar sheet): M3 list
+         text and icons in the accent, no raised native outlines. */
+      html[data-m3-theme="material-you"] ytd-menu-service-item-renderer,
+      html[data-m3-theme="material-you"] ytd-menu-navigation-item-renderer,
+      html[data-m3-theme="material-you"] yt-list-item-view-model {
+        color: ${onSurface} !important;
+      }
+      html[data-m3-theme="material-you"] ytd-menu-service-item-renderer svg.m3-yt-icon,
+      html[data-m3-theme="material-you"] ytd-menu-navigation-item-renderer svg.m3-yt-icon,
+      html[data-m3-theme="material-you"] yt-list-item-view-model svg.m3-yt-icon {
+        color: ${accentSolid} !important;
+        fill: currentColor !important;
+      }
+      /* Shorts text layer: channel, title, action counts all read as M3
+         on-surface ink (no white-on-white from host theme leakage). */
+      html[data-m3-theme="material-you"] ytd-reel-player-overlay-renderer yt-formatted-string,
+      html[data-m3-theme="material-you"] ytd-reel-player-overlay-renderer span,
+      html[data-m3-theme="material-you"] ytd-shorts yt-formatted-string,
+      html[data-m3-theme="material-you"] ytd-shorts span {
+        color: ${onSurface} !important;
+      }
+      html[data-m3-theme="material-you"] ytd-reel-player-overlay-renderer #subscribe-button button,
+      html[data-m3-theme="material-you"] ytd-reel-player-overlay-renderer #subscribe-button a,
+      html[data-m3-theme="material-you"] ytd-shorts #subscribe-button button,
+      html[data-m3-theme="material-you"] ytd-shorts #subscribe-button a {
+        background: ${accentSolid} !important;
+        background-color: ${accentSolid} !important;
+        color: ${onAccent} !important;
+        border: 0 !important;
+        border-radius: 999px !important;
+      }
+      /* Comments: full M3 treatment — text ink, tonal like/reply, thread
+         lines tinted from the accent instead of grey/white. */
+      html[data-m3-theme="material-you"] ytd-comments,
+      html[data-m3-theme="material-you"] ytd-shorts ytd-item-section-renderer {
+        background: ${bgTint} !important;
+        color: ${onSurface} !important;
+      }
+      html[data-m3-theme="material-you"] ytd-comment-thread-renderer,
+      html[data-m3-theme="material-you"] ytd-comment-view-model,
+      html[data-m3-theme="material-you"] ytd-comment-renderer {
+        color: ${onSurface} !important;
+      }
+      html[data-m3-theme="material-you"] ytd-comment-thread-renderer yt-formatted-string,
+      html[data-m3-theme="material-you"] ytd-comment-view-model yt-formatted-string,
+      html[data-m3-theme="material-you"] ytd-comment-renderer yt-formatted-string,
+      html[data-m3-theme="material-you"] ytd-comment-thread-renderer span,
+      html[data-m3-theme="material-you"] ytd-comment-view-model span {
+        color: inherit !important;
+      }
+      html[data-m3-theme="material-you"] ytd-comment-thread-renderer #author-text span,
+      html[data-m3-theme="material-you"] ytd-comment-view-model #author-text span,
+      html[data-m3-theme="material-you"] ytd-comment-renderer #author-text span {
+        color: ${onSurface} !important;
+        font-weight: 600 !important;
+      }
+      html[data-m3-theme="material-you"] ytd-comment-thread-renderer #published-time-text,
+      html[data-m3-theme="material-you"] ytd-comment-view-model #published-time-text,
+      html[data-m3-theme="material-you"] ytd-comment-renderer #published-time-text {
+        color: ${textSecondary} !important;
+      }
+      html[data-m3-theme="material-you"] ytd-comment-thread-renderer like-button-view-model button,
+      html[data-m3-theme="material-you"] ytd-comment-thread-renderer dislike-button-view-model button,
+      html[data-m3-theme="material-you"] ytd-comment-view-model like-button-view-model button,
+      html[data-m3-theme="material-you"] ytd-comment-view-model dislike-button-view-model button,
+      html[data-m3-theme="material-you"] ytd-comment-renderer like-button-view-model button,
+      html[data-m3-theme="material-you"] ytd-comment-renderer dislike-button-view-model button {
+        background: ${cardTint} !important;
+        background-color: ${cardTint} !important;
+        color: ${onSurface} !important;
+        border: 0 !important;
+        border-radius: 999px !important;
+      }
+      html[data-m3-theme="material-you"] ytd-comment-thread-renderer like-button-view-model button[aria-pressed="true"],
+      html[data-m3-theme="material-you"] ytd-comment-view-model like-button-view-model button[aria-pressed="true"] {
+        background: ${accentSolid} !important;
+        color: ${onAccent} !important;
+      }
+      html[data-m3-theme="material-you"] ytd-comment-thread-renderer #reply-button button,
+      html[data-m3-theme="material-you"] ytd-comment-view-model #reply-button button,
+      html[data-m3-theme="material-you"] ytd-comment-renderer #reply-button button {
+        color: ${onSurface} !important;
+        border: 0 !important;
+        border-radius: 999px !important;
       }
       /* Masthead notification bell in the accent like the guide glyphs */
       html[data-m3-theme="material-you"] ytd-notification-topbar-button-renderer svg.m3-yt-icon {
