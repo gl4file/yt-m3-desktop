@@ -257,7 +257,14 @@ var require_i18n = __commonJS({
         moreTab: "\u041F\u0440\u043E\u0447\u0435\u0435",
         region: "\u0420\u0435\u0433\u0438\u043E\u043D YouTube",
         regionHint: "\u042D\u043C\u0443\u043B\u044F\u0446\u0438\u044F \u0440\u0435\u0433\u0438\u043E\u043D\u0430 \u0431\u0435\u0437 \u0441\u043C\u0435\u043D\u044B IP: gl/hl \u0432 \u0437\u0430\u043F\u0440\u043E\u0441\u0430\u0445 \u0438 PREF. \u0413\u0435\u043E\u0431\u043B\u043E\u043A\u0438 \u043F\u043E IP \u043C\u043E\u0433\u0443\u0442 \u043E\u0441\u0442\u0430\u0442\u044C\u0441\u044F.",
-        pluginConsentButton: "\u042F \u043F\u043E\u043D\u0438\u043C\u0430\u044E \u0440\u0438\u0441\u043A, \u0440\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u044C \u043F\u043B\u0430\u0433\u0438\u043D\u044B"
+        pluginConsentButton: "\u042F \u043F\u043E\u043D\u0438\u043C\u0430\u044E \u0440\u0438\u0441\u043A, \u0440\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u044C \u043F\u043B\u0430\u0433\u0438\u043D\u044B",
+        saturation: "\u041D\u0430\u0441\u044B\u0449\u0435\u043D\u043D\u043E\u0441\u0442\u044C",
+        brightness: "\u042F\u0440\u043A\u043E\u0441\u0442\u044C",
+        updateAvailable: "\u0414\u043E\u0441\u0442\u0443\u043F\u043D\u043E \u043D\u043E\u0432\u043E\u0435 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435 {v}",
+        updateInstall: "\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C",
+        updateLater: "\u041F\u043E\u0437\u0436\u0435",
+        updateDownloading: "\u0421\u043A\u0430\u0447\u0438\u0432\u0430\u043D\u0438\u0435 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F: {pct}%",
+        updateError: "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0431\u043D\u043E\u0432\u0438\u0442\u044C\u0441\u044F: {msg}"
       },
       en: {
         theme: "Theme",
@@ -286,7 +293,14 @@ var require_i18n = __commonJS({
         moreTab: "More",
         region: "YouTube region",
         regionHint: "Region emulation without changing IP: gl/hl in requests and PREF. IP-based blocks may still apply.",
-        pluginConsentButton: "I understand the risk, enable plugins"
+        pluginConsentButton: "I understand the risk, enable plugins",
+        saturation: "Saturation",
+        brightness: "Brightness",
+        updateAvailable: "New update {v} available",
+        updateInstall: "Update",
+        updateLater: "Later",
+        updateDownloading: "Downloading update: {pct}%",
+        updateError: "Update failed: {msg}"
       },
       zh: {
         theme: "\u4E3B\u9898",
@@ -315,7 +329,14 @@ var require_i18n = __commonJS({
         moreTab: "\u66F4\u591A",
         region: "YouTube \u5730\u533A",
         regionHint: "\u533A\u57DF\u6A21\u62DF\uFF08\u4E0D\u66F4\u6539 IP\uFF09\uFF1A\u5728\u8BF7\u6C42\u548C PREF \u4E2D\u8BBE\u7F6E gl/hl\u3002\u57FA\u4E8E IP \u7684\u5730\u533A\u9650\u5236\u53EF\u80FD\u4ECD\u7136\u5B58\u5728\u3002",
-        pluginConsentButton: "\u6211\u4E86\u89E3\u98CE\u9669\uFF0C\u542F\u7528\u63D2\u4EF6"
+        pluginConsentButton: "\u6211\u4E86\u89E3\u98CE\u9669\uFF0C\u542F\u7528\u63D2\u4EF6",
+        saturation: "\u9971\u548C\u5EA6",
+        brightness: "\u4EAE\u5EA6",
+        updateAvailable: "\u6709\u65B0\u66F4\u65B0 {v}",
+        updateInstall: "\u66F4\u65B0",
+        updateLater: "\u7A0D\u540E",
+        updateDownloading: "\u6B63\u5728\u4E0B\u8F7D\u66F4\u65B0\uFF1A{pct}%",
+        updateError: "\u66F4\u65B0\u5931\u8D25\uFF1A{msg}"
       },
       de: {
         theme: "Design",
@@ -344,7 +365,14 @@ var require_i18n = __commonJS({
         moreTab: "Mehr",
         region: "YouTube-Region",
         regionHint: "Regionsemulation ohne IP-Wechsel: gl/hl in Anfragen und PREF. IP-basierte Sperren k\xF6nnen bestehen bleiben.",
-        pluginConsentButton: "Ich verstehe das Risiko, Plugins aktivieren"
+        pluginConsentButton: "Ich verstehe das Risiko, Plugins aktivieren",
+        saturation: "S\xE4ttigung",
+        brightness: "Helligkeit",
+        updateAvailable: "Neues Update {v} verf\xFCgbar",
+        updateInstall: "Aktualisieren",
+        updateLater: "Sp\xE4ter",
+        updateDownloading: "Update wird heruntergeladen: {pct}%",
+        updateError: "Update fehlgeschlagen: {msg}"
       },
       es: {
         theme: "Tema",
@@ -373,7 +401,14 @@ var require_i18n = __commonJS({
         moreTab: "M\xE1s",
         region: "Regi\xF3n de YouTube",
         regionHint: "Emulaci\xF3n de regi\xF3n sin cambiar la IP: gl/hl en solicitudes y PREF. Los bloqueos por IP pueden persistir.",
-        pluginConsentButton: "Entiendo el riesgo, activar plugins"
+        pluginConsentButton: "Entiendo el riesgo, activar plugins",
+        saturation: "Saturaci\xF3n",
+        brightness: "Brillo",
+        updateAvailable: "Nueva actualizaci\xF3n {v} disponible",
+        updateInstall: "Actualizar",
+        updateLater: "M\xE1s tarde",
+        updateDownloading: "Descargando actualizaci\xF3n: {pct}%",
+        updateError: "Error al actualizar: {msg}"
       },
       fr: {
         theme: "Th\xE8me",
@@ -402,7 +437,14 @@ var require_i18n = __commonJS({
         moreTab: "Plus",
         region: "R\xE9gion YouTube",
         regionHint: "\xC9mulation de r\xE9gion sans changer l\u2019IP : gl/hl dans les requ\xEAtes et PREF. Les blocages par IP peuvent subsister.",
-        pluginConsentButton: "Je comprends le risque, activer les plugins"
+        pluginConsentButton: "Je comprends le risque, activer les plugins",
+        saturation: "Saturation",
+        brightness: "Luminosit\xE9",
+        updateAvailable: "Nouvelle mise \xE0 jour {v} disponible",
+        updateInstall: "Mettre \xE0 jour",
+        updateLater: "Plus tard",
+        updateDownloading: "T\xE9l\xE9chargement : {pct}%",
+        updateError: "\xC9chec de la mise \xE0 jour : {msg}"
       },
       pt: {
         theme: "Tema",
@@ -431,7 +473,14 @@ var require_i18n = __commonJS({
         moreTab: "Mais",
         region: "Regi\xE3o do YouTube",
         regionHint: "Emula\xE7\xE3o de regi\xE3o sem alterar o IP: gl/hl nas requisi\xE7\xF5es e PREF. Bloqueios por IP podem permanecer.",
-        pluginConsentButton: "Entendo o risco, ativar plugins"
+        pluginConsentButton: "Entendo o risco, ativar plugins",
+        saturation: "Satura\xE7\xE3o",
+        brightness: "Brilho",
+        updateAvailable: "Nova atualiza\xE7\xE3o {v} dispon\xEDvel",
+        updateInstall: "Atualizar",
+        updateLater: "Depois",
+        updateDownloading: "Baixando atualiza\xE7\xE3o: {pct}%",
+        updateError: "Falha ao atualizar: {msg}"
       },
       ja: {
         theme: "\u30C6\u30FC\u30DE",
@@ -460,7 +509,14 @@ var require_i18n = __commonJS({
         moreTab: "\u305D\u306E\u4ED6",
         region: "YouTube \u306E\u5730\u57DF",
         regionHint: "IP \u3092\u5909\u66F4\u3057\u306A\u3044\u5730\u57DF\u30A8\u30DF\u30E5\u30EC\u30FC\u30B7\u30E7\u30F3\uFF1A\u30EA\u30AF\u30A8\u30B9\u30C8\u3068 PREF \u306B gl/hl \u3092\u8A2D\u5B9A\u3002IP \u30D9\u30FC\u30B9\u306E\u5236\u9650\u306F\u6B8B\u308B\u5834\u5408\u304C\u3042\u308A\u307E\u3059\u3002",
-        pluginConsentButton: "\u30EA\u30B9\u30AF\u3092\u7406\u89E3\u3057\u3066\u30D7\u30E9\u30B0\u30A4\u30F3\u3092\u6709\u52B9\u306B\u3059\u308B"
+        pluginConsentButton: "\u30EA\u30B9\u30AF\u3092\u7406\u89E3\u3057\u3066\u30D7\u30E9\u30B0\u30A4\u30F3\u3092\u6709\u52B9\u306B\u3059\u308B",
+        saturation: "\u5F69\u5EA6",
+        brightness: "\u660E\u308B\u3055",
+        updateAvailable: "\u65B0\u3057\u3044\u66F4\u65B0 {v} \u304C\u3042\u308A\u307E\u3059",
+        updateInstall: "\u66F4\u65B0",
+        updateLater: "\u5F8C\u3067",
+        updateDownloading: "\u66F4\u65B0\u3092\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9\u4E2D: {pct}%",
+        updateError: "\u66F4\u65B0\u306B\u5931\u6557: {msg}"
       },
       ko: {
         theme: "\uD14C\uB9C8",
@@ -489,7 +545,14 @@ var require_i18n = __commonJS({
         moreTab: "\uAE30\uD0C0",
         region: "YouTube \uC9C0\uC5ED",
         regionHint: "IP\uB97C \uBCC0\uACBD\uD558\uC9C0 \uC54A\uB294 \uC9C0\uC5ED \uC5D0\uBBAC\uB808\uC774\uC158: \uC694\uCCAD \uBC0F PREF\uC5D0 gl/hl \uC124\uC815. IP \uAE30\uBC18 \uC81C\uD55C\uC740 \uADF8\uB300\uB85C\uC77C \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
-        pluginConsentButton: "\uC704\uD5D8\uC744 \uC774\uD574\uD588\uC73C\uBA70 \uD50C\uB7EC\uADF8\uC778 \uD65C\uC131\uD654"
+        pluginConsentButton: "\uC704\uD5D8\uC744 \uC774\uD574\uD588\uC73C\uBA70 \uD50C\uB7EC\uADF8\uC778 \uD65C\uC131\uD654",
+        saturation: "\uCC44\uB3C4",
+        brightness: "\uBC1D\uAE30",
+        updateAvailable: "\uC0C8 \uC5C5\uB370\uC774\uD2B8 {v} \uC0AC\uC6A9 \uAC00\uB2A5",
+        updateInstall: "\uC5C5\uB370\uC774\uD2B8",
+        updateLater: "\uB098\uC911\uC5D0",
+        updateDownloading: "\uC5C5\uB370\uC774\uD2B8 \uB2E4\uC6B4\uB85C\uB4DC \uC911: {pct}%",
+        updateError: "\uC5C5\uB370\uC774\uD2B8 \uC2E4\uD328: {msg}"
       },
       uk: {
         theme: "\u0422\u0435\u043C\u0430",
@@ -518,7 +581,14 @@ var require_i18n = __commonJS({
         moreTab: "\u0406\u043D\u0448\u0435",
         region: "\u0420\u0435\u0433\u0456\u043E\u043D YouTube",
         regionHint: "\u0415\u043C\u0443\u043B\u044F\u0446\u0456\u044F \u0440\u0435\u0433\u0456\u043E\u043D\u0443 \u0431\u0435\u0437 \u0437\u043C\u0456\u043D\u0438 IP: gl/hl \u0443 \u0437\u0430\u043F\u0438\u0442\u0430\u0445 \u0456 PREF. \u0411\u043B\u043E\u043A\u0443\u0432\u0430\u043D\u043D\u044F \u0437\u0430 IP \u043C\u043E\u0436\u0443\u0442\u044C \u0437\u0430\u043B\u0438\u0448\u0438\u0442\u0438\u0441\u044F.",
-        pluginConsentButton: "\u042F \u0440\u043E\u0437\u0443\u043C\u0456\u044E \u0440\u0438\u0437\u0438\u043A, \u0434\u043E\u0437\u0432\u043E\u043B\u0438\u0442\u0438 \u043F\u043B\u0430\u0433\u0456\u043D\u0438"
+        pluginConsentButton: "\u042F \u0440\u043E\u0437\u0443\u043C\u0456\u044E \u0440\u0438\u0437\u0438\u043A, \u0434\u043E\u0437\u0432\u043E\u043B\u0438\u0442\u0438 \u043F\u043B\u0430\u0433\u0456\u043D\u0438",
+        saturation: "\u041D\u0430\u0441\u0438\u0447\u0435\u043D\u0456\u0441\u0442\u044C",
+        brightness: "\u042F\u0441\u043A\u0440\u0430\u0432\u0456\u0441\u0442\u044C",
+        updateAvailable: "\u0414\u043E\u0441\u0442\u0443\u043F\u043D\u0435 \u043D\u043E\u0432\u0435 \u043E\u043D\u043E\u0432\u043B\u0435\u043D\u043D\u044F {v}",
+        updateInstall: "\u041E\u043D\u043E\u0432\u0438\u0442\u0438",
+        updateLater: "\u041F\u0456\u0437\u043D\u0456\u0448\u0435",
+        updateDownloading: "\u0417\u0430\u0432\u0430\u043D\u0442\u0430\u0436\u0435\u043D\u043D\u044F \u043E\u043D\u043E\u0432\u043B\u0435\u043D\u043D\u044F: {pct}%",
+        updateError: "\u041D\u0435 \u0432\u0434\u0430\u043B\u043E\u0441\u044F \u043E\u043D\u043E\u0432\u0438\u0442\u0438: {msg}"
       },
       tr: {
         theme: "Tema",
@@ -547,7 +617,14 @@ var require_i18n = __commonJS({
         moreTab: "Di\u011Fer",
         region: "YouTube b\xF6lgesi",
         regionHint: "IP de\u011Fi\u015Ftirmeden b\xF6lge taklidi: isteklerde ve PREF i\xE7inde gl/hl. IP tabanl\u0131 engeller s\xFCrebilir.",
-        pluginConsentButton: "Riski anlad\u0131m, eklentileri etkinle\u015Ftir"
+        pluginConsentButton: "Riski anlad\u0131m, eklentileri etkinle\u015Ftir",
+        saturation: "Doygunluk",
+        brightness: "Parlakl\u0131k",
+        updateAvailable: "Yeni g\xFCncelleme {v} mevcut",
+        updateInstall: "G\xFCncelle",
+        updateLater: "Sonra",
+        updateDownloading: "G\xFCncelleme indiriliyor: %{pct}",
+        updateError: "G\xFCncelleme ba\u015Far\u0131s\u0131z: {msg}"
       },
       it: {
         theme: "Tema",
@@ -576,7 +653,14 @@ var require_i18n = __commonJS({
         moreTab: "Altro",
         region: "Regione YouTube",
         regionHint: "Emulazione della regione senza cambiare IP: gl/hl nelle richieste e in PREF. I blocchi basati su IP possono rimanere.",
-        pluginConsentButton: "Capisco il rischio, abilita i plugin"
+        pluginConsentButton: "Capisco il rischio, abilita i plugin",
+        saturation: "Saturazione",
+        brightness: "Luminosit\xE0",
+        updateAvailable: "Nuovo aggiornamento {v} disponibile",
+        updateInstall: "Aggiorna",
+        updateLater: "Pi\xF9 tardi",
+        updateDownloading: "Download aggiornamento: {pct}%",
+        updateError: "Aggiornamento non riuscito: {msg}"
       }
     };
     function getValidLanguageId2(id) {
@@ -1224,6 +1308,33 @@ var require_pure = __commonJS({
       { id: "amber", label: "Amber", hex: "#f6be4f" },
       { id: "lavender", label: "Lavender", hex: "#d0bcff" }
     ];
+    function getToneAdjustment(cfg) {
+      const clamp = (v, fallback) => {
+        const n = Number(v);
+        return Number.isFinite(n) ? Math.max(60, Math.min(140, Math.round(n))) : fallback;
+      };
+      return { sat: clamp(cfg?.saturation, 100), bri: clamp(cfg?.brightness, 100) };
+    }
+    function adjustTone(color, sat, bri) {
+      if (sat === 100 && bri === 100) return color;
+      const str = String(color || "").trim();
+      const hslMatch = str.match(/^hsla?\(\s*([\d.]+)\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%(?:\s*,\s*([\d.]+))?\s*\)$/i);
+      if (hslMatch) {
+        const [, h, s, l, a] = hslMatch;
+        const ns = Math.max(0, Math.min(100, Number(s) * (sat / 100)));
+        const nl = Math.max(2, Math.min(98, Number(l) * (bri / 100)));
+        const fmt = (v) => Number(v.toFixed(2));
+        return a === void 0 ? `hsl(${h}, ${fmt(ns)}%, ${fmt(nl)}%)` : `hsla(${h}, ${fmt(ns)}%, ${fmt(nl)}%, ${a})`;
+      }
+      if (/^#[0-9a-fA-F]{6}$/.test(str)) {
+        const { r, g, b } = hexToRgb2(str);
+        const { h, s, l } = rgbToHsl2(r, g, b);
+        const ns = Math.max(0, Math.min(100, s * (sat / 100)));
+        const nl = Math.max(2, Math.min(98, l * (bri / 100)));
+        return `hsl(${h}, ${Number(ns.toFixed(2))}%, ${Number(nl.toFixed(2))}%)`;
+      }
+      return str;
+    }
     function getPaletteTokens2(cfg) {
       const validHex = PALETTES2.some((p) => p.hex.toLowerCase() === (cfg.accent || "").toLowerCase()) ? cfg.accent : "#a8c7fa";
       const { r, g, b } = hexToRgb2(validHex);
@@ -1238,19 +1349,23 @@ var require_pure = __commonJS({
       const tertiaryContainer = isLight ? `hsla(${(h + 42) % 360}, 88%, 72%, 0.48)` : `hsla(${(h + 42) % 360}, 52%, 36%, 0.45)`;
       const onSurface = isLight ? isMy ? `hsl(${h}, 45%, 14%)` : "#0f0f0f" : isMy ? `hsl(${h}, 95%, 88%)` : "#f1f1f1";
       const onAccent = isLight ? "#ffffff" : `hsl(${h}, 50%, 10%)`;
+      const { sat, bri } = getToneAdjustment(cfg);
+      const tone = (c) => adjustTone(c, sat, bri);
       return {
-        validHex,
+        validHex: tone(validHex),
         h,
+        sat,
+        bri,
         isLight,
         isMy,
-        bgTint,
-        cardTint,
-        cardHover,
-        primaryContainer,
-        secondaryContainer,
-        tertiaryContainer,
-        onSurface,
-        onAccent
+        bgTint: tone(bgTint),
+        cardTint: tone(cardTint),
+        cardHover: tone(cardHover),
+        primaryContainer: tone(primaryContainer),
+        secondaryContainer: tone(secondaryContainer),
+        tertiaryContainer: tone(tertiaryContainer),
+        onSurface: tone(onSurface),
+        onAccent: tone(onAccent)
       };
     }
     module2.exports = {
@@ -1263,6 +1378,8 @@ var require_pure = __commonJS({
       rotatedSuperellipsePath,
       getCornerRadii: getCornerRadii2,
       getValidAvatarShapeId: getValidAvatarShapeId2,
+      getToneAdjustment,
+      adjustTone,
       hexToRgb: hexToRgb2,
       rgbToHsl: rgbToHsl2,
       getPaletteTokens: getPaletteTokens2
@@ -1275,7 +1392,7 @@ var require_package = __commonJS({
   "package.json"(exports2, module2) {
     module2.exports = {
       name: "yt-m3-desktop",
-      version: "1.0.7",
+      version: "1.0.8",
       description: "YouTube wrapper with Material Design 3 settings, local plugins and anti-slop mod",
       license: "Apache-2.0",
       main: "main.js",
@@ -1449,6 +1566,7 @@ var {
 } = require_pure();
 var APP_VERSION = require_package().version;
 var VERSION_CHIP_ID = "yt-mod-m3-version";
+var UPDATE_SNACKBAR_ID = "yt-mod-m3-update";
 var STYLE_ID = "yt-mod-m3-style";
 var BTN_MINI_MOD_ID = "yt-mod-m3-rail-btn";
 var BTN_FULL_MOD_ID = "yt-mod-m3-drawer-btn";
@@ -1643,6 +1761,8 @@ var currentCfg = {
   accent: "#a8c7fa",
   avatarShape: "circle",
   cornerRadiusPct: 70,
+  saturation: 100,
+  brightness: 100,
   discordRpc: false,
   discordClientId: "",
   language: "ru",
@@ -2795,6 +2915,35 @@ function buildCss(cfg) {
       white-space: nowrap;
     }
     html:has(tp-yt-app-drawer#guide[opened]) #${VERSION_CHIP_ID} { display: none !important; }
+    /* In-app update snackbar (Material 3 tonal surface) */
+    #${UPDATE_SNACKBAR_ID} {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 100010;
+      max-width: 360px;
+      box-sizing: border-box;
+      padding: 14px 16px;
+      border-radius: ${rCard}px;
+      background: ${cardTint};
+      color: ${onSurface};
+      box-shadow: 0 12px 32px rgba(0, 0, 0, ${isLight ? ".22" : ".55"});
+      font-family: ${getFontStack(cfg.fontStyle)};
+      display: none;
+    }
+    #${UPDATE_SNACKBAR_ID}[data-visible="1"] { display: block; }
+    #${UPDATE_SNACKBAR_ID} .m3-upd-text { font-size: 13px; line-height: 1.45; margin-bottom: 10px; }
+    #${UPDATE_SNACKBAR_ID} .m3-upd-actions { display: flex; gap: 8px; justify-content: flex-end; }
+    #${UPDATE_SNACKBAR_ID} button {
+      border: 0;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font: 600 12px/1.4 ${getFontStack(cfg.fontStyle)};
+      cursor: pointer;
+    }
+    #${UPDATE_SNACKBAR_ID} .m3-upd-install { background: ${accentSolid}; color: ${onAccent}; }
+    #${UPDATE_SNACKBAR_ID} .m3-upd-later { background: ${primaryContainer}; color: ${onSurface}; }
+    #${UPDATE_SNACKBAR_ID} button:focus-visible { outline: 2px solid ${accentSolid} !important; outline-offset: 2px !important; }
     /* Player progress + hover scrubber: always the mod accent, never YouTube
        red, in every theme. Scoped to .html5-video-player so the inline feed
        preview player (#inline-preview-player) is covered too, not just the
@@ -4768,6 +4917,71 @@ function makeMenuRow(labelKey, id, getOptions, getValue, onSelect) {
   refresh();
   return ref;
 }
+var updateDismissedVersion = "";
+function formatI18n(key, vars = {}) {
+  let text = t(getValidLanguageId(currentCfg.language), key);
+  for (const [k, v] of Object.entries(vars)) text = text.replace(`{${k}}`, String(v));
+  return text;
+}
+function showUpdateSnackbar({ state, version, pct, message } = {}) {
+  let box = document.getElementById(UPDATE_SNACKBAR_ID);
+  if (!box) {
+    box = document.createElement("div");
+    box.id = UPDATE_SNACKBAR_ID;
+    box.setAttribute("role", "status");
+    box.setAttribute("aria-live", "polite");
+    const text = document.createElement("div");
+    text.className = "m3-upd-text";
+    const actions = document.createElement("div");
+    actions.className = "m3-upd-actions";
+    const install = document.createElement("button");
+    install.type = "button";
+    install.className = "m3-upd-install";
+    install.dataset.i18n = "updateInstall";
+    install.onclick = () => {
+      install.disabled = true;
+      later.disabled = true;
+      ipcRenderer.send("mod:installUpdate");
+    };
+    const later = document.createElement("button");
+    later.type = "button";
+    later.className = "m3-upd-later";
+    later.dataset.i18n = "updateLater";
+    later.onclick = () => {
+      updateDismissedVersion = box.dataset.version || "";
+      box.dataset.visible = "0";
+    };
+    actions.append(later, install);
+    box.append(text, actions);
+    document.body.appendChild(box);
+  }
+  if (state === "available" && version && version !== updateDismissedVersion) {
+    box.dataset.version = version;
+    box.querySelector(".m3-upd-text").textContent = formatI18n("updateAvailable", { v: version });
+    const install = box.querySelector(".m3-upd-install");
+    const later = box.querySelector(".m3-upd-later");
+    install.disabled = false;
+    later.disabled = false;
+    install.textContent = t(getValidLanguageId(currentCfg.language), "updateInstall");
+    later.textContent = t(getValidLanguageId(currentCfg.language), "updateLater");
+    box.dataset.visible = "1";
+  } else if (state === "downloading") {
+    box.dataset.visible = "1";
+    box.querySelector(".m3-upd-text").textContent = formatI18n("updateDownloading", { pct: pct ?? 0 });
+    box.querySelector(".m3-upd-install").disabled = true;
+    box.querySelector(".m3-upd-later").disabled = true;
+  } else if (state === "error") {
+    box.dataset.visible = "1";
+    box.querySelector(".m3-upd-text").textContent = formatI18n("updateError", { msg: message || "unknown" });
+    const install = box.querySelector(".m3-upd-install");
+    install.disabled = false;
+    install.textContent = t(getValidLanguageId(currentCfg.language), "updateInstall");
+    box.querySelector(".m3-upd-later").disabled = false;
+  }
+}
+ipcRenderer.on("mod:updateAvailable", (_, info) => showUpdateSnackbar({ state: "available", ...info || {} }));
+ipcRenderer.on("mod:updateProgress", (_, info) => showUpdateSnackbar({ state: "downloading", ...info || {} }));
+ipcRenderer.on("mod:updateError", (_, info) => showUpdateSnackbar({ state: "error", ...info || {} }));
 var lastDiscordContext = "";
 function syncDiscordActivity() {
   const p = location.pathname || "/";
@@ -4818,6 +5032,16 @@ function syncDrawerValues(cfg) {
   const radiusVal = d.querySelector("#m3-corner-radius-val");
   if (radius) radius.value = String(pct);
   if (radiusVal) radiusVal.textContent = `${pct}%`;
+  for (const [id, key] of [
+    ["#m3-saturation", "saturation"],
+    ["#m3-brightness", "brightness"]
+  ]) {
+    const val = Math.max(60, Math.min(140, Number(cfg[key]) || 100));
+    const input = d.querySelector(id);
+    const label = d.querySelector(`${id}-val`);
+    if (input) input.value = String(val);
+    if (label) label.textContent = `${val}%`;
+  }
   const amoled = d.querySelector("#m3-amoled");
   const ads = d.querySelector("#m3-ads");
   const motion = d.querySelector("#m3-motion");
@@ -5054,6 +5278,8 @@ function ensureModUi() {
       ]);
       const paletteRow = makePaletteRow("palette", "m3-accent", PALETTES);
       const radiusRow = makeRangeRow("cornerRadius", "m3-corner-radius", 0, 100, getCornerRadii(currentCfg).pct);
+      const saturationRow = makeRangeRow("saturation", "m3-saturation", 60, 140, currentCfg.saturation ?? 100);
+      const brightnessRow = makeRangeRow("brightness", "m3-brightness", 60, 140, currentCfg.brightness ?? 100);
       const shapeRow = makeAvatarShapeRow("avatarShape", "m3-avatar-shape", AVATAR_SHAPES);
       const amoledRow = makeInputRow("amoled", "m3-amoled", "checkbox");
       const langRow = makeMenuRow(
@@ -5092,6 +5318,8 @@ function ensureModUi() {
         appearanceRow.row,
         paletteRow.row,
         radiusRow.row,
+        saturationRow.row,
+        brightnessRow.row,
         shapeRow.row,
         amoledRow.row,
         langRow.row,
@@ -5130,6 +5358,16 @@ function ensureModUi() {
         const val = Number(radiusRow.control.value);
         radiusRow.valLabel.textContent = `${val}%`;
         push({ cornerRadiusPct: val });
+      };
+      saturationRow.control.oninput = () => {
+        const val = Number(saturationRow.control.value);
+        saturationRow.valLabel.textContent = `${val}%`;
+        push({ saturation: val });
+      };
+      brightnessRow.control.oninput = () => {
+        const val = Number(brightnessRow.control.value);
+        brightnessRow.valLabel.textContent = `${val}%`;
+        push({ brightness: val });
       };
       shapeRow.buttons.forEach((btn, shapeId) => {
         btn.onclick = () => push({ avatarShape: shapeId });
@@ -5260,6 +5498,9 @@ contextBridge.exposeInMainWorld("ytModApi", {
   setPluginEnabled: (id, enabled) => ipcRenderer.invoke("mod:setPluginEnabled", { id, enabled }),
   grantPluginConsent: () => ipcRenderer.invoke("mod:grantPluginConsent"),
   openPluginsDir: (target) => ipcRenderer.invoke("mod:openPluginsDir", target),
+  checkUpdate: () => ipcRenderer.invoke("mod:checkUpdate"),
+  installUpdate: () => ipcRenderer.send("mod:installUpdate"),
   onCfg: (cb) => ipcRenderer.on("mod:cfg", (_, cfg) => cb(cfg)),
-  onPlugins: (cb) => ipcRenderer.on("mod:plugins", (_, list) => cb(list))
+  onPlugins: (cb) => ipcRenderer.on("mod:plugins", (_, list) => cb(list)),
+  onUpdateStatus: (cb) => ipcRenderer.on("mod:updateAvailable", (_, info) => cb(info))
 });

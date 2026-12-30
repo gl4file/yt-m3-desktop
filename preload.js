@@ -106,6 +106,7 @@ const {
 
 const APP_VERSION = require('./package.json').version;
 const VERSION_CHIP_ID = 'yt-mod-m3-version';
+const UPDATE_SNACKBAR_ID = 'yt-mod-m3-update';
 const STYLE_ID = 'yt-mod-m3-style';
 const BTN_MINI_MOD_ID = 'yt-mod-m3-rail-btn';
 const BTN_FULL_MOD_ID = 'yt-mod-m3-drawer-btn';
@@ -368,6 +369,8 @@ let currentCfg = {
   accent: '#a8c7fa',
   avatarShape: 'circle',
   cornerRadiusPct: 70,
+  saturation: 100,
+  brightness: 100,
   discordRpc: false,
   discordClientId: '',
   language: 'ru',
@@ -1746,6 +1749,35 @@ function buildCss(cfg) {
       white-space: nowrap;
     }
     html:has(tp-yt-app-drawer#guide[opened]) #${VERSION_CHIP_ID} { display: none !important; }
+    /* In-app update snackbar (Material 3 tonal surface) */
+    #${UPDATE_SNACKBAR_ID} {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 100010;
+      max-width: 360px;
+      box-sizing: border-box;
+      padding: 14px 16px;
+      border-radius: ${rCard}px;
+      background: ${cardTint};
+      color: ${onSurface};
+      box-shadow: 0 12px 32px rgba(0, 0, 0, ${isLight ? '.22' : '.55'});
+      font-family: ${getFontStack(cfg.fontStyle)};
+      display: none;
+    }
+    #${UPDATE_SNACKBAR_ID}[data-visible="1"] { display: block; }
+    #${UPDATE_SNACKBAR_ID} .m3-upd-text { font-size: 13px; line-height: 1.45; margin-bottom: 10px; }
+    #${UPDATE_SNACKBAR_ID} .m3-upd-actions { display: flex; gap: 8px; justify-content: flex-end; }
+    #${UPDATE_SNACKBAR_ID} button {
+      border: 0;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font: 600 12px/1.4 ${getFontStack(cfg.fontStyle)};
+      cursor: pointer;
+    }
+    #${UPDATE_SNACKBAR_ID} .m3-upd-install { background: ${accentSolid}; color: ${onAccent}; }
+    #${UPDATE_SNACKBAR_ID} .m3-upd-later { background: ${primaryContainer}; color: ${onSurface}; }
+    #${UPDATE_SNACKBAR_ID} button:focus-visible { outline: 2px solid ${accentSolid} !important; outline-offset: 2px !important; }
     /* Player progress + hover scrubber: always the mod accent, never YouTube
        red, in every theme. Scoped to .html5-video-player so the inline feed
        preview player (#inline-preview-player) is covered too, not just the
@@ -3800,6 +3832,77 @@ function refreshM3Menus() {
   for (const ref of m3MenuRefs.values()) ref.refresh();
 }
 
+// In-app update flow: main process checks GitHub Releases; this renderer shows
+// the M3 snackbar «Доступно новое обновление X.Y.Z» and download progress.
+let updateDismissedVersion = '';
+
+function formatI18n(key, vars = {}) {
+  let text = t(getValidLanguageId(currentCfg.language), key);
+  for (const [k, v] of Object.entries(vars)) text = text.replace(`{${k}}`, String(v));
+  return text;
+}
+
+function showUpdateSnackbar({ state, version, pct, message } = {}) {
+  let box = document.getElementById(UPDATE_SNACKBAR_ID);
+  if (!box) {
+    box = document.createElement('div');
+    box.id = UPDATE_SNACKBAR_ID;
+    box.setAttribute('role', 'status');
+    box.setAttribute('aria-live', 'polite');
+    const text = document.createElement('div');
+    text.className = 'm3-upd-text';
+    const actions = document.createElement('div');
+    actions.className = 'm3-upd-actions';
+    const install = document.createElement('button');
+    install.type = 'button';
+    install.className = 'm3-upd-install';
+    install.dataset.i18n = 'updateInstall';
+    install.onclick = () => {
+      install.disabled = true;
+      later.disabled = true;
+      ipcRenderer.send('mod:installUpdate');
+    };
+    const later = document.createElement('button');
+    later.type = 'button';
+    later.className = 'm3-upd-later';
+    later.dataset.i18n = 'updateLater';
+    later.onclick = () => {
+      updateDismissedVersion = box.dataset.version || '';
+      box.dataset.visible = '0';
+    };
+    actions.append(later, install);
+    box.append(text, actions);
+    document.body.appendChild(box);
+  }
+  if (state === 'available' && version && version !== updateDismissedVersion) {
+    box.dataset.version = version;
+    box.querySelector('.m3-upd-text').textContent = formatI18n('updateAvailable', { v: version });
+    const install = box.querySelector('.m3-upd-install');
+    const later = box.querySelector('.m3-upd-later');
+    install.disabled = false;
+    later.disabled = false;
+    install.textContent = t(getValidLanguageId(currentCfg.language), 'updateInstall');
+    later.textContent = t(getValidLanguageId(currentCfg.language), 'updateLater');
+    box.dataset.visible = '1';
+  } else if (state === 'downloading') {
+    box.dataset.visible = '1';
+    box.querySelector('.m3-upd-text').textContent = formatI18n('updateDownloading', { pct: pct ?? 0 });
+    box.querySelector('.m3-upd-install').disabled = true;
+    box.querySelector('.m3-upd-later').disabled = true;
+  } else if (state === 'error') {
+    box.dataset.visible = '1';
+    box.querySelector('.m3-upd-text').textContent = formatI18n('updateError', { msg: message || 'unknown' });
+    const install = box.querySelector('.m3-upd-install');
+    install.disabled = false;
+    install.textContent = t(getValidLanguageId(currentCfg.language), 'updateInstall');
+    box.querySelector('.m3-upd-later').disabled = false;
+  }
+}
+
+ipcRenderer.on('mod:updateAvailable', (_, info) => showUpdateSnackbar({ state: 'available', ...(info || {}) }));
+ipcRenderer.on('mod:updateProgress', (_, info) => showUpdateSnackbar({ state: 'downloading', ...(info || {}) }));
+ipcRenderer.on('mod:updateError', (_, info) => showUpdateSnackbar({ state: 'error', ...(info || {}) }));
+
 // Discord Rich Presence context: only a generic section name, never video
 // titles, channel names or URLs.
 let lastDiscordContext = '';
@@ -3855,6 +3958,17 @@ function syncDrawerValues(cfg) {
   const radiusVal = d.querySelector('#m3-corner-radius-val');
   if (radius) radius.value = String(pct);
   if (radiusVal) radiusVal.textContent = `${pct}%`;
+
+  for (const [id, key] of [
+    ['#m3-saturation', 'saturation'],
+    ['#m3-brightness', 'brightness']
+  ]) {
+    const val = Math.max(60, Math.min(140, Number(cfg[key]) || 100));
+    const input = d.querySelector(id);
+    const label = d.querySelector(`${id}-val`);
+    if (input) input.value = String(val);
+    if (label) label.textContent = `${val}%`;
+  }
 
   const amoled = d.querySelector('#m3-amoled');
   const ads = d.querySelector('#m3-ads');
@@ -4116,6 +4230,8 @@ function ensureModUi() {
       ]);
       const paletteRow = makePaletteRow('palette', 'm3-accent', PALETTES);
       const radiusRow = makeRangeRow('cornerRadius', 'm3-corner-radius', 0, 100, getCornerRadii(currentCfg).pct);
+      const saturationRow = makeRangeRow('saturation', 'm3-saturation', 60, 140, currentCfg.saturation ?? 100);
+      const brightnessRow = makeRangeRow('brightness', 'm3-brightness', 60, 140, currentCfg.brightness ?? 100);
       const shapeRow = makeAvatarShapeRow('avatarShape', 'm3-avatar-shape', AVATAR_SHAPES);
       const amoledRow = makeInputRow('amoled', 'm3-amoled', 'checkbox');
       const langRow = makeMenuRow(
@@ -4156,6 +4272,8 @@ function ensureModUi() {
         appearanceRow.row,
         paletteRow.row,
         radiusRow.row,
+        saturationRow.row,
+        brightnessRow.row,
         shapeRow.row,
         amoledRow.row,
         langRow.row,
@@ -4196,6 +4314,16 @@ function ensureModUi() {
         const val = Number(radiusRow.control.value);
         radiusRow.valLabel.textContent = `${val}%`;
         push({ cornerRadiusPct: val });
+      };
+      saturationRow.control.oninput = () => {
+        const val = Number(saturationRow.control.value);
+        saturationRow.valLabel.textContent = `${val}%`;
+        push({ saturation: val });
+      };
+      brightnessRow.control.oninput = () => {
+        const val = Number(brightnessRow.control.value);
+        brightnessRow.valLabel.textContent = `${val}%`;
+        push({ brightness: val });
       };
       shapeRow.buttons.forEach((btn, shapeId) => {
         btn.onclick = () => push({ avatarShape: shapeId });
@@ -4355,6 +4483,9 @@ contextBridge.exposeInMainWorld('ytModApi', {
   setPluginEnabled: (id, enabled) => ipcRenderer.invoke('mod:setPluginEnabled', { id, enabled }),
   grantPluginConsent: () => ipcRenderer.invoke('mod:grantPluginConsent'),
   openPluginsDir: (target) => ipcRenderer.invoke('mod:openPluginsDir', target),
+  checkUpdate: () => ipcRenderer.invoke('mod:checkUpdate'),
+  installUpdate: () => ipcRenderer.send('mod:installUpdate'),
   onCfg: (cb) => ipcRenderer.on('mod:cfg', (_, cfg) => cb(cfg)),
-  onPlugins: (cb) => ipcRenderer.on('mod:plugins', (_, list) => cb(list))
+  onPlugins: (cb) => ipcRenderer.on('mod:plugins', (_, list) => cb(list)),
+  onUpdateStatus: (cb) => ipcRenderer.on('mod:updateAvailable', (_, info) => cb(info))
 });

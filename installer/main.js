@@ -17,6 +17,7 @@ const DEFAULT_DIR = path.join(
   APP_NAME
 );
 const UNINSTALLING = process.argv.includes('--uninstall');
+const UPDATE_DIR = (process.argv.find((a) => a.startsWith('--update=')) || '').slice('--update='.length) || null;
 
 let win;
 
@@ -39,16 +40,18 @@ function createWindow() {
   });
   win.loadFile(path.join(__dirname, 'index.html'));
   win.once('ready-to-show', () => win.show());
-  win.on('closed', () => { win = null; });
+  win.on('closed', () => {
+    win = null;
+  });
 }
 
 function shortcutPaths(mode) {
-  const desktop = mode === 'all'
-    ? path.join(process.env.PUBLIC || 'C:\\Users\\Public', 'Desktop')
-    : app.getPath('desktop');
-  const startMenu = mode === 'all'
-    ? path.join(process.env.PROGRAMDATA || 'C:\\ProgramData', 'Microsoft', 'Windows', 'Start Menu', 'Programs')
-    : path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs');
+  const desktop =
+    mode === 'all' ? path.join(process.env.PUBLIC || 'C:\\Users\\Public', 'Desktop') : app.getPath('desktop');
+  const startMenu =
+    mode === 'all'
+      ? path.join(process.env.PROGRAMDATA || 'C:\\ProgramData', 'Microsoft', 'Windows', 'Start Menu', 'Programs')
+      : path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs');
   return {
     desktop: path.join(desktop, 'YT Mod M3.lnk'),
     menu: path.join(startMenu, APP_NAME, 'YT Mod M3.lnk'),
@@ -62,13 +65,20 @@ function runPowerShell(script) {
     // Windows PowerShell 5.1 assumes ANSI without a BOM and breaks on Cyrillic
     // paths; write UTF-8 BOM so the script parses correctly.
     fs.writeFileSync(file, '\ufeff' + String(script), 'utf8');
-    const child = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', file], { windowsHide: true });
+    const child = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', file], {
+      windowsHide: true
+    });
     let err = '';
-    child.stderr.on('data', (d) => { err += d.toString(); });
+    child.stderr.on('data', (d) => {
+      err += d.toString();
+    });
     child.on('error', reject);
     child.on('close', (code) => {
-      try { fs.unlinkSync(file); } catch {}
-      if (code === 0) resolve(); else reject(new Error(err || `PowerShell exit ${code}`));
+      try {
+        fs.unlinkSync(file);
+      } catch {}
+      if (code === 0) resolve();
+      else reject(new Error(err || `PowerShell exit ${code}`));
     });
   });
 }
@@ -86,7 +96,9 @@ function shortcutScript(paths, targetDir) {
   return [
     '$ErrorActionPreference = "Stop"',
     '$ws = New-Object -ComObject WScript.Shell',
-    ...Object.values(paths).map((p) => `New-Item -ItemType Directory -Force -Path '${psQuote(path.dirname(p))}' | Out-Null`),
+    ...Object.values(paths).map(
+      (p) => `New-Item -ItemType Directory -Force -Path '${psQuote(path.dirname(p))}' | Out-Null`
+    ),
     mk(paths.desktop, exe),
     mk(paths.menu, exe),
     mk(paths.uninstall, uninstallBat)
@@ -136,9 +148,13 @@ async function tryCreateShortcut(linkPath, targetPath, workingDir) {
 async function removeShortcuts(mode) {
   const paths = shortcutPaths(mode);
   for (const p of Object.values(paths)) {
-    try { await fsp.unlink(p); } catch {}
+    try {
+      await fsp.unlink(p);
+    } catch {}
   }
-  try { await fsp.rmdir(path.dirname(paths.menu)); } catch {}
+  try {
+    await fsp.rmdir(path.dirname(paths.menu));
+  } catch {}
 }
 
 async function copyDir(src, dst, onProgress) {
@@ -152,10 +168,23 @@ async function copyDir(src, dst, onProgress) {
     if (entry.isDirectory()) {
       await copyDir(from, to, null);
     } else {
-      try {
-        await fsp.link(from, to);
-      } catch {
-        await fsp.copyFile(from, to);
+      let copied = false;
+      for (let attempt = 0; attempt < 6 && !copied; attempt++) {
+        try {
+          try {
+            await fsp.link(from, to);
+          } catch (e) {
+            if (e && (e.code === 'EEXIST' || e.code === 'EPERM' || e.code === 'EBUSY')) {
+              await fsp.copyFile(from, to);
+            } else {
+              throw e;
+            }
+          }
+          copied = true;
+        } catch (e) {
+          if (attempt === 5) throw e;
+          await new Promise((r) => setTimeout(r, 600));
+        }
       }
     }
     done++;
@@ -173,20 +202,33 @@ async function doInstall(targetDir, mode, emit) {
   await fsp.mkdir(targetDir, { recursive: true });
   emit('progress', { pct: 12, label: 'Копирование приложения…' });
   await copyDir(payload, targetDir, (done, total) => {
-    emit('progress', { pct: 12 + Math.round((done / Math.max(1, total)) * 70), label: `Копирование файлов: ${done}/${total}` });
+    emit('progress', {
+      pct: 12 + Math.round((done / Math.max(1, total)) * 70),
+      label: `Копирование файлов: ${done}/${total}`
+    });
   });
   const iconDst = path.join(targetDir, 'icon.ico');
-  try { await fsp.copyFile(iconSrc, iconDst); } catch {}
+  try {
+    await fsp.copyFile(iconSrc, iconDst);
+  } catch {}
   if (!fs.existsSync(iconDst)) {
     throw new Error('Не найден файл иконки приложения.');
   }
   emit('progress', { pct: 86, label: 'Создание ярлыков…' });
   const uninstallBat = path.join(targetDir, 'uninstall.cmd');
-  await fsp.writeFile(uninstallBat, [
-    '@echo off',
-    'powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Sleep -Seconds 1; Remove-Item -LiteralPath \'' + targetDir.replace(/'/g, "''") + '\' -Recurse -Force -ErrorAction SilentlyContinue"'
-  ].join('\r\n'), 'utf8');
-  try { await createShortcuts(targetDir, mode); } catch (e) {
+  await fsp.writeFile(
+    uninstallBat,
+    [
+      '@echo off',
+      'powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Sleep -Seconds 1; Remove-Item -LiteralPath \'' +
+        targetDir.replace(/'/g, "''") +
+        '\' -Recurse -Force -ErrorAction SilentlyContinue"'
+    ].join('\r\n'),
+    'utf8'
+  );
+  try {
+    await createShortcuts(targetDir, mode);
+  } catch (e) {
     emit('warn', `Ярлыки не созданы: ${e.message}`);
   }
   await createDesktopShortcut(targetDir);
@@ -198,15 +240,15 @@ async function doUninstall(emit) {
   await removeShortcuts('user');
   await removeShortcuts('all');
   emit('progress', { pct: 70, label: 'Удаление файлов…' });
-  try { await fsp.rm(DEFAULT_DIR, { recursive: true, force: true }); } catch {}
+  try {
+    await fsp.rm(DEFAULT_DIR, { recursive: true, force: true });
+  } catch {}
   emit('progress', { pct: 100, label: 'Удалено' });
 }
 
-ipcMain.handle('setup:iconPath', () => (
-  app.isPackaged
-    ? path.join(process.resourcesPath, 'icon.ico')
-    : path.join(__dirname, '..', 'build', 'icon.png')
-));
+ipcMain.handle('setup:iconPath', () =>
+  app.isPackaged ? path.join(process.resourcesPath, 'icon.ico') : path.join(__dirname, '..', 'build', 'icon.png')
+);
 
 ipcMain.handle('setup:info', () => ({
   version: app.getVersion(),
@@ -225,7 +267,9 @@ ipcMain.handle('setup:chooseDir', async () => {
 });
 
 ipcMain.on('setup:start', async (_e, { targetDir, mode }) => {
-  const emit = (channel, data) => { if (win && !win.isDestroyed()) win.webContents.send(channel, data); };
+  const emit = (channel, data) => {
+    if (win && !win.isDestroyed()) win.webContents.send(channel, data);
+  };
   try {
     await doInstall(targetDir || DEFAULT_DIR, mode || 'user', emit);
     emit('done', { ok: true, targetDir: targetDir || DEFAULT_DIR });
@@ -235,7 +279,9 @@ ipcMain.on('setup:start', async (_e, { targetDir, mode }) => {
 });
 
 ipcMain.on('setup:uninstall', async () => {
-  const emit = (channel, data) => { if (win && !win.isDestroyed()) win.webContents.send(channel, data); };
+  const emit = (channel, data) => {
+    if (win && !win.isDestroyed()) win.webContents.send(channel, data);
+  };
   try {
     await doUninstall(emit);
     emit('done', { ok: true, uninstalled: true });
@@ -250,7 +296,26 @@ ipcMain.on('setup:launch', (_e, targetDir) => {
 });
 
 ipcMain.on('setup:minimize', () => win && win.minimize());
-ipcMain.on('setup:close', () => { if (win) win.close(); else app.quit(); });
+ipcMain.on('setup:close', () => {
+  if (win) win.close();
+  else app.quit();
+});
 
-app.whenReady().then(createWindow);
+if (UPDATE_DIR) {
+  app.whenReady().then(async () => {
+    try {
+      // Give the quitting app time to release its executable lock.
+      await new Promise((r) => setTimeout(r, 1800));
+      await doInstall(UPDATE_DIR, 'user', () => {});
+      const exe = path.join(UPDATE_DIR, 'YT Mod M3.exe');
+      if (fs.existsSync(exe)) shell.openPath(exe);
+    } catch (err) {
+      console.error('[updater-install]', err);
+    } finally {
+      app.quit();
+    }
+  });
+} else {
+  app.whenReady().then(createWindow);
+}
 app.on('window-all-closed', () => app.quit());

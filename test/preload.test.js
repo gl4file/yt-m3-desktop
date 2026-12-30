@@ -17,6 +17,9 @@ const EXPECTED_API_KEYS = [
   'setPluginEnabled',
   'grantPluginConsent',
   'openPluginsDir',
+  'checkUpdate',
+  'installUpdate',
+  'onUpdateStatus',
   'onCfg',
   'onPlugins'
 ];

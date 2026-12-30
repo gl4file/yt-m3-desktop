@@ -177,6 +177,20 @@
     <input type="range" id="cornerRadius" min="0" max="100" step="1" value="70" aria-label="Скругление углов">
   </div>
   <div class="row row-col">
+    <div class="range-head">
+      <span data-i18n="saturation">Насыщенность</span>
+      <span class="range-val" id="saturationVal">100%</span>
+    </div>
+    <input type="range" id="saturation" min="60" max="140" step="1" value="100" aria-label="Насыщенность">
+  </div>
+  <div class="row row-col">
+    <div class="range-head">
+      <span data-i18n="brightness">Яркость</span>
+      <span class="range-val" id="brightnessVal">100%</span>
+    </div>
+    <input type="range" id="brightness" min="60" max="140" step="1" value="100" aria-label="Яркость">
+  </div>
+  <div class="row row-col">
     <span data-i18n="avatarShape">Форма аватара</span>
     <div class="shape-grid" id="avatarShapeGrid"></div>
   </div>
@@ -230,6 +244,10 @@
     const accent = el('accent');
     const cornerRadius = el('cornerRadius');
     const cornerRadiusVal = el('cornerRadiusVal');
+    const saturation = el('saturation');
+    const saturationVal = el('saturationVal');
+    const brightness = el('brightness');
+    const brightnessVal = el('brightnessVal');
     const avatarShapeGrid = el('avatarShapeGrid');
     const amoled = el('amoled');
     const hideAds = el('hideAds');
@@ -327,6 +345,12 @@
       const pct = Number.isFinite(Number(c.cornerRadiusPct)) ? Math.max(0, Math.min(100, Math.round(Number(c.cornerRadiusPct)))) : 70;
       cornerRadius.value = String(pct);
       cornerRadiusVal.textContent = pct + '%';
+      const sat = Math.max(60, Math.min(140, Number(c.saturation) || 100));
+      const bri = Math.max(60, Math.min(140, Number(c.brightness) || 100));
+      saturation.value = String(sat);
+      saturationVal.textContent = sat + '%';
+      brightness.value = String(bri);
+      brightnessVal.textContent = bri + '%';
       currentShape = c.avatarShape || 'circle';
       syncShapeButtons();
       amoled.checked = Boolean(c.amoled);
@@ -349,11 +373,17 @@
     function send() {
       const pct = Number(cornerRadius.value);
       cornerRadiusVal.textContent = pct + '%';
+      const sat = Number(saturation.value);
+      const bri = Number(brightness.value);
+      saturationVal.textContent = sat + '%';
+      brightnessVal.textContent = bri + '%';
       api.setCfg({
         theme: theme.value,
         appearance: appearance.value === 'light' ? 'light' : 'dark',
         accent: accent.value,
         cornerRadiusPct: pct,
+        saturation: sat,
+        brightness: bri,
         avatarShape: currentShape,
         amoled: amoled.checked,
         hideAds: hideAds.checked,
@@ -366,7 +396,7 @@
       });
     }
 
-    theme.onchange = appearance.onchange = accent.oninput = cornerRadius.oninput = amoled.onchange = hideAds.onchange = motion.onchange = send;
+    theme.onchange = appearance.onchange = accent.oninput = cornerRadius.oninput = saturation.oninput = brightness.oninput = amoled.onchange = hideAds.onchange = motion.onchange = send;
     language.onchange = () => { applyI18n(); send(); };
     fontStyle.onchange = () => { document.documentElement.style.setProperty('--font', fontStack(fontStyle.value)); send(); };
     region.onchange = send;

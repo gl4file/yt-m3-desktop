@@ -14,6 +14,7 @@ const {
   preloadPathFor
 } = require('./lib/window.js');
 const { installNetworkLayers, attachCdpBridge, applyRegionPrefCookies } = require('./lib/cdp-bridge.js');
+const { registerUpdater } = require('./lib/updater-main.js');
 
 const remoteDebugArg = process.argv.find((a) => a.startsWith('--remote-debugging-port='));
 const remoteDebugPort = Number(process.env.YT_M3_REMOTE_DEBUG || (remoteDebugArg ? remoteDebugArg.split('=')[1] : ''));
@@ -60,6 +61,21 @@ async function bootstrap() {
   });
 
   installNetworkLayers(session, () => configStore.get());
+
+  // In-app update check (packaged installs only; dev tree is never replaced).
+  if (app.isPackaged || process.env.YT_M3_TEST_UPDATE === '1') {
+    const checkFn =
+      process.env.YT_M3_TEST_UPDATE === '1'
+        ? async () => ({ available: true, version: '9.9.9', downloadUrl: 'https://example.invalid/setup.exe', size: 1 })
+        : undefined;
+    const updater = registerUpdater({ ipc: ipcMain, getWindow, currentVersion: app.getVersion(), checkFn });
+    const check = () => updater.checkNow().catch((err) => console.warn('[updater]', err?.message || err));
+    setTimeout(check, 4000).unref?.();
+    setInterval(check, 6 * 60 * 60 * 1000).unref?.();
+  } else {
+    ipcMain.handle('mod:checkUpdate', async () => ({ available: false, version: app.getVersion() }));
+    ipcMain.handle('mod:installUpdate', async () => ({ ok: false, error: 'Запуск из исходников' }));
+  }
 
   mainWin = createMainWindow({ preloadPath: preloadPathFor(__dirname) });
   installWindowShortcuts(mainWin);
