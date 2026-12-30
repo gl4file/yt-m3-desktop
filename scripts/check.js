@@ -33,8 +33,11 @@ const jsFiles = [
 const SCAN_SKIP_DIRS = new Set(['node_modules', 'dist', '.git']);
 const SCAN_AUTHENTICATED_FILES = new Set([
   'preload.js',
+  'preload.bundle.js',
+  'preload-entry.js',
   'main.js',
   'lib/plugin-sandbox.js',
+  'lib/plugin-manager.js',
   'installer/main.js',
   'installer/preload.js',
   'scripts/check.js'
@@ -104,22 +107,27 @@ for (const needle of banned) {
     failed = true;
   }
 }
-// Plugin loader is the single allowed dynamic-code site: it must go through
-// lib/plugin-sandbox.js (node:vm, strings disabled, timeout), never bare
-// new Function/eval in preload itself.
+// Sandboxed preload must stay VM-free: it bundles preload-entry.js WITHOUT
+// lib/plugin-sandbox.js (node:vm is unavailable under sandbox:true). The
+// sandbox module itself remains the only dynamic-code site and is covered
+// by its own unit tests; the renderer refuses JS plugins honestly instead
+// of executing them unsandboxed.
 const pluginSandboxSrc = fs.readFileSync(path.join(root, 'lib', 'plugin-sandbox.js'), 'utf8');
+const entrySrc = fs.readFileSync(path.join(root, 'preload-entry.js'), 'utf8');
 const pluginLoaderOk =
-  preload.includes("require('./lib/plugin-sandbox.js')") &&
+  !entrySrc.includes("require('./lib/plugin-sandbox.js')") &&
   pluginSandboxSrc.includes("require('node:vm')") &&
   pluginSandboxSrc.includes('new vm.Script') &&
   pluginSandboxSrc.includes('strings: false') &&
   pluginSandboxSrc.includes('PLUGIN_TIMEOUT_MS = 2000');
 if (!pluginLoaderOk) {
-  console.error('PLUGIN LOADER must use lib/plugin-sandbox.js (node:vm, strings=false, timeout)');
+  console.error(
+    'PLUGIN LOADER must stay out of the sandboxed bundle; lib/plugin-sandbox.js must keep node:vm guardrails'
+  );
   failed = true;
 }
 if (preload.includes('new Function')) {
-  console.error('BANNED in preload.js: new Function (use lib/plugin-sandbox.js)');
+  console.error('BANNED in preload.js: new Function');
   failed = true;
 }
 
@@ -139,7 +147,15 @@ for (const finding of repoFindings) {
   failed = true;
 }
 
-for (const rel of ['lib/pure.js', 'lib/adblock.js', 'lib/plugin-sandbox.js', 'lib/selectors.js', 'lib/i18n.js', 'lib/discord-rpc.js', 'lib/region.js']) {
+for (const rel of [
+  'lib/pure.js',
+  'lib/adblock.js',
+  'lib/plugin-sandbox.js',
+  'lib/selectors.js',
+  'lib/i18n.js',
+  'lib/discord-rpc.js',
+  'lib/region.js'
+]) {
   const src = fs.readFileSync(path.join(root, rel), 'utf8');
   if (!src.includes('module.exports')) {
     console.error(`NO EXPORTS ${rel}`);

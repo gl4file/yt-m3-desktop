@@ -69,7 +69,7 @@ test('plugin code cannot use require or process (vm-level guard)', () => {
     /require is not defined/
   );
   assert.throws(
-    () => loadPluginSource("module.exports = process.pid;", { api: fakePluginApi(), enforcePolicy: false }),
+    () => loadPluginSource('module.exports = process.pid;', { api: fakePluginApi(), enforcePolicy: false }),
     /process is not defined/
   );
 });
@@ -87,10 +87,7 @@ test('plugin code cannot use eval or Function constructor (vm-level guard)', () 
 
 test('plugin execution is bounded by timeout', () => {
   assert.equal(PLUGIN_TIMEOUT_MS, 2000);
-  assert.throws(
-    () => loadPluginSource('while (true) {}', { api: fakePluginApi() }),
-    /timed out|infinite loop/i
-  );
+  assert.throws(() => loadPluginSource('while (true) {}', { api: fakePluginApi() }), /timed out|infinite loop/i);
 });
 
 test('resolvePluginHandler returns null for invalid exports', () => {
@@ -107,10 +104,7 @@ test('versioned plugin API is exposed, frozen and enforceable', () => {
   assert.equal(Object.isFrozen(sandbox.api), true);
   assert.equal(sandbox.api.requireVersion(1), true);
   assert.equal(sandbox.api.addStyle.constructor, undefined);
-  assert.throws(
-    () => sandbox.api.requireVersion(99),
-    /Неподдерживаемая версия API/
-  );
+  assert.throws(() => sandbox.api.requireVersion(99), /Неподдерживаемая версия API/);
   const exported = loadPluginSource(
     '// @m3-api-version 1\nmodule.exports = (api) => { api.requireVersion(1); return () => {}; };',
     { api: fakePluginApi() }

@@ -48,8 +48,7 @@
 
 ## Границы Electron
 
-- Основное окно: `contextIsolation: true`, `nodeIntegration: false`.
-- `sandbox: false` оставлен осознанно: preload использует `contextBridge`/`ipcRenderer` и требует Node API в preload-контексте.
+- Основное окно: `nodeIntegration: false`, `contextIsolation: true`, `sandbox: true`, `webSecurity: true`, `allowRunningInsecureContent: false`, `preload` (явно в `lib/window.js::buildWebPreferences`).
 - Автоматически открываемые внешние ссылки и удалённый DevTools в обычной сборке недоступны; CDP-порт включается только явной переменной `YT_M3_REMOTE_DEBUG` или аргументом `--remote-debugging-port` при локальной отладке.
 
 ## Адблокер и инъекции

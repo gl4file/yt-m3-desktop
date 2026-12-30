@@ -20,9 +20,10 @@ let electronBin;
 try {
   electronBin = require('electron');
 } catch {
-  electronBin = process.platform === 'win32'
-    ? path.join(root, 'node_modules', 'electron', 'dist', 'electron.exe')
-    : path.join(root, 'node_modules', 'electron', 'dist', 'electron');
+  electronBin =
+    process.platform === 'win32'
+      ? path.join(root, 'node_modules', 'electron', 'dist', 'electron.exe')
+      : path.join(root, 'node_modules', 'electron', 'dist', 'electron');
 }
 const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'yt-m3-e2e-'));
 // Seed a policy-violating local plugin in the isolated profile for E2E checks.
@@ -81,7 +82,9 @@ function killTree(pid) {
   if (process.platform === 'win32') {
     spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'], { stdio: 'ignore' });
   } else {
-    try { process.kill(-pid, 'SIGKILL'); } catch {}
+    try {
+      process.kill(-pid, 'SIGKILL');
+    } catch {}
   }
 }
 
@@ -126,11 +129,12 @@ async function main() {
         pending.delete(msg.id);
       }
     };
-    const send = (method, params = {}) => new Promise((resolve) => {
-      const num = ++id;
-      pending.set(num, resolve);
-      ws.send(JSON.stringify({ id: num, method, params }));
-    });
+    const send = (method, params = {}) =>
+      new Promise((resolve) => {
+        const num = ++id;
+        pending.set(num, resolve);
+        ws.send(JSON.stringify({ id: num, method, params }));
+      });
     const ev = async (expression) => {
       const r = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
       if (r.result?.exceptionDetails) {
@@ -140,12 +144,21 @@ async function main() {
       return r.result?.result?.value;
     };
     const evSafe = async (expression) => {
-      try { return await ev(expression); } catch { return null; }
+      try {
+        return await ev(expression);
+      } catch {
+        return null;
+      }
     };
     const evRetry = async (expression, tries = 8) => {
       let last;
       for (let i = 0; i < tries; i++) {
-        try { return await ev(expression); } catch (err) { last = err; await sleep(700); }
+        try {
+          return await ev(expression);
+        } catch (err) {
+          last = err;
+          await sleep(700);
+        }
       }
       throw last;
     };
@@ -154,12 +167,12 @@ async function main() {
     await send('Page.enable');
     // Give preload + YouTube's first paint time to settle.
     for (let i = 0; i < 30; i++) {
-      if (await evSafe(`Boolean(document.getElementById('yt-mod-m3-drawer'))`)) break;
+      if (await evSafe("Boolean(document.getElementById('yt-mod-m3-drawer'))")) break;
       await sleep(500);
     }
     // Wait for YouTube's home guide shell (may be absent on consent/interstitial).
     for (let i = 0; i < 40; i++) {
-      if (await evSafe(`Boolean(document.getElementById('guide-inner-content'))`)) break;
+      if (await evSafe("Boolean(document.getElementById('guide-inner-content'))")) break;
       await sleep(500);
     }
 
@@ -173,7 +186,8 @@ async function main() {
       await sleep(500);
     }
 
-    const state = JSON.parse(await evRetry(`(() => {
+    const state = JSON.parse(
+      await evRetry(`(() => {
       const d = document.getElementById('yt-mod-m3-drawer');
       const p = document.getElementById('yt-mod-m3-plugins-drawer');
       const chip = document.getElementById('yt-mod-m3-version');
@@ -204,9 +218,10 @@ async function main() {
         searchBorder: (() => { const e = document.querySelector('.ytSearchboxComponentInputBox'); return e ? getComputedStyle(e).borderTopWidth : null; })(),
         voiceBorder: (() => { const e = document.querySelector('#voice-search-button button'); return e ? getComputedStyle(e).borderTopWidth : null; })()
       });
-    })()`));
+    })()`)
+    );
 
-    const pluginConsent = await ev(`window.ytModApi.getCfg().then(c => c.pluginConsent)`);
+    const pluginConsent = await ev('window.ytModApi.getCfg().then(c => c.pluginConsent)');
 
     check('live window boots with M3 theme and injected style', () => {
       assert.equal(state.htmlTheme, 'material-you');
@@ -242,7 +257,8 @@ async function main() {
     });
 
     // Interact with the live tabs and dropdown menu.
-    const menu = JSON.parse(await evRetry(`(() => {
+    const menu = JSON.parse(
+      await evRetry(`(() => {
       document.querySelector('.m3-tab[data-tab="more"]').click();
       const moreVisible = !document.getElementById('m3-panel-more').hidden;
       const appearanceHidden = document.getElementById('m3-panel-appearance').hidden;
@@ -258,7 +274,8 @@ async function main() {
       const closed = !document.querySelector('.m3-menu-list');
       document.querySelector('.m3-tab[data-tab="appearance"]').click();
       return JSON.stringify({ moreVisible, appearanceHidden, info, closed, appearanceVisible: !document.getElementById('m3-panel-appearance').hidden });
-    })()`));
+    })()`)
+    );
 
     check('tab switching and M3 dropdown work in the live window', () => {
       assert.equal(menu.moreVisible, true);
@@ -304,13 +321,16 @@ async function main() {
     } else {
       const reason = 'YouTube did not serve ytd-app (interstitial/consent/bot check)';
       if (strictDom) {
-        check('YouTube DOM present', () => { throw new Error(reason); });
+        check('YouTube DOM present', () => {
+          throw new Error(reason);
+        });
       } else {
         skip('guide scrollbar, masthead icons and selector health', reason);
       }
     }
 
-    const pluginTest = JSON.parse(await evRetry(`(async () => {
+    const pluginTest = JSON.parse(
+      await evRetry(`(async () => {
       const list = await window.ytModApi.getPlugins();
       const bad = list.find(p => p.name === 'e2e-policy.example.js');
       if (!bad) return JSON.stringify({ found: false });
@@ -323,39 +343,58 @@ async function main() {
       const status = document.querySelector('#m3-plugins-list .m3-plugin-status.is-error')?.textContent || '';
       await window.ytModApi.setPluginEnabled(bad.id, false);
       return JSON.stringify({ found: true, hashLen: (bad.sha256 || '').length, stillOff, status });
-    })()`));
-    check('plugin consent gate and static policy block an unsafe plugin', () => {
+    })()`)
+    );
+    check('plugin consent gate blocks JS plugins in the sandboxed preload', () => {
       assert.equal(pluginTest.found, true);
       assert.equal(pluginTest.hashLen, 64);
       assert.equal(pluginTest.stillOff, true);
-      assert.match(pluginTest.status, /Запрещённые API.*fetch/);
+      assert.match(pluginTest.status, /JS-плагины временно отключены в песочнице/);
     });
 
     // Tile "⋮" menu must render every item in M3 without leaving the
     // notifications dropdown open beside it.
-    const tileMenu = JSON.parse(await evRetry(`(() => {
+    const tileMenu = JSON.parse(
+      await evRetry(`(() => {
       const btn = [...document.querySelectorAll('ytd-rich-item-renderer button[aria-label="Ещё"], yt-lockup-view-model button[aria-label="Ещё"]')].find(b => b.getClientRects().length);
       return JSON.stringify({ found: Boolean(btn) });
-    })()`));
+    })()`)
+    );
     if (tileMenu.found) {
-      const tileIcons = JSON.parse(await evRetry(`(() => {
+      const tileIcons = JSON.parse(
+        await evRetry(`(() => {
         const btn = [...document.querySelectorAll('ytd-rich-item-renderer button[aria-label="Ещё"], yt-lockup-view-model button[aria-label="Ещё"]')].find(b => b.getClientRects().length);
         btn.scrollIntoView({ block: 'center' });
         return JSON.stringify({ x: Math.round(btn.getBoundingClientRect().x + btn.getBoundingClientRect().width / 2), y: Math.round(btn.getBoundingClientRect().y + btn.getBoundingClientRect().height / 2) });
-      })()`));
+      })()`)
+      );
       await sleep(500);
       await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: tileIcons.x, y: tileIcons.y });
-      await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: tileIcons.x, y: tileIcons.y, button: 'left', clickCount: 1 });
-      await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: tileIcons.x, y: tileIcons.y, button: 'left', clickCount: 1 });
+      await send('Input.dispatchMouseEvent', {
+        type: 'mousePressed',
+        x: tileIcons.x,
+        y: tileIcons.y,
+        button: 'left',
+        clickCount: 1
+      });
+      await send('Input.dispatchMouseEvent', {
+        type: 'mouseReleased',
+        x: tileIcons.x,
+        y: tileIcons.y,
+        button: 'left',
+        clickCount: 1
+      });
       await sleep(1200);
-      const tileResult = JSON.parse(await evRetry(`(() => {
+      const tileResult = JSON.parse(
+        await evRetry(`(() => {
         const visible = [...document.querySelectorAll('tp-yt-iron-dropdown')].filter(d => d.getBoundingClientRect().height > 10);
         const drop = visible.find(d => d.getAttribute('aria-hidden') !== 'true');
         if (!drop) return JSON.stringify({ open: false, count: visible.length });
         const items = [...drop.querySelectorAll('yt-list-item-view-model')];
         const m3Count = items.filter(e => e.querySelector('svg.m3-yt-icon')).length;
         return JSON.stringify({ open: true, count: items.length, m3Count });
-      })()`));
+      })()`)
+      );
       check('tile overflow menu opens alone with all M3 icons', () => {
         assert.equal(tileResult.open, true);
         assert.ok(tileResult.count >= 5);
@@ -369,9 +408,15 @@ async function main() {
       assert.deepEqual(exceptions, []);
     });
   } finally {
-    if (ws) { try { ws.close(); } catch {} }
+    if (ws) {
+      try {
+        ws.close();
+      } catch {}
+    }
     killTree(child.pid);
-    try { fs.rmSync(userDataDir, { recursive: true, force: true }); } catch {}
+    try {
+      fs.rmSync(userDataDir, { recursive: true, force: true });
+    } catch {}
   }
 
   console.log(`\nE2E: ${results.filter((r) => r.startsWith('PASS')).length} passed, ${failed} failed`);
@@ -381,6 +426,8 @@ async function main() {
 main().catch((err) => {
   console.error('E2E ERROR:', err);
   killTree(activePid);
-  try { fs.rmSync(userDataDir, { recursive: true, force: true }); } catch {}
+  try {
+    fs.rmSync(userDataDir, { recursive: true, force: true });
+  } catch {}
   process.exit(1);
 });

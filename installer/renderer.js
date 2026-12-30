@@ -55,10 +55,7 @@ async function init() {
     setStep(2);
     $('steps').classList.add('hidden');
     $('progressTitle').textContent = 'Удаление YT Mod M3';
-    renderStatusList([
-      'Ярлыки на рабочем столе и в меню «Пуск»',
-      'Файлы приложения'
-    ]);
+    renderStatusList(['Ярлыки на рабочем столе и в меню «Пуск»', 'Файлы приложения']);
     status('Подготовка удаления…', 0);
     api.uninstall();
   } else {
@@ -68,24 +65,29 @@ async function init() {
 
 $('minBtn').onclick = () => api.minimize();
 $('closeBtn').onclick = () => api.close();
-$('startBtn').onclick = () => { setStep(1); };
+$('startBtn').onclick = () => {
+  setStep(1);
+};
 $('removeBtn').onclick = () => {
   $('panel-progress').classList.add('active');
   $('panel-welcome').classList.remove('active');
   $('progressTitle').textContent = 'Удаление YT Mod M3';
-  renderStatusList([
-    'Ярлыки на рабочем столе и в меню «Пуск»',
-    'Файлы приложения'
-  ]);
+  renderStatusList(['Ярлыки на рабочем столе и в меню «Пуск»', 'Файлы приложения']);
   status('Подготовка удаления…', 0);
   api.uninstall();
 };
 $('backBtn').onclick = () => setStep(0);
 $('browseBtn').onclick = async () => {
   const dir = await api.chooseDir();
-  if (dir) { targetDir = dir; $('dirInput').value = dir; $('dirHint').textContent = ''; }
+  if (dir) {
+    targetDir = dir;
+    $('dirInput').value = dir;
+    $('dirHint').textContent = '';
+  }
 };
-$('dirInput').oninput = () => { targetDir = $('dirInput').value.trim(); };
+$('dirInput').oninput = () => {
+  targetDir = $('dirInput').value.trim();
+};
 document.querySelectorAll('.radio-card').forEach((card) => {
   card.onclick = () => {
     mode = card.dataset.mode;
@@ -98,11 +100,7 @@ $('installBtn').onclick = () => {
   setStep(2);
   $('steps').classList.remove('hidden');
   $('progressTitle').textContent = 'Установка YT Mod M3';
-  renderStatusList([
-    'Подготовка папки',
-    'Копирование приложения',
-    'Ярлыки на рабочем столе и в меню «Пуск»'
-  ]);
+  renderStatusList(['Подготовка папки', 'Копирование приложения', 'Ярлыки на рабочем столе и в меню «Пуск»']);
   status('Подготовка…', 0);
   api.start({ targetDir, mode });
 };
@@ -113,7 +111,9 @@ api.on('progress', ({ pct, label }) => {
   if (typeof pct === 'number') $('progressFill').style.width = pct + '%';
   if (label) status(label, pct >= 86 ? 2 : pct >= 12 ? 1 : 0);
 });
-api.on('warn', (msg) => { $('dirHint').textContent = msg; });
+api.on('warn', (msg) => {
+  $('dirHint').textContent = msg;
+});
 api.on('done', (res) => {
   $('progressFill').style.width = '100%';
   $('spinner').style.animation = 'none';
@@ -137,7 +137,8 @@ api.on('done', (res) => {
   setStep(3);
   $('steps').classList.add('hidden');
   $('doneTitle').textContent = 'Готово!';
-  $('doneText').textContent = `YT Mod M3 установлен в ${res.targetDir}. Ярлык добавлен на рабочий стол и в меню «Пуск».`;
+  $('doneText').textContent =
+    `YT Mod M3 установлен в ${res.targetDir}. Ярлык добавлен на рабочий стол и в меню «Пуск».`;
 });
 
 init();

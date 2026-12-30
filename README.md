@@ -67,10 +67,45 @@ npm run test:e2e # интеграционный тест живого окна E
 
 > **Про хрупкость интеграции:** мод опирается на DOM-селекторы YouTube. Все селекторы и резервные варианты собраны в [`lib/selectors.js`](lib/selectors.js). **Что происходит, когда основной и все запасные селекторы перестают совпадать:** `queryOne` возвращает `null`, и страдает **ровно одна поверхность** (см. `SELECTOR_DEGRADATION` в `lib/selectors.js`): например, потерянная иконка лупы — только лупа остаётся нативной, потерянный плеер — только окраска плеера, потерянная лента — только детект спонсорских карточек. Навигация, подписки и воспроизведение никогда не блокируются пропущенным селектором; `selectorHealth()` в таких случаях возвращает `missing[]` с полем `degrades` и показывает, какая поверхность деградировала. Если мёртв и masthead, страница помечается `unknown`, а fallback-rail остаётся единственным навигационным помощником. При баге после обновления YouTube приложите к issue результат `window.ytModApi.getSelectorHealth()` (или `npm run smoke:selectors`).
 
+## Архитектура
+
+```
+main.js (bootstrap, ~80 строк)
+  ├─ lib/config.js          — конфиг + mtime-кэш, normalizeConfig
+  ├─ lib/plugin-manager.js  — сканирование plugins/, SHA-256, AI_PLUGIN_GUIDE
+  ├─ lib/cdp-bridge.js      — перехват youtubei/v1/player, регион gl/hl, PREF
+  ├─ lib/window.js          — BrowserWindow + IPC (withErrorLogging), Discord RPC
+  ├─ lib/adblock.js         — fail-open чистка adPlacements/adSlots/playerAds
+  ├─ lib/discord-rpc.js     — минимальный IPC-клиент Discord Rich Presence
+  └─ lib/region.js          — чистые помощники смены региона (gl/hl, PREF)
+        │  IPC: mod:getCfg/setCfg, mod:getPlugins/setPluginEnabled,
+        │       mod:grantPluginConsent, mod:openPluginsDir, mod:discordActivity
+        ▼
+preload.js (contextBridge + тонкие обёртки, тема/иконки/чистка рекламы)
+  ├─ lib/renderer/ui/drawer.js          — role=dialog, focus-trap, возврат фокуса
+  ├─ lib/renderer/ui/settings-panel.js  — фабрики строк (radio/switch ARIA)
+  ├─ lib/renderer/ui/i18n-bindings.js   — [data-i18n] + refresh меню
+  ├─ lib/selectors.js                   — реестр селекторов + деградация
+  ├─ lib/plugin-sandbox.js              — node:vm guardrails (НЕ граница)
+  ├─ lib/i18n.js / lib/pure.js          — словари, палитры, радиусы
+  └─ window.ytModApi                    — узкий мост в settings.html и YouTube-странице
+        ▼
+renderer (YouTube DOM): тема M3, иконки, Drawer, плеер, Shorts, комментарии
+```
+
+**Security model:** главное окно создаётся только через `lib/window.js` с явными `webPreferences` — `nodeIntegration: false`, `contextIsolation: true`, `sandbox: true`, `webSecurity: true`, `allowRunningInsecureContent: false`, `preload`. Плагины выполняются в `node:vm` сallowlist-глобалами, замороженным `api`, proxy-ограничениями `window`/`document`, таймаутом 2 с и статическим фильтром опасных API; `node:vm` честно **не является границей безопасности**, поэтому плагины выключены по умолчанию, требуют явного согласия, а в UI показываются уровень доступа и SHA-256. Подробнее — [`SECURITY.md`](SECURITY.md).
+
 ## Структура
 
-- `main.js` — Electron main, конфиг, список плагинов, CDP и адблокер захвата ответов.
-- `preload.js` — тема Material You, иконки, Drawer, плеер и чистка рекламы.
+- `main.js` — тонкий bootstrap (≤300 строк): конфиг, окно, IPC, CDP подключаются из `lib/*`.
+- `lib/config.js` — конфиг с mtime-кэшем (`createConfigStore`, `normalizeConfig`).
+- `lib/window.js` — `BrowserWindow` с явными `webPreferences`, регистрация IPC (`withErrorLogging`), Discord-контроллер.
+- `lib/cdp-bridge.js` — CDP-перехват `youtubei/v1/player`, регион `gl`/`hl` и `PREF`, fail-open.
+- `lib/plugin-manager.js` — сканирование `plugins/`, SHA-256, генерация примера и руководства.
+- `preload.js` — `contextBridge` (`ytModApi`) + тема/иконки/Drawer-обёртки; UI-фабрики вынесены в `lib/renderer/ui/*`.
+- `lib/renderer/ui/drawer.js` — диалог Drawer: `role="dialog"`, `aria-modal`, focus-trap и возврат фокуса.
+- `lib/renderer/ui/settings-panel.js` — фабрики строк настроек с radio/switch ARIA.
+- `lib/renderer/ui/i18n-bindings.js` — применения переводов `[data-i18n]` и refresh меню.
 - `lib/pure.js` — чистые помощники (палитры, радиусы, формы аватаров) без DOM.
 - `lib/adblock.js` — чистая логика адблокера (хосты, URL, вырезание adPlacements).
 - `lib/plugin-sandbox.js` — песочница JS-плагинов на `node:vm`.

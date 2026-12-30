@@ -2,11 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {
-  inspectPluginPolicy,
-  loadPluginSource,
-  BLOCKED_WINDOW_PROPS
-} = require('../lib/plugin-sandbox.js');
+const { inspectPluginPolicy, loadPluginSource, BLOCKED_WINDOW_PROPS } = require('../lib/plugin-sandbox.js');
 
 test('policy allows normal v1 DOM plugin code', () => {
   const src = [
@@ -53,18 +49,28 @@ test('loadPluginSource refuses policy violations before executing code', () => {
   let executed = false;
   const src = 'globalThis.__marker = 1; module.exports = function register() { globalThis.__marker = 2; };';
   assert.throws(
-    () => loadPluginSource(`fetch("https://x")\n${src}`, {
-      document: {},
-      window: {},
-      api: {}
-    }),
+    () =>
+      loadPluginSource(`fetch("https://x")\n${src}`, {
+        document: {},
+        window: {},
+        api: {}
+      }),
     (err) => err.code === 'PLUGIN_POLICY_VIOLATION'
   );
   assert.equal(executed, false);
 });
 
 test('window proxy restricts obvious network and navigation globals', () => {
-  for (const key of ['fetch', 'XMLHttpRequest', 'WebSocket', 'location', 'navigator', 'localStorage', 'require', 'process']) {
+  for (const key of [
+    'fetch',
+    'XMLHttpRequest',
+    'WebSocket',
+    'location',
+    'navigator',
+    'localStorage',
+    'require',
+    'process'
+  ]) {
     assert.equal(BLOCKED_WINDOW_PROPS.has(key), true, key);
   }
 });

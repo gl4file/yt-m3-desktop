@@ -42,10 +42,7 @@ test('registry keys cover the main surfaces', () => {
 });
 
 test('required selectors have fallback alternatives', () => {
-  const required = new Set([
-    ...REQUIRED_SELECTOR_GROUPS.home,
-    ...REQUIRED_SELECTOR_GROUPS.watch
-  ]);
+  const required = new Set([...REQUIRED_SELECTOR_GROUPS.home, ...REQUIRED_SELECTOR_GROUPS.watch]);
   for (const key of required) {
     assert.ok(SELECTORS[key], `missing primary: ${key}`);
     assert.ok((SELECTOR_FALLBACKS[key] || []).length > 0, `missing fallback: ${key}`);
@@ -61,9 +58,7 @@ test('queryAll/queryOne use primary and fallback selectors', () => {
   const root = {
     querySelectorAll(sel) {
       lastSelector = sel;
-      return sel.includes(SELECTORS.chips)
-        ? [{ tag: 'primary-chip' }]
-        : [{ tag: 'fallback-chip' }];
+      return sel.includes(SELECTORS.chips) ? [{ tag: 'primary-chip' }] : [{ tag: 'fallback-chip' }];
     }
   };
   assert.equal(queryOne(root, 'chips').tag, 'primary-chip');
@@ -87,13 +82,12 @@ test('selectorHealth reports drift and page type', () => {
   });
   const homeOk = makeRoot([SELECTORS.masthead, SELECTORS.searchInput, SELECTORS.chips]);
   assert.deepEqual(selectorHealth(homeOk), {
-    ok: true, page: 'home', checked: 3, missing: []
+    ok: true,
+    page: 'home',
+    checked: 3,
+    missing: []
   });
-  const watchPartial = makeRoot([
-    'ytd-watch-flexy',
-    SELECTORS.player,
-    SELECTORS.playProgress
-  ]);
+  const watchPartial = makeRoot(['ytd-watch-flexy', SELECTORS.player, SELECTORS.playProgress]);
   const health = selectorHealth(watchPartial);
   assert.equal(health.ok, false);
   assert.equal(health.page, 'watch');
@@ -113,8 +107,25 @@ test('exhausted fallbacks degrade gracefully with named loss', () => {
   for (const entry of health.missing) {
     assert.equal(typeof entry.key, 'string');
     assert.ok(entry.selectors.length > 0, `${entry.key} should list attempted selectors`);
-    assert.ok(typeof entry.degrades === 'string' && entry.degrades.length > 0, `${entry.key} should name its degraded surface`);
+    assert.ok(
+      typeof entry.degrades === 'string' && entry.degrades.length > 0,
+      `${entry.key} should name its degraded surface`
+    );
   }
   assert.equal(degradationFor('player'), SELECTOR_DEGRADATION.player);
   assert.equal(degradationFor('unknownKey'), 'surface tinting only');
+});
+
+test('selectorFor caches by locale/version with bounded size', () => {
+  const { selectorCacheStats, clearSelectorCache } = require('../lib/selectors.js');
+  clearSelectorCache();
+  assert.equal(selectorCacheStats().size, 0);
+  const a = selectorFor('player', 'ru', '1');
+  const b = selectorFor('player', 'ru', '1');
+  assert.equal(a, b);
+  assert.ok(selectorCacheStats().size >= 1);
+  for (let i = 0; i < 200; i++) selectorFor('player', 'loc' + i, 'v' + i);
+  assert.ok(selectorCacheStats().size <= selectorCacheStats().max);
+  clearSelectorCache();
+  assert.equal(selectorCacheStats().size, 0);
 });

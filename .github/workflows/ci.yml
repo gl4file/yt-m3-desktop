@@ -26,6 +26,12 @@ jobs:
       - name: Static check
         run: npm run check
 
+      - name: Format check
+        run: npm run format -- --check
+
+      - name: Style lint
+        run: npm run lint:style
+
       - name: Selector registry health
         run: npm run smoke:selectors
 
