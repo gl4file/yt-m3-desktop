@@ -1859,6 +1859,7 @@ var require_expressive = __commonJS({
       const S = 'html[data-m3-theme="material-you"][data-m3-style="expressive"]';
       const accent = accentSolid || "var(--m3-accent)";
       const loaderSel = ids.expLoader ? `#${ids.expLoader}` : "";
+      const toolbarSel = ids.expToolbar ? `#${ids.expToolbar}` : "";
       const drawerSel = [ids.drawerMod, ids.drawerPlug].filter(Boolean).map((id) => `#${id}`);
       const drawer = drawerSel.length ? drawerSel.join(",") : "";
       const backdrop = ids.backdrop ? `#${ids.backdrop}` : "";
@@ -2164,16 +2165,8 @@ var require_expressive = __commonJS({
       75% { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; transform: rotate(270deg) scale(1); }
       100% { border-radius: 50%; transform: rotate(360deg) scale(0.78); }
     }` : ""}
-    /* Feed cards enter with a soft spring settle (staggered by position) */
-    ${S} :is(ytd-rich-item-renderer, yt-lockup-view-model) { animation: m3ExpCardIn 440ms ${t2.springSoft} both; }
-    ${S} :is(ytd-rich-item-renderer:nth-of-type(3n+2), yt-lockup-view-model:nth-of-type(3n+2)) { animation-delay: 45ms; }
-    ${S} :is(ytd-rich-item-renderer:nth-of-type(3n), yt-lockup-view-model:nth-of-type(3n)) { animation-delay: 90ms; }
-    @keyframes m3ExpCardIn {
-      from { opacity: 0; transform: translateY(14px) scale(0.985); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
     /* Drawer rows stagger in when the Drawer opens */
-    ${drawer ? `${drawerSel.map((d) => `${S} ${d}.open .m3-row`).join(",")} { animation: m3ExpRowIn 380ms ${t2.springSoft} both; }` : ""}
+    ${drawer ? `${drawerSel.map((d) => `${S} ${d}.open .m3-row`).join(",")} { animation: m3ExpRowIn 380ms ${t2.springSoft} backwards; }` : ""}
     ${S} .m3-panel .m3-row:nth-child(2) { animation-delay: 30ms; }
     ${S} .m3-panel .m3-row:nth-child(3) { animation-delay: 60ms; }
     ${S} .m3-panel .m3-row:nth-child(4) { animation-delay: 90ms; }
@@ -2185,18 +2178,18 @@ var require_expressive = __commonJS({
       to { opacity: 1; transform: translateX(0) scale(1); }
     }
     /* Menus and dialogs spring in from their origin */
-    ${S} ytd-menu-popup-renderer { animation: m3ExpMenuIn 300ms ${t2.springSoft} both; transform-origin: top right; }
+    ${S} ytd-menu-popup-renderer { animation: m3ExpMenuIn 300ms ${t2.springSoft} backwards; transform-origin: top right; }
     @keyframes m3ExpMenuIn {
       from { opacity: 0; transform: scale(0.92) translateY(-6px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
-    ${S} tp-yt-paper-dialog { animation: m3ExpDialogIn 360ms ${t2.spring} both; }
+    ${S} tp-yt-paper-dialog { animation: m3ExpDialogIn 360ms ${t2.spring} backwards; }
     @keyframes m3ExpDialogIn {
       from { opacity: 0; transform: scale(0.9); }
       to { opacity: 1; transform: scale(1); }
     }
     /* Page fade-through on navigate (class toggled from preload.js) */
-    html.m3-exp-page-in[data-m3-style="expressive"] #page-manager { animation: m3ExpPageIn 380ms ${t2.emphasized} both; }
+    html.m3-exp-page-in[data-m3-style="expressive"] #page-manager { animation: m3ExpPageIn 380ms ${t2.emphasized} backwards; }
     @keyframes m3ExpPageIn {
       from { opacity: 0.35; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
@@ -2212,7 +2205,7 @@ var require_expressive = __commonJS({
     }
     ${S} :is(.m3-btn, .m3-tab, .m3-seg button, .m3-swatch, .m3-shape-btn, .m3-menu-btn):active::after { opacity: 0.14; transform: scale(1.05); }
     /* Search suggestions stagger */
-    ${S} .sbsb_a li { animation: m3ExpFadeSlide 260ms ${t2.springSoft} both; }
+    ${S} .sbsb_a li { animation: m3ExpFadeSlide 260ms ${t2.springSoft} backwards; }
     ${S} .sbsb_a li:nth-child(2) { animation-delay: 25ms; }
     ${S} .sbsb_a li:nth-child(3) { animation-delay: 50ms; }
     ${S} .sbsb_a li:nth-child(n+4) { animation-delay: 75ms; }
@@ -2220,6 +2213,61 @@ var require_expressive = __commonJS({
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    /* ===== Expressive v3: no scrollbars, morphing groups, floating toolbar ===== */
+    /* No grey scrollbars anywhere in Expressive (vertical or horizontal) */
+    ${S}, ${S} body, ${S} * { scrollbar-width: none !important; -ms-overflow-style: none !important; }
+    ${S} *::-webkit-scrollbar { width: 0 !important; height: 0 !important; display: none !important; background: transparent !important; }
+    /* Like/dislike segmented group morphs as one connected shape */
+    ${S} segmented-like-dislike-button-view-model {
+      transition: transform 340ms ${t2.spring}, background-color 240ms ${t2.emphasized}, border-radius 360ms ${t2.springSoft} !important;
+    }
+    ${S} segmented-like-dislike-button-view-model:hover { transform: scale(1.04) !important; border-radius: 24px 14px 24px 14px !important; }
+    ${S} segmented-like-dislike-button-view-model:active { transform: scale(0.97) !important; }
+    ${S} segmented-like-dislike-button-view-model:has(button[aria-pressed="true"]) { background: var(--m3-exp-primary-container) !important; }
+    /* Menu items: tonal hover instead of a square focus outline */
+    ${S} :is(ytd-menu-service-item-renderer, ytd-menu-navigation-item-renderer, ytd-compact-link-renderer) #endpoint:focus,
+    ${S} :is(ytd-menu-service-item-renderer, ytd-menu-navigation-item-renderer, ytd-compact-link-renderer) #endpoint:focus-visible {
+      outline: none !important;
+      background: var(--m3-exp-high) !important;
+    }
+    /* Hero actions (Subscribe / Create): vibrant morphing pills, Play-like */
+    ${S} #subscribe-button .ytSpecButtonShapeNextHost {
+      transition: transform 340ms ${t2.spring}, background-color 220ms ${t2.emphasized}, border-radius 380ms ${t2.springSoft} !important;
+    }
+    ${S} #subscribe-button .ytSpecButtonShapeNextHost:hover {
+      transform: scale(1.07) !important;
+      border-radius: 26px 12px 26px 12px !important;
+      background: var(--m3-exp-tertiary-container) !important;
+    }
+    ${S} ytd-masthead .ytSpecButtonShapeNextHost { background: var(--m3-exp-container) !important; }
+    ${S} ytd-masthead .ytSpecButtonShapeNextHost:hover { background: var(--m3-exp-primary-container) !important; }
+    ${S} .ytChipShapeChip:hover { background: var(--m3-exp-secondary-container) !important; }
+    /* Floating toolbar (element created by preload.js in Expressive only) */
+    ${toolbarSel ? `
+    ${toolbarSel} {
+      position: fixed; left: 0; right: 0; bottom: 22px; width: fit-content; margin: 0 auto; z-index: 99998;
+      display: flex; gap: 6px; padding: 8px;
+      border-radius: 30px 14px 30px 14px;
+      background: var(--m3-exp-container); color: var(--m3-exp-on-surface);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      animation: m3ExpToolbarIn 400ms ${t2.springSoft} backwards;
+      transition: opacity 220ms ${t2.emphasized} !important;
+    }
+    @keyframes m3ExpToolbarIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.92); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    ${S}:has(${ids.drawerMod ? `#${ids.drawerMod}.open` : ".m3-no-drawer"}) ${toolbarSel} { opacity: 0; pointer-events: none; }
+    ${toolbarSel} button {
+      width: 44px; height: 44px; border: 0; border-radius: 999px; background: transparent; color: inherit;
+      display: grid; place-items: center; cursor: pointer;
+      transition: transform 300ms ${t2.spring}, background-color 200ms ${t2.emphasized}, border-radius 340ms ${t2.springSoft} !important;
+    }
+    ${toolbarSel} button:hover { background: var(--m3-exp-primary-container); border-radius: ${r.controlActive}; transform: scale(1.08); }
+    ${toolbarSel} button:active { transform: scale(0.92); border-radius: 16px 6px 16px 6px; }
+    ${toolbarSel} button[aria-pressed="true"] { background: var(--m3-exp-primary-container); border-radius: ${r.controlActive}; }
+    ${toolbarSel} button:focus-visible { outline: 3px solid var(--m3-accent) !important; outline-offset: 2px !important; }
+    ${toolbarSel} svg { width: 22px; height: 22px; display: block; }` : ""}
     @media (prefers-reduced-motion: reduce) {
       ${S} *, ${S} *::before, ${S} *::after { animation: none !important; transition: none !important; }
     }
@@ -2432,6 +2480,7 @@ var UPDATE_SNACKBAR_ID = "yt-mod-m3-update";
 var NEWYEAR_GREETING_ID = "yt-mod-m3-newyear-greeting";
 var NEWYEAR_ORNAMENT_CLASS = "m3-ny-ornament";
 var EXP_LOADER_ID = "yt-mod-m3-exp-loader";
+var EXP_TOOLBAR_ID = "yt-mod-m3-exp-toolbar";
 var STYLE_ID = "yt-mod-m3-style";
 var BTN_MINI_MOD_ID = "yt-mod-m3-rail-btn";
 var BTN_FULL_MOD_ID = "yt-mod-m3-drawer-btn";
@@ -5450,7 +5499,8 @@ function buildCss(cfg) {
       drawerMod: DRAWER_MOD_ID,
       drawerPlug: DRAWER_PLUG_ID,
       backdrop: BACKDROP_ID,
-      expLoader: EXP_LOADER_ID
+      expLoader: EXP_LOADER_ID,
+      expToolbar: EXP_TOOLBAR_ID
     }
   }) : "";
   return `
@@ -6292,6 +6342,64 @@ function animateExpressivePageIn() {
   el.classList.add("m3-exp-page-in");
   window.setTimeout(() => el.classList.remove("m3-exp-page-in"), 450);
 }
+function makeSnowflakeIcon(size = 22) {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", String(size));
+  svg.setAttribute("height", String(size));
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.8");
+  svg.setAttribute("stroke-linecap", "round");
+  for (const angle of [0, 60, 120]) {
+    const line = document.createElementNS(SVG_NS, "line");
+    line.setAttribute("x1", "12");
+    line.setAttribute("y1", "4.5");
+    line.setAttribute("x2", "12");
+    line.setAttribute("y2", "19.5");
+    line.setAttribute("transform", `rotate(${angle} 12 12)`);
+    svg.appendChild(line);
+  }
+  return svg;
+}
+function syncExpressiveToolbar() {
+  const want = isExpressiveTheme(currentCfg.theme) && Boolean(document.body) && !isWatchOrFullscreenRoute();
+  let bar = document.getElementById(EXP_TOOLBAR_ID);
+  if (!want) {
+    if (bar) bar.remove();
+    return;
+  }
+  if (!bar) {
+    bar = document.createElement("div");
+    bar.id = EXP_TOOLBAR_ID;
+    bar.setAttribute("role", "toolbar");
+    bar.setAttribute("aria-label", "YT Mod M3");
+    const lang = () => getValidLanguageId(currentCfg.language);
+    const settingsBtn = document.createElement("button");
+    settingsBtn.type = "button";
+    settingsBtn.dataset.expAction = "settings";
+    settingsBtn.setAttribute("aria-label", t(lang(), "modSettings"));
+    settingsBtn.appendChild(createSvgIcon("gear", 22));
+    settingsBtn.onclick = () => openDrawer("mod");
+    const snowBtn2 = document.createElement("button");
+    snowBtn2.type = "button";
+    snowBtn2.dataset.expAction = "snow";
+    snowBtn2.setAttribute("aria-label", t(lang(), "newYear"));
+    snowBtn2.appendChild(makeSnowflakeIcon(22));
+    snowBtn2.onclick = () => ipcRenderer.send("mod:setCfg", { newYear: currentCfg.newYear === false });
+    const themeBtn = document.createElement("button");
+    themeBtn.type = "button";
+    themeBtn.dataset.expAction = "theme";
+    themeBtn.setAttribute("aria-label", t(lang(), "theme"));
+    themeBtn.appendChild(createSvgIcon("moon", 22));
+    themeBtn.onclick = () => ipcRenderer.send("mod:setCfg", { theme: "material-you" });
+    bar.append(settingsBtn, snowBtn2, themeBtn);
+    document.body.appendChild(bar);
+  }
+  const snowBtn = bar.querySelector('[data-exp-action="snow"]');
+  if (snowBtn) snowBtn.setAttribute("aria-pressed", String(currentCfg.newYear !== false));
+}
 function ensureModUi() {
   try {
     if (!document.body) return;
@@ -6300,6 +6408,7 @@ function ensureModUi() {
     newYearOverlay.sync();
     syncShortsOrnaments();
     syncExpressiveLoader();
+    syncExpressiveToolbar();
     syncDiscordActivity();
     const mini = document.querySelector("ytd-mini-guide-renderer #items") || document.querySelector("ytd-mini-guide-renderer");
     if (mini) {

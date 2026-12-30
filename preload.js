@@ -119,6 +119,7 @@ const UPDATE_SNACKBAR_ID = 'yt-mod-m3-update';
 const NEWYEAR_GREETING_ID = 'yt-mod-m3-newyear-greeting';
 const NEWYEAR_ORNAMENT_CLASS = 'm3-ny-ornament';
 const EXP_LOADER_ID = 'yt-mod-m3-exp-loader';
+const EXP_TOOLBAR_ID = 'yt-mod-m3-exp-toolbar';
 const STYLE_ID = 'yt-mod-m3-style';
 const BTN_MINI_MOD_ID = 'yt-mod-m3-rail-btn';
 const BTN_FULL_MOD_ID = 'yt-mod-m3-drawer-btn';
@@ -3470,7 +3471,8 @@ function buildCss(cfg) {
           drawerMod: DRAWER_MOD_ID,
           drawerPlug: DRAWER_PLUG_ID,
           backdrop: BACKDROP_ID,
-          expLoader: EXP_LOADER_ID
+          expLoader: EXP_LOADER_ID,
+          expToolbar: EXP_TOOLBAR_ID
         }
       })
     : '';
@@ -4394,6 +4396,66 @@ function animateExpressivePageIn() {
   window.setTimeout(() => el.classList.remove('m3-exp-page-in'), 450);
 }
 
+function makeSnowflakeIcon(size = 22) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', String(size));
+  svg.setAttribute('height', String(size));
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.8');
+  svg.setAttribute('stroke-linecap', 'round');
+  for (const angle of [0, 60, 120]) {
+    const line = document.createElementNS(SVG_NS, 'line');
+    line.setAttribute('x1', '12');
+    line.setAttribute('y1', '4.5');
+    line.setAttribute('x2', '12');
+    line.setAttribute('y2', '19.5');
+    line.setAttribute('transform', `rotate(${angle} 12 12)`);
+    svg.appendChild(line);
+  }
+  return svg;
+}
+
+function syncExpressiveToolbar() {
+  const want = isExpressiveTheme(currentCfg.theme) && Boolean(document.body) && !isWatchOrFullscreenRoute();
+  let bar = document.getElementById(EXP_TOOLBAR_ID);
+  if (!want) {
+    if (bar) bar.remove();
+    return;
+  }
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = EXP_TOOLBAR_ID;
+    bar.setAttribute('role', 'toolbar');
+    bar.setAttribute('aria-label', 'YT Mod M3');
+    const lang = () => getValidLanguageId(currentCfg.language);
+    const settingsBtn = document.createElement('button');
+    settingsBtn.type = 'button';
+    settingsBtn.dataset.expAction = 'settings';
+    settingsBtn.setAttribute('aria-label', t(lang(), 'modSettings'));
+    settingsBtn.appendChild(createSvgIcon('gear', 22));
+    settingsBtn.onclick = () => openDrawer('mod');
+    const snowBtn = document.createElement('button');
+    snowBtn.type = 'button';
+    snowBtn.dataset.expAction = 'snow';
+    snowBtn.setAttribute('aria-label', t(lang(), 'newYear'));
+    snowBtn.appendChild(makeSnowflakeIcon(22));
+    snowBtn.onclick = () => ipcRenderer.send('mod:setCfg', { newYear: currentCfg.newYear === false });
+    const themeBtn = document.createElement('button');
+    themeBtn.type = 'button';
+    themeBtn.dataset.expAction = 'theme';
+    themeBtn.setAttribute('aria-label', t(lang(), 'theme'));
+    themeBtn.appendChild(createSvgIcon('moon', 22));
+    themeBtn.onclick = () => ipcRenderer.send('mod:setCfg', { theme: 'material-you' });
+    bar.append(settingsBtn, snowBtn, themeBtn);
+    document.body.appendChild(bar);
+  }
+  const snowBtn = bar.querySelector('[data-exp-action="snow"]');
+  if (snowBtn) snowBtn.setAttribute('aria-pressed', String(currentCfg.newYear !== false));
+}
+
 function ensureModUi() {
   try {
     if (!document.body) return;
@@ -4402,6 +4464,7 @@ function ensureModUi() {
     newYearOverlay.sync();
     syncShortsOrnaments();
     syncExpressiveLoader();
+    syncExpressiveToolbar();
     syncDiscordActivity();
 
     const mini =
