@@ -1858,7 +1858,6 @@ var require_expressive = __commonJS({
       if (!tokens) return "";
       const S = 'html[data-m3-theme="material-you"][data-m3-style="expressive"]';
       const accent = accentSolid || "var(--m3-accent)";
-      const loaderSel = ids.expLoader ? `#${ids.expLoader}` : "";
       const toolbarSel = ids.expToolbar ? `#${ids.expToolbar}` : "";
       const drawerSel = [ids.drawerMod, ids.drawerPlug].filter(Boolean).map((id) => `#${id}`);
       const drawer = drawerSel.length ? drawerSel.join(",") : "";
@@ -1909,7 +1908,7 @@ var require_expressive = __commonJS({
       padding: 16px 18px !important;
       transition: transform 300ms ${t2.springSoft}, background-color 220ms ${t2.emphasized}, border-radius 320ms ${t2.springSoft} !important;
     }
-    ${S} .m3-row:not(.m3-row-col):hover { background: var(--m3-exp-high) !important; transform: translateY(-1px) !important; }
+    ${S} .m3-row:not(.m3-row-col):hover { background: var(--m3-exp-high) !important; }
     ${S} .m3-row:not(.m3-row-col):active { transform: scale(0.985) !important; }
     ${S} .m3-row-col:hover { background: var(--m3-exp-container) !important; }
     ${S} .m3-seg { border-radius: 999px !important; background: var(--m3-exp-high) !important; padding: 4px !important; }
@@ -1918,7 +1917,7 @@ var require_expressive = __commonJS({
       font-weight: 700 !important;
       transition: transform 280ms ${t2.spring}, background-color 200ms ${t2.emphasized}, color 200ms ${t2.emphasized}, border-radius 320ms ${t2.springSoft} !important;
     }
-    ${S} .m3-seg button:hover { transform: translateY(-1px) scale(1.05) !important; border-radius: ${r.controlActive} !important; }
+    ${S} .m3-seg button:hover { transform: scale(1.05) !important; border-radius: ${r.controlActive} !important; }
     ${S} .m3-seg button.active { border-radius: ${r.controlActive} !important; transform: scale(1.03) !important; }
     ${S} .m3-seg button:active { transform: scale(0.93) !important; }
     ${S} .m3-tabs { border-radius: ${r.controlActive} !important; background: var(--m3-exp-high) !important; }
@@ -1926,7 +1925,7 @@ var require_expressive = __commonJS({
       border-radius: 999px !important;
       transition: transform 280ms ${t2.spring}, background-color 200ms ${t2.emphasized}, color 200ms ${t2.emphasized}, border-radius 320ms ${t2.springSoft} !important;
     }
-    ${S} .m3-tab:hover { transform: translateY(-1px) !important; border-radius: ${r.controlActive} !important; }
+    ${S} .m3-tab:hover { border-radius: ${r.controlActive} !important; }
     ${S} .m3-tab[aria-selected="true"] { border-radius: ${r.controlActive} !important; transform: scale(1.02) !important; }
     ${S} .m3-tab:active { transform: scale(0.94) !important; }
     /* Buttons & chips: spring press, radius morph on hover/active */
@@ -1940,14 +1939,14 @@ var require_expressive = __commonJS({
       border-radius: 999px !important;
       transition: transform 300ms ${t2.spring}, background-color 200ms ${t2.emphasized}, color 200ms ${t2.emphasized}, border-radius 340ms ${t2.springSoft} !important;
     }
-    ${S} .ytChipShapeChip:hover { transform: translateY(-1px) scale(1.04) !important; border-radius: ${r.controlActive} !important; }
+    ${S} .ytChipShapeChip:hover { transform: scale(1.04) !important; border-radius: ${r.controlActive} !important; }
     ${S} .ytChipShapeChip.ytChipShapeActive { border-radius: ${r.controlActive} !important; transform: scale(1.02) !important; }
     ${S} .ytChipShapeChip:active { transform: scale(0.94) !important; }
     ${S} .m3-btn, ${S} .m3-menu-btn, ${S} .m3-swatch, ${S} .m3-shape-btn {
       transition: transform 280ms ${t2.spring}, background-color 200ms ${t2.emphasized}, color 200ms ${t2.emphasized}, border-color 200ms ${t2.emphasized}, border-radius 320ms ${t2.springSoft} !important;
     }
     ${S} .m3-btn:hover, ${S} .m3-menu-btn:hover, ${S} .m3-swatch:hover, ${S} .m3-shape-btn:hover {
-      transform: translateY(-1px) scale(1.03) !important;
+      transform: scale(1.03) !important;
       border-radius: ${r.controlActive} !important;
     }
     ${S} .m3-btn:active, ${S} .m3-menu-btn:active, ${S} .m3-swatch:active, ${S} .m3-shape-btn:active { transform: scale(0.94) !important; }
@@ -2004,7 +2003,7 @@ var require_expressive = __commonJS({
     /* Popups/menus inherit the lifted surface */
     ${S} .m3-menu-list { border-radius: ${r.popup} !important; background: var(--m3-exp-surface-low) !important; }
     ${S} .m3-menu-item { transition: background-color 180ms ${t2.emphasized}, transform 240ms ${t2.springSoft} !important; }
-    ${S} .m3-menu-item:hover { transform: translateX(2px) !important; }
+    ${S} .m3-menu-item:hover { background: var(--m3-exp-high) !important; }
     /* Player scrubber springs on hover/drag */
     ${S} .html5-video-player .ytp-scrubber-button { transition: transform 320ms ${t2.spring} !important; }
     ${S} .html5-video-player .ytp-progress-bar-container:hover:not([aria-disabled="true"]) .ytp-scrubber-button,
@@ -2025,7 +2024,6 @@ var require_expressive = __commonJS({
     }
     ${S} :is(ytd-guide-entry-renderer, ytd-mini-guide-entry-renderer, ytd-guide-collapsible-entry-renderer) #endpoint:hover {
       background: var(--m3-exp-high) !important;
-      transform: translateX(2px) !important;
     }
     ${S} ytd-guide-entry-renderer[active] #endpoint {
       background: var(--m3-exp-primary-container) !important;
@@ -2045,7 +2043,7 @@ var require_expressive = __commonJS({
     }
     ${S} .ytSearchboxComponentInput { font-size: 16px !important; font-weight: 500 !important; }
     ${S} ytd-masthead .ytSpecButtonShapeNextHost { border-radius: 999px !important; font-weight: 700 !important; }
-    ${S} ytd-masthead .ytSpecButtonShapeNextHost:hover { border-radius: ${r.controlActive} !important; transform: translateY(-1px) scale(1.04) !important; }
+    ${S} ytd-masthead .ytSpecButtonShapeNextHost:hover { border-radius: ${r.controlActive} !important; transform: scale(1.04) !important; }
     ${S} .sbsb_a { border-radius: ${r.popup} !important; background: var(--m3-exp-surface-low) !important; overflow: hidden !important; }
     /* Feed cards: expressive thumbnails + hierarchy */
     ${S} :is(ytd-rich-item-renderer, yt-lockup-view-model, ytd-video-renderer, ytd-compact-video-renderer, ytd-grid-video-renderer) :is(#thumbnail, .ytThumbnailViewModelImage, yt-thumbnail-view-model) {
@@ -2067,7 +2065,7 @@ var require_expressive = __commonJS({
     }
     ${S} #actions .ytSpecButtonShapeNextHost:hover, ${S} #subscribe-button .ytSpecButtonShapeNextHost:hover {
       border-radius: ${r.controlActive} !important;
-      transform: translateY(-1px) scale(1.04) !important;
+      transform: scale(1.04) !important;
     }
     ${S} ytd-watch-metadata #description {
       background: var(--m3-exp-container) !important;
@@ -2108,7 +2106,6 @@ var require_expressive = __commonJS({
     }
     ${S} :is(ytd-menu-service-item-renderer, ytd-menu-navigation-item-renderer, ytd-compact-link-renderer) #endpoint:hover {
       background: var(--m3-exp-high) !important;
-      transform: translateX(2px) !important;
     }
     /* Notification badge + global focus */
     ${S} .ytSpecIconBadgeShapeBadge { border-radius: ${r.controlActive} !important; font-weight: 700 !important; }
@@ -2147,24 +2144,8 @@ var require_expressive = __commonJS({
     ${S} :is(ytd-rich-shelf-renderer, ytd-shelf-renderer) #title { font-size: 20px !important; font-weight: 700 !important; }
     /* Search suggestions: expressive rows */
     ${S} .sbsb_a li { border-radius: 14px 6px 14px 6px !important; transition: background-color 180ms ${t2.emphasized}, transform 260ms ${t2.springSoft} !important; }
-    ${S} .sbsb_a li:hover { background: var(--m3-exp-high) !important; transform: translateX(2px) !important; }
-    /* ===== Expressive v2 animations ===== */
-    /* Morphing loading indicator (element toggled from preload.js) */
-    ${loaderSel ? `
-    ${loaderSel} {
-      position: fixed; top: 78px; right: 26px; width: 34px; height: 34px; z-index: 100021;
-      pointer-events: none; background: ${accent};
-      opacity: 0; transform: scale(0.6);
-      transition: opacity 180ms ${t2.emphasized}, transform 340ms ${t2.spring} !important;
-    }
-    ${loaderSel}[data-visible="1"] { opacity: 1; transform: scale(1); animation: m3ExpMorph 1.4s ${t2.emphasized} infinite; }
-    @keyframes m3ExpMorph {
-      0% { border-radius: 50%; transform: rotate(0deg) scale(0.78); }
-      25% { border-radius: 12px 50% 12px 50%; transform: rotate(90deg) scale(1); }
-      50% { border-radius: 50% 12px 50% 12px; transform: rotate(180deg) scale(0.85); }
-      75% { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; transform: rotate(270deg) scale(1); }
-      100% { border-radius: 50%; transform: rotate(360deg) scale(0.78); }
-    }` : ""}
+    ${S} .sbsb_a li:hover { background: var(--m3-exp-high) !important; }
+    /* ===== Expressive animations (stable: no transforms on popups/pages) ===== */
     /* Drawer rows stagger in when the Drawer opens */
     ${drawer ? `${drawerSel.map((d) => `${S} ${d}.open .m3-row`).join(",")} { animation: m3ExpRowIn 380ms ${t2.springSoft} backwards; }` : ""}
     ${S} .m3-panel .m3-row:nth-child(2) { animation-delay: 30ms; }
@@ -2177,26 +2158,19 @@ var require_expressive = __commonJS({
       from { opacity: 0; transform: translateX(-10px) scale(0.99); }
       to { opacity: 1; transform: translateX(0) scale(1); }
     }
-    /* Menus and dialogs spring in from their origin */
-    ${S} ytd-menu-popup-renderer { animation: m3ExpMenuIn 300ms ${t2.springSoft} backwards; transform-origin: top right; }
-    @keyframes m3ExpMenuIn {
-      from { opacity: 0; transform: scale(0.92) translateY(-6px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
+    /* Activation pop: selected chip/segment springs once when it becomes active */
+    ${S} .ytChipShapeChip.ytChipShapeActive, ${S} .m3-seg button.active, ${S} .m3-tab[aria-selected="true"] {
+      animation: m3ExpPop 340ms ${t2.spring} backwards;
     }
-    ${S} tp-yt-paper-dialog { animation: m3ExpDialogIn 360ms ${t2.spring} backwards; }
-    @keyframes m3ExpDialogIn {
-      from { opacity: 0; transform: scale(0.9); }
-      to { opacity: 1; transform: scale(1); }
+    @keyframes m3ExpPop {
+      0% { transform: scale(0.9); }
+      60% { transform: scale(1.06); }
+      100% { transform: scale(1); }
     }
-    /* Page fade-through on navigate (class toggled from preload.js) */
-    html.m3-exp-page-in[data-m3-style="expressive"] #page-manager { animation: m3ExpPageIn 380ms ${t2.emphasized} backwards; }
-    @keyframes m3ExpPageIn {
-      from { opacity: 0.35; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    /* Icons bounce on press; mod controls get a ripple-like state layer */
+    /* Expressive icons: bolder strokes, gentle press scale (no rotation) */
+    ${S} .m3-yt-icon path, ${S} .m3-yt-icon circle, ${S} .m3-yt-icon line, ${S} .m3-yt-icon rect { stroke-width: 2.2; }
     ${S} button .m3-yt-icon { transition: transform 320ms ${t2.spring}, opacity 160ms ${t2.emphasized} !important; }
-    ${S} button:active .m3-yt-icon { transform: scale(1.18) rotate(-6deg) !important; }
+    ${S} button:active .m3-yt-icon { transform: scale(1.12) !important; }
     ${S} :is(.m3-btn, .m3-tab, .m3-seg button, .m3-swatch, .m3-shape-btn, .m3-menu-btn) { position: relative; overflow: hidden; }
     ${S} :is(.m3-btn, .m3-tab, .m3-seg button, .m3-swatch, .m3-shape-btn, .m3-menu-btn)::after {
       content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
@@ -2479,7 +2453,6 @@ var VERSION_CHIP_ID = "yt-mod-m3-version";
 var UPDATE_SNACKBAR_ID = "yt-mod-m3-update";
 var NEWYEAR_GREETING_ID = "yt-mod-m3-newyear-greeting";
 var NEWYEAR_ORNAMENT_CLASS = "m3-ny-ornament";
-var EXP_LOADER_ID = "yt-mod-m3-exp-loader";
 var EXP_TOOLBAR_ID = "yt-mod-m3-exp-toolbar";
 var STYLE_ID = "yt-mod-m3-style";
 var BTN_MINI_MOD_ID = "yt-mod-m3-rail-btn";
@@ -5499,7 +5472,6 @@ function buildCss(cfg) {
       drawerMod: DRAWER_MOD_ID,
       drawerPlug: DRAWER_PLUG_ID,
       backdrop: BACKDROP_ID,
-      expLoader: EXP_LOADER_ID,
       expToolbar: EXP_TOOLBAR_ID
     }
   }) : "";
@@ -6316,32 +6288,6 @@ function alignMiniButtons(mini, btns) {
     btn.style.marginRight = "0";
   }
 }
-function syncExpressiveLoader() {
-  const want = isExpressiveTheme(currentCfg.theme) && !currentCfg.reduceMotion && Boolean(document.body);
-  const el = document.getElementById(EXP_LOADER_ID);
-  if (!want) {
-    if (el) el.remove();
-    return;
-  }
-  if (!el) {
-    const loader = document.createElement("div");
-    loader.id = EXP_LOADER_ID;
-    loader.setAttribute("aria-hidden", "true");
-    document.body.appendChild(loader);
-  }
-}
-function setExpressiveLoaderVisible(visible) {
-  const el = document.getElementById(EXP_LOADER_ID);
-  if (el) el.dataset.visible = visible ? "1" : "0";
-}
-function animateExpressivePageIn() {
-  if (!isExpressiveTheme(currentCfg.theme) || currentCfg.reduceMotion) return;
-  const el = document.documentElement;
-  el.classList.remove("m3-exp-page-in");
-  void el.offsetWidth;
-  el.classList.add("m3-exp-page-in");
-  window.setTimeout(() => el.classList.remove("m3-exp-page-in"), 450);
-}
 function makeSnowflakeIcon(size = 22) {
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
@@ -6407,7 +6353,6 @@ function ensureModUi() {
     ensureSheetObserver();
     newYearOverlay.sync();
     syncShortsOrnaments();
-    syncExpressiveLoader();
     syncExpressiveToolbar();
     syncDiscordActivity();
     const mini = document.querySelector("ytd-mini-guide-renderer #items") || document.querySelector("ytd-mini-guide-renderer");
@@ -6776,16 +6721,8 @@ if (document.readyState === "loading") {
 } else {
   startLoop();
 }
-window.addEventListener("yt-navigate-start", () => setExpressiveLoaderVisible(true));
-window.addEventListener("yt-navigate-finish", () => {
-  setExpressiveLoaderVisible(false);
-  ensureModUi();
-  animateExpressivePageIn();
-});
-window.addEventListener("popstate", () => {
-  setExpressiveLoaderVisible(true);
-  ensureModUi();
-});
+window.addEventListener("yt-navigate-finish", () => ensureModUi());
+window.addEventListener("popstate", () => ensureModUi());
 contextBridge.exposeInMainWorld("ytModApi", {
   getCfg: () => ipcRenderer.invoke("mod:getCfg"),
   setCfg: (patch) => ipcRenderer.send("mod:setCfg", patch),

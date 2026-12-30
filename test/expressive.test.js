@@ -53,7 +53,6 @@ test('expressive CSS is scoped to the style profile and respects reduced motion'
       drawerMod: 'yt-mod-m3-drawer',
       drawerPlug: 'yt-mod-m3-plugins-drawer',
       backdrop: 'yt-mod-m3-backdrop',
-      expLoader: 'yt-mod-m3-exp-loader',
       expToolbar: 'yt-mod-m3-exp-toolbar'
     }
   });
@@ -67,9 +66,10 @@ test('expressive CSS is scoped to the style profile and respects reduced motion'
   assert.match(css, /ytd-menu-popup-renderer/);
   assert.match(css, /::-webkit-slider-thumb/);
   assert.match(css, /--m3-fill/);
-  assert.match(css, /#yt-mod-m3-exp-loader/);
-  assert.match(css, /@keyframes m3ExpMorph/);
+  assert.match(css, /@keyframes m3ExpPop/);
+  assert.match(css, /stroke-width: 2\.2/);
   assert.doesNotMatch(css, /m3ExpCardIn/);
+  assert.doesNotMatch(css, /m3ExpMenuIn|m3ExpDialogIn|m3ExpPageIn|m3ExpMorph/);
   assert.match(css, /segmented-like-dislike-button-view-model/);
   assert.match(css, /scrollbar-width: none/);
   assert.match(css, /#yt-mod-m3-exp-toolbar/);

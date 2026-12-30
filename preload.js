@@ -118,7 +118,6 @@ const VERSION_CHIP_ID = 'yt-mod-m3-version';
 const UPDATE_SNACKBAR_ID = 'yt-mod-m3-update';
 const NEWYEAR_GREETING_ID = 'yt-mod-m3-newyear-greeting';
 const NEWYEAR_ORNAMENT_CLASS = 'm3-ny-ornament';
-const EXP_LOADER_ID = 'yt-mod-m3-exp-loader';
 const EXP_TOOLBAR_ID = 'yt-mod-m3-exp-toolbar';
 const STYLE_ID = 'yt-mod-m3-style';
 const BTN_MINI_MOD_ID = 'yt-mod-m3-rail-btn';
@@ -3471,7 +3470,6 @@ function buildCss(cfg) {
           drawerMod: DRAWER_MOD_ID,
           drawerPlug: DRAWER_PLUG_ID,
           backdrop: BACKDROP_ID,
-          expLoader: EXP_LOADER_ID,
           expToolbar: EXP_TOOLBAR_ID
         }
       })
@@ -4367,35 +4365,6 @@ function alignMiniButtons(mini, btns) {
   }
 }
 
-function syncExpressiveLoader() {
-  const want = isExpressiveTheme(currentCfg.theme) && !currentCfg.reduceMotion && Boolean(document.body);
-  const el = document.getElementById(EXP_LOADER_ID);
-  if (!want) {
-    if (el) el.remove();
-    return;
-  }
-  if (!el) {
-    const loader = document.createElement('div');
-    loader.id = EXP_LOADER_ID;
-    loader.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(loader);
-  }
-}
-
-function setExpressiveLoaderVisible(visible) {
-  const el = document.getElementById(EXP_LOADER_ID);
-  if (el) el.dataset.visible = visible ? '1' : '0';
-}
-
-function animateExpressivePageIn() {
-  if (!isExpressiveTheme(currentCfg.theme) || currentCfg.reduceMotion) return;
-  const el = document.documentElement;
-  el.classList.remove('m3-exp-page-in');
-  void el.offsetWidth;
-  el.classList.add('m3-exp-page-in');
-  window.setTimeout(() => el.classList.remove('m3-exp-page-in'), 450);
-}
-
 function makeSnowflakeIcon(size = 22) {
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
@@ -4463,7 +4432,6 @@ function ensureModUi() {
     ensureSheetObserver();
     newYearOverlay.sync();
     syncShortsOrnaments();
-    syncExpressiveLoader();
     syncExpressiveToolbar();
     syncDiscordActivity();
 
@@ -4882,16 +4850,8 @@ if (document.readyState === 'loading') {
   startLoop();
 }
 
-window.addEventListener('yt-navigate-start', () => setExpressiveLoaderVisible(true));
-window.addEventListener('yt-navigate-finish', () => {
-  setExpressiveLoaderVisible(false);
-  ensureModUi();
-  animateExpressivePageIn();
-});
-window.addEventListener('popstate', () => {
-  setExpressiveLoaderVisible(true);
-  ensureModUi();
-});
+window.addEventListener('yt-navigate-finish', () => ensureModUi());
+window.addEventListener('popstate', () => ensureModUi());
 
 contextBridge.exposeInMainWorld('ytModApi', {
   getCfg: () => ipcRenderer.invoke('mod:getCfg'),
