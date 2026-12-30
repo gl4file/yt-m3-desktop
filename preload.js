@@ -104,6 +104,7 @@ const {
   rgbToHsl,
   getPaletteTokens
 } = require('./lib/pure.js');
+const { EXP_ICONS, EXP_MENU_KEYS } = require('./lib/expressive-icons.js');
 const {
   EXPRESSIVE_THEME_ID,
   isExpressiveTheme,
@@ -439,6 +440,24 @@ const MENU_GLYPHS = {
 };
 
 function createMenuSvgIcon(key, size) {
+  // Expressive uses the filled from-scratch glyphs instead of stroke bells.
+  if (isExpressiveTheme(currentCfg.theme) && EXP_ICONS[key]) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', String(size));
+    svg.setAttribute('height', String(size));
+    svg.setAttribute('aria-hidden', 'true');
+    svg.classList.add('m3-yt-icon');
+    svg.dataset.m3IconKey = key;
+    svg.dataset.m3IconSet = 'expressive';
+    const items = typeof EXP_ICONS[key] === 'string' ? [EXP_ICONS[key]] : EXP_ICONS[key];
+    for (const d of items) {
+      const path = document.createElementNS(SVG_NS, 'path');
+      path.setAttribute('d', d);
+      svg.appendChild(path);
+    }
+    return svg;
+  }
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('width', String(size));
@@ -455,12 +474,25 @@ function createMenuSvgIcon(key, size) {
 }
 
 function createSvgIcon(name, size) {
+  // Expressive theme swaps in the from-scratch icon set (lib/expressive-icons.js);
+  // every host is re-stamped by the observer when the theme changes.
+  const expDef = isExpressiveTheme(currentCfg.theme) ? EXP_ICONS[name] : null;
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('width', String(size));
   svg.setAttribute('height', String(size));
   svg.setAttribute('aria-hidden', 'true');
   svg.classList.add('m3-yt-icon');
+  if (expDef) {
+    svg.dataset.m3IconSet = 'expressive';
+    const items = typeof expDef === 'string' ? [expDef] : expDef;
+    for (const d of items) {
+      const p = document.createElementNS(SVG_NS, 'path');
+      p.setAttribute('d', d);
+      svg.appendChild(p);
+    }
+    return svg;
+  }
 
   if (name === 'shorts') {
     const body = document.createElementNS(SVG_NS, 'path');
@@ -660,6 +692,9 @@ function iconNodesMatch(nodes, key) {
     const n = nodes[i];
     if (!n.matches || !n.matches('svg.m3-yt-icon')) return false;
     if (n.dataset.m3IconKey !== key) return false;
+    // Re-stamp when the icon set changes (classic <-> expressive).
+    const wantSet = isExpressiveTheme(currentCfg.theme) ? 'expressive' : '';
+    if ((n.dataset.m3IconSet || '') !== wantSet) return false;
     if (want === 2) {
       const pair = ICON_STATES[key];
       if (n.dataset.m3IconVariant !== pair[i]) return false;
@@ -1036,7 +1071,8 @@ function replaceMenuIconsWithM3() {
     if (!shape || shape.querySelector('img')) continue;
     // Only the 4 notification-menu items use the redesigned M3 stroke glyphs;
     // all other menu items keep YouTube's native icons in the Default theme.
-    if (!MENU_GLYPHS[key]) continue;
+    // Expressive replaces every menu glyph with its from-scratch set.
+    if (!MENU_GLYPHS[key] && !(isExpressiveTheme(currentCfg.theme) && EXP_MENU_KEYS.includes(key))) continue;
     const own = [...shape.children];
     if (
       shape.dataset.m3IconKey === key &&

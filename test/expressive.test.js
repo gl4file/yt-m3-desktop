@@ -44,6 +44,33 @@ test('expressive tokens derive surfaces from the accent hue', () => {
   assert.match(dark.motion.spring, /cubic-bezier\(0\.34, 1\.56/);
 });
 
+test('expressive icon set covers the main controls with filled selected states', () => {
+  const { EXP_ICONS } = require('../lib/expressive-icons.js');
+  for (const key of [
+    'menu',
+    'search',
+    'mic',
+    'bell',
+    'thumbUp',
+    'thumbUpFilled',
+    'thumbDown',
+    'thumbDownFilled',
+    'share',
+    'moreVert',
+    'play',
+    'pause',
+    'volumeUp',
+    'volumeOff',
+    'fullscreen',
+    'home',
+    'shorts',
+    'account'
+  ]) {
+    assert.ok(EXP_ICONS[key], 'missing icon ' + key);
+  }
+  assert.notEqual(EXP_ICONS.thumbUp, EXP_ICONS.thumbUpFilled);
+});
+
 test('expressive CSS is scoped to the style profile and respects reduced motion', () => {
   const tokens = getExpressiveTokens({ theme: 'm3-expressive', appearance: 'dark', accent: '#a8c7fa' });
   const css = buildExpressiveCss({
@@ -68,6 +95,7 @@ test('expressive CSS is scoped to the style profile and respects reduced motion'
   assert.match(css, /--m3-fill/);
   assert.match(css, /@keyframes m3ExpPop/);
   assert.match(css, /stroke-width: 2\.2/);
+  assert.match(css, /data-m3-icon-set="expressive"/);
   assert.doesNotMatch(css, /m3ExpCardIn/);
   assert.doesNotMatch(css, /m3ExpMenuIn|m3ExpDialogIn|m3ExpPageIn|m3ExpMorph/);
   assert.match(css, /segmented-like-dislike-button-view-model/);

@@ -1788,6 +1788,155 @@ var require_pure = __commonJS({
   }
 });
 
+// lib/expressive-icons.js
+var require_expressive_icons = __commonJS({
+  "lib/expressive-icons.js"(exports2, module2) {
+    "use strict";
+    var EXP_ICONS2 = {
+      // Masthead / search
+      menu: "M4.5 7.2c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5h15c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5h-15Zm0 4.3c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5h15c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5h-15Zm0 4.3c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5h15c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5h-15Z",
+      search: "M14.8 13.6a1 1 0 0 0 .71.29h.79l4.8 4.8a1 1 0 0 0 1.42-1.42l-4.8-4.8v-.79a1 1 0 0 0-.29-.71 7.5 7.5 0 1 0-2.51 2.51ZM9.5 16a6 6 0 1 1 0-12 6 6 0 0 1 0 12Z",
+      mic: "M12 15.5a3.5 3.5 0 0 0 3.5-3.5V6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15.5Zm6.5-3.5c0 3.31-2.69 6-6 6v2.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V19c2.9-1.57 5-4.72 5-8.5h-1.5Zm-7.5 6c-3.31 0-6-2.69-6-6H3.5c0 3.78 2.1 6.93 5 8.5v1.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V18Z",
+      keyboard: "M20 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm-9 4h2v2h-2V9Zm0 4h2v2h-2v-2zM8 9h2v2H8V9Zm0 4h2v2H8v-2Zm-3 0h2v2H5v-2Zm0-4h2v2H5V9Zm11 6H8v-2h8v2Zm0-4h-2v-2h2v2Zm0-4h-2V9h2v2Zm3 4h-2v-2h2v2Zm0-4h-2V9h2v2Z",
+      add: "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2Z",
+      bell: "M12 22a2.5 2.5 0 0 0 2.45-2H9.55A2.5 2.5 0 0 0 12 22Zm6.5-6v-5c0-2.77-1.61-5.23-4-6.11V4.5a2.5 2.5 0 1 0-5 0v.39c-2.39.88-4 3.34-4 6.11v5L3.5 18.5v1h17v-1L18.5 16Z",
+      bellFilled: "M12 22a2.5 2.5 0 0 0 2.45-2H9.55A2.5 2.5 0 0 0 12 22Zm6.5-6v-5c0-2.77-1.61-5.23-4-6.11V4.5a2.5 2.5 0 1 0-5 0v.39c-2.39.88-4 3.34-4 6.11v5L3.5 18.5v1h17v-1L18.5 16Z",
+      bellOff: "M20.6 18.4 17.5 15.3v.7H8v-5c0-1.35.28-2.66.8-3.82L5.9 4.3A1 1 0 0 0 4.5 5.7l1 1A9.2 9.2 0 0 0 5.5 11v5L3.5 18v2h13.15l2.22 2.22a1 1 0 0 0 1.42 0l.31-.31a1 1 0 0 0 0-1.51ZM12 3.5a2.5 2.5 0 0 1 2.45 2h-4.9A2.5 2.5 0 0 1 12 3.5ZM7.6 8.8l7.9 7.9c-.12.08-.25.15-.38.22l1.83 1.83A1 1 0 0 0 18 18.05v-.55h2.5v-1L8.3 4.3a1 1 0 0 0-1.5.4l-.2.5Z",
+      bellPersonalized: [
+        "M12 22a2.5 2.5 0 0 0 2.45-2H9.55A2.5 2.5 0 0 0 12 22Zm6.5-6v-5c0-2.77-1.61-5.23-4-6.11V4.5a2.5 2.5 0 1 0-5 0v.39c-2.39.88-4 3.34-4 6.11v5L3.5 18.5v1h17v-1L18.5 16Z",
+        "M20 2l.9 1.9L23 5l-2.1 1L20 8.4 19.1 6 17 5l2.1-1.1L20 2Zm-16.6 5.2.7 1.4 1.4.7-1.4.7-.7 1.4-.7-1.4-1.4-.7 1.4-.7.7-1.4Z"
+      ],
+      // Watch actions
+      thumbUp: "M2 21.5a1.5 1.5 0 0 1-1.5-1.5V10A1.5 1.5 0 0 1 2 8.5h3V20H2v1.5Zm20-9v3.05c0 .35-.1.69-.27 1l-2.2 4.45A2 2 0 0 1 17.74 22H10a2 2 0 0 1-2-2v-8.6c0-.28.06-.55.17-.8L11.6 3a2 2 0 0 1 3.74 1.2L14.6 8H20a2 2 0 0 1 2 2v2.5ZM10 20h7.25l2.2-4.45c.04-.08.05-.17.05-.26V12.5c0-.83-.67-1.5-1.5-1.5h-3.4l.95-4.1A1 1 0 0 0 12.6 5L10 9.4V20Z",
+      thumbUpFilled: "M1.5 8.5h3.5V20H1.5V8.5Zm20.5 3.5v3.55c0 .35-.1.69-.27 1l-2.2 4.45A2 2 0 0 1 17.74 22H10a2 2 0 0 1-2-2v-8.6c0-.28.06-.55.17-.8L11.6 3a2 2 0 0 1 3.74 1.2L14.6 8H20a2 2 0 0 1 2 2v2Z",
+      thumbDown: "M22 2.5a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 22 15.5h-3V4h3V2.5ZM2 11.5v-3.05c0-.35.1-.69.27-1L4.47 3A2 2 0 0 1 6.26 2H14a2 2 0 0 1 2 2v8.6c0 .28-.06.55-.17.8L12.4 21a2 2 0 0 1-3.74-1.2L9.4 16H4a2 2 0 0 1-2-2v-2.5ZM14 4H6.75L4.55 8.45A1.5 1.5 0 0 0 4.5 8.75V11.5c0 .83.67 1.5 1.5 1.5h3.4l-.95 4.1A1 1 0 0 0 11.4 19L14 14.6V4Z",
+      thumbDownFilled: "M22.5 15.5H19V4h3.5v11.5ZM2 12v-3.55c0-.35.1-.69.27-1L4.47 3A2 2 0 0 1 6.26 2H14a2 2 0 0 1 2 2v8.6c0 .28-.06.55-.17.8L12.4 21a2 2 0 0 1-3.74-1.2L9.4 16H4a2 2 0 0 1-2-2v-2Z",
+      share: "M18 16.5a2.9 2.9 0 0 0-1.85.66L8.7 12.9a2.93 2.93 0 0 0 0-1.8l7.45-4.26A2.9 2.9 0 1 0 15.1 5.6l-7.45 4.26a2.9 2.9 0 1 0 0 4.28l7.45 4.26c.25-.4.65-.66 1.1-.76A2.9 2.9 0 0 0 18 16.5Z",
+      sparkle: "M12 2.5 14.4 8.6 20.5 11 14.4 13.4 12 19.5 9.6 13.4 3.5 11 9.6 8.6 12 2.5Zm7 12.5 1.2 3 3 1.2-3 1.2L19 23.4l-1.2-3-3-1.2 3-1.2L19 15Z",
+      favorite: "M12 21.35 10.55 20.03C5.4 15.36 2 11.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 2.78-3.4 6.86-8.55 11.54L12 21.35Z",
+      playlistAdd: "M3 6a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v2H3V6Zm0 5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v2H3v-2Zm0 5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v2H3v-2Zm15-3h2v-3h2v3h3v2h-3v3h-2v-3h-3v-2h3Z",
+      queue: "M3 6a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v2H3V6Zm0 5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v2H3v-2Zm0 5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v2H3v-2Zm11-3.5 6 3.5-6 3.5v-7Z",
+      notInterested: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.24 13.66-1.41 1.41L12 14.24l-2.83 2.83-1.41-1.41L10.59 13 7.76 10.17l1.41-1.41L12 11.59l2.83-2.83 1.41 1.41L13.41 13l2.83 2.66Z",
+      flag: "M6 3a1 1 0 0 1 1 1v1h10.3c.9 0 1.5.96 1.17 1.8L17.4 9.5l1.07 2.7A1.93 1.93 0 0 1 17.3 14H8v6a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z",
+      moreVert: "M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm0 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm0 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
+      comment: "M20 3H4a2 2 0 0 0-2 2v13l3.5-3.5H20a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Zm0 12.5H6.8L4 18.3V5h16v10.5Z",
+      commentFilled: "M20 2H4a1.75 1.75 0 0 0-1.75 1.75V21l4-4H20a1.75 1.75 0 0 0 1.75-1.75V3.75A1.75 1.75 0 0 0 20 2Z",
+      sort: "M3 5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5Zm0 6a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2Zm0 6a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2Z",
+      download: "M11 3h2v10.17l3.59-3.58L18 11l-6 6-6-6 1.41-1.41L11 13.17V3ZM5 19h14a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1a1 1 0 0 1 1-1Z",
+      // Player
+      play: "M8.5 5.75v12.5c0 .83.9 1.34 1.62.89l10-6.25a1.03 1.03 0 0 0 0-1.78l-10-6.25a1.03 1.03 0 0 0-1.62.89Z",
+      pause: "M7 5h3.5v14H7V5Zm6.5 0H17v14h-3.5V5Z",
+      replay: "M12 5V1.5L6.8 6 12 10.5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8Z",
+      volumeUp: "M3 9.5v5c0 .83.67 1.5 1.5 1.5H7l4.7 4.7c.63.63 1.7.18 1.7-.71V4.01c0-.89-1.07-1.34-1.7-.71L7 8H4.5A1.5 1.5 0 0 0 3 9.5Zm12.7 2.5c0-1.38-.6-2.62-1.55-3.47a1 1 0 1 0-1.3 1.5c.64.55 1.05 1.36 1.05 2.27s-.41 1.72-1.05 2.27a1 1 0 1 0 1.3 1.5c.95-.85 1.55-2.09 1.55-3.47Zm2.8 0c0-2.22-.89-4.23-2.33-5.7a1 1 0 1 0-1.44 1.4c1.13 1.16 1.82 2.74 1.82 4.5s-.69 3.34-1.82 4.5a1 1 0 1 0 1.44 1.4c1.44-1.47 2.33-3.48 2.33-5.7Z",
+      volumeOff: "M4.5 8H7l4.7-4.7c.63-.63 1.7-.18 1.7.71v1.9l7.16 7.16A9.4 9.4 0 0 1 16 18.3c-.55 0-1-.45-1-1s.45-1 1-1c1.1 0 2.15-.2 3.12-.57l-6.72-6.72V20c0 .89-1.07 1.34-1.7.71L7 16h-2.5A1.5 1.5 0 0 0 3 14.5v-5A1.5 1.5 0 0 1 4.5 8Zm8.9-3.99v-.5c0-.89-1.07-1.34-1.7-.71L9.6 4.9l3.8 3.8V4.01Zm5.35 11.38 1.14 1.14a1 1 0 0 0 1.42-1.42l-1.57-1.57a1 1 0 0 0-1.49 1.3c.25.2.4.33.5.55Z",
+      subtitles: "M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm-8.5 10H7a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1h4.5a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1Zm6.5 0h-3a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1Z",
+      settingsOutlined: "M19.14 12.94a1 1 0 0 0 .04-.06l2.12-1.65a.5.5 0 0 0 .12-.64l-2-3.46a.5.5 0 0 0-.61-.22l-2.5 1a6.9 6.9 0 0 0-.74-.53l-.37-2.66A.49.49 0 0 0 14.7 2h-4a.49.49 0 0 0-.49.42l-.38 2.66c-.26.15-.51.33-.75.53l-2.49-1a.5.5 0 0 0-.61.22l-2 3.46a.51.51 0 0 0 .12.64l2.12 1.65c0 .02.01.04.01.06-.03.2-.05.4-.05.61s.02.41.05.61l-.01.06-2.12 1.65a.5.5 0 0 0-.12.64l2 3.46a.5.5 0 0 0 .61.22l2.49-1c.24.2.49.38.75.53l.38 2.66c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.66c.26-.15.51-.33.74-.53l2.5 1a.5.5 0 0 0 .61-.22l2-3.46a.5.5 0 0 0-.12-.64l-2.12-1.65c-.01-.02-.01-.04-.01-.06.03-.2.05-.4.05-.61s-.02-.41-.06-.61ZM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm0-6a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z",
+      theater: "M19 6H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2V8a2 2 0 0 0-2-2Zm0 10H5V8h14v8Z",
+      fullscreen: "M7 14H5v6h6v-2H7v-4Zm-2-4h2V6h4V4H5v6Zm12 8h-4v2h6v-6h-2v4Zm2-8V4h-6v2h4v4h2Z",
+      fullscreenExit: "M5 16h6v4H5v-6h2v2Zm6-10H5v6h2V6h4V4Zm1 12h6v-6h-2v4h-4v2Zm6-12h-6v4h4v4h2V6Z",
+      skipNext: "M6 18.5v-13c0-.83.9-1.34 1.62-.89l8.5 6.5a1.03 1.03 0 0 1 0 1.78l-8.5 6.5c-.72.45-1.62-.06-1.62-.89ZM16.5 6h2v12h-2V6Z",
+      skipPrev: "M6 6h2v12H6V6Zm1.38 6 8.5-6.5c.72-.45 1.62.06 1.62.89v13c0 .83-.9 1.34-1.62.89l-8.5-6.5a1.03 1.03 0 0 1 0-1.78Z",
+      pip: "M21 3H3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Zm-2 16H5V5h14v14ZM11 12h8v6h-8v-6Z",
+      cast: "M21 3H3a2 2 0 0 0-2 2v3h2V5h18v14h-7v2h7a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2ZM1 15v3h3a3 3 0 0 1-3-3Zm0-4v2a7 7 0 0 1 7 7h2a9 9 0 0 0-9-9Z",
+      miniplayer: "M21 3H3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Zm-2 16H5V5h14v14Zm-8-11 6 3.5-6 3.5v-7Z",
+      // Guide / account / menus
+      account: "M12 12.75a4.75 4.75 0 1 0-4.75-4.75A4.75 4.75 0 0 0 12 12.75Zm0 2.5c-3.73 0-7.03 1.85-9 4.68a1 1 0 0 0 .83 1.57h16.34a1 1 0 0 0 .83-1.57c-1.97-2.83-5.27-4.68-9-4.68Z",
+      googleAccount: "M12 22c5.52 0 10-4.48 10-10S17.52 2 12 2 2 6.48 2 12s4.48 10 10 10Zm0-13.5V12h3.5c-.16 1.74-1.6 3.1-3.5 3.1a4.1 4.1 0 1 1 0-8.2c.97 0 1.83.32 2.5.84l1.26-1.26A6.1 6.1 0 1 0 12 12.4Z",
+      switchAccount: "M4 4a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v2H5v12h11v2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm14.2 9.6 3.1 1.8a1 1 0 0 1 0 1.73l-3.1 1.8a1 1 0 0 1 0 1.73l-3.1-1.8a1 1 0 0 1 0-1.73l3.1-1.8a1 1 0 0 1 0-1.73Z",
+      family: "M9.5 12a3.5 3.5 0 1 0-3.5-3.5A3.5 3.5 0 0 0 9.5 12Zm6 0a3.5 3.5 0 1 0-3.5-3.5A3.5 3.5 0 0 0 15.5 12ZM9.5 13.5c-2.9 0-5.45 1.5-6.9 3.85a1 1 0 0 0 .85 1.65h12.1a1 1 0 0 0 .85-1.65c-1.45-2.35-4-3.85-6.9-3.85Zm6 0c-.36 0-.72.03-1.07.07A10.2 10.2 0 0 1 18 16.6c.3.55.05 1.4-.55 1.4h-1.95Zm0 0c1.7.2 3.2 1 4.3 2.4a1 1 0 0 1-.8 1.6h-3.5Z",
+      logout: "M5 11h7v2H5v3H3v-8a2 2 0 0 1 2-2h7v2H5v3Zm10-.6 4.6-2.65a1 1 0 0 1 1.5.86v2a1 1 0 0 1-1.5.86L15 9.8V16a1 1 0 0 0-1 1H9v-2h5V10.4Z",
+      shieldCheck: "M12 2a7.5 7.5 0 0 1 5.2 2.1L20 5v5c0 5.03-3.34 9.75-8 12-4.66-2.25-8-6.97-8-12V5l2.8-.9A7.5 7.5 0 0 1 12 2Zm4.83 7.17-1.42-1.42-4.24 4.24-1.42-1.42-1.42 1.42 2.84 2.83 5.66-5.65Z",
+      moon: "M21 12.79A8.5 8.5 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z",
+      sun: "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM11 2h2v3h-2V2Zm0 17h2v3h-2v-3ZM2 11h3v2H2v-2Zm17 0h3v2h-3v-2ZM4.22 4.22l1.42-1.42L8.46 5.62 7.05 7.04 4.22 4.22Zm14.14 14.14-1.42 1.42-2.82-2.82 1.41-1.42 2.83 2.82ZM4.22 19.78l2.83-2.82-1.42-1.42-2.82 2.83 1.41 1.41ZM19.78 4.22l-2.82 2.83 1.41 1.41 2.83-2.82-1.42-1.42Z",
+      translate: "M4 5.5h9V7H8.7a6.4 6.4 0 0 1-3.4 4.6L4.6 10a4.7 4.7 0 0 0 2.8-2.8H4V5.5Zm9.9 4.5 5.6 12h-2.2l-1.2-2.6h-4.2L11.7 22H9.5L14.9 10Zm1.2 7.1-1.2-2.6-1.2 2.6h2.4Z",
+      restricted: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z",
+      globe: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.9 5h-3.5a13.6 13.6 0 0 0-1.25-3.5A8 8 0 0 1 18.9 7Zm-6.9-3.04c1.1 1.13 1.9 2.83 2.22 4.54H9.78c.32-1.71 1.12-3.41 2.22-4.54ZM5.1 7a8 8 0 0 1 4.75-3.5A13.6 13.6 0 0 0 8.6 7H5.1Zm-.1 4a8 8 0 0 0 1.9 5c.38.46.76.9 1.12 1.31A8 8 0 0 1 5 11Zm4.2-2H6.9a8 8 0 0 1 4.5-4.3c-.82 1.32-1.78 2.65-2.2 4.3Zm1.8 10.04c-1.1-1.13-1.9-2.83-2.22-4.54h4.44c-.32 1.71-1.12 3.41-2.22 4.54Zm2.22-6.04H9.78c.32-1.71 1.12-3.41 2.22-4.54 1.1 1.13 1.9 2.83 2.22 4.54Zm.68 4.31a13.6 13.6 0 0 0 1.25-3.5h3.5a8 8 0 0 1-4.75 3.5Z",
+      keyboardFull: "M20 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm-9 4h2v2h-2V9Zm0 4h2v2h-2v-2zM8 9h2v2H8V9Zm0 4h2v2H8v-2Zm-3 0h2v2H5v-2Zm0-4h2v2H5V9Zm11 6H8v-2h8v2Zm0-4h-2v-2h2v2Zm0-4h-2V9h2v2Zm3 4h-2v-2h2v2Zm0-4h-2V9h2v2Z",
+      help: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 18h-2v-3h2v3Zm2.17-6.6c-.63.31-1.17.63-1.17 1.35h-2c0-1.71 1.05-2.44 2.03-2.95.5-.26.87-.5.87-1.05 0-.71-.62-1.25-1.4-1.25s-1.4.54-1.52 1.36H9.98c.2-2 1.71-3.16 3.52-3.16 1.81 0 3.25 1.24 3.25 3.05 0 1.35-.83 2-1.58 2.39Z",
+      feedback: "M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Zm-6 9H7v-2h7v2Zm-4-4H7V5h4v2Z",
+      studio: "M12 2a7.5 7.5 0 0 1 7.5 7.5c0 2.16-1.2 4.1-3 5.35V17a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3v-2.15C6.7 13.6 5.5 11.66 5.5 9.5A7.5 7.5 0 0 1 12 2Zm0 2a5.5 5.5 0 0 0-5.5 5.5c0 1.65.85 3.1 2.16 3.98.4.28.64.75.64 1.25V17a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-2.27c0-.5.24-.97.64-1.25A5.5 5.5 0 0 0 17.5 9.5 5.5 5.5 0 0 0 12 4Z",
+      purchases: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm-3.5 4.2a3.5 3.5 0 0 1 3.5-3.5 3.5 3.5 0 0 1 3.5 3.5v.8H8.5v-.8Zm1.8 0h3.4a1.7 1.7 0 0 0-3.4 0Z",
+      checklist: "M3 5a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5Zm0 4a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9Zm0 4a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4v1Zm4-8h13a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5Zm0 4h13a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V9Zm0 4h13a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-4Z",
+      video: "M17 10.5 21 7v10l-4-3.5v-3Zm-13 7h12c.55 0 1-.45 1-1V7c0-.55-.45-1-1-1H4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2Z",
+      send: "M2.2 21.5 23 12 2.2 2.5l-.2 7.4 14.5 2.1L2 14.1l.2 7.4Z",
+      image: "M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2ZM8.5 10a1.75 1.75 0 1 1 0-3.5 1.75 1.75 0 0 1 0 3.5Zm-2.9 7L9 12.5l2.5 3 3-3.5L19 17H5.6Z",
+      poll: "M5 10a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1Zm5.5-5a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm5.5 8a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1Zm5.5-6a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z",
+      personRemove: [
+        "M9 4.5a3.75 3.75 0 1 1-.01 7.5A3.75 3.75 0 0 1 9 4.5Z",
+        "M2.5 20.5v-.75c0-3.31 2.91-5.75 6.5-5.75.65 0 1.28.08 1.87.23v6.27H2.5Z",
+        "M16.2 14.4l1.3-1.3 2.3 2.3 2.3-2.3 1.3 1.3-2.3 2.3 2.3 2.3-1.3 1.3-2.3-2.3-2.3 2.3-1.3-1.3 2.3-2.3-2.3-2.3Z"
+      ],
+      // Guide navigation (filled, rounded)
+      home: "M12 3 3.5 10.5A1.5 1.5 0 0 0 3 11.6V20a2 2 0 0 0 2 2h5v-7h4v7h5a2 2 0 0 0 2-2v-8.4a1.5 1.5 0 0 0-.5-1.1L12 3Z",
+      history: "M12 5V2L7 6l5 4V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6a6 6 0 0 1 2-4.4L4.5 8A8 8 0 1 0 12 5Z",
+      playlist: "M4 6a1 1 0 0 1 1-1h15a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6Zm0 5a1 1 0 0 1 1-1h15a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2Zm0 5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2Z",
+      watchLater: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 5h-2v6l5.2 3.1 1-1.7-4.2-2.5V7Z",
+      subscriptions: "M10 18v-6l5 3-5 3Zm7-15H7a2 2 0 0 0-2 2v1h12V5a2 2 0 0 0 0-2ZM4 8h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z",
+      shorts: "M13.4 2.5c-.5-.07-1 .24-1.13.71L8.9 13.4a1 1 0 0 0 1.66.99l2.9-2.72 1.1 3.33a1 1 0 0 0 1.77-.85L14.5 8.2l.01-.01 3.1-2.67a1 1 0 0 0-.5-1.75l-4.7-1.27Zm-1.7 3.3 2.6.7-2.2 1.9-.4-2.6Z",
+      yourVideos: "M21 4H3a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm0 14H3V6h18v12Zm-4.5-6L10 8.5v7l6.5-3.5Z",
+      expandMore: "M12 15.5 4.7 8.2a1 1 0 0 1 1.4-1.4L12 12.7l5.9-5.9a1 1 0 0 1 1.4 1.4L12 15.5Z",
+      expandLess: "M12 8.5 4.7 15.8a1 1 0 0 0 1.4 1.4L12 11.3l5.9 5.9a1 1 0 0 0 1.4-1.4L12 8.5Z",
+      chevronRight: "M9.5 5.5 16 12l-6.5 6.5a1 1 0 0 1-1.4-1.4L13.2 12 8.1 6.9a1 1 0 0 1 1.4-1.4Z",
+      chevronLeft: "M14.5 5.5 8 12l6.5 6.5a1 1 0 0 1 1.4-1.4L10.8 12l5.1-5.1a1 1 0 0 0-1.4-1.4Z",
+      arrowDropDown: "M6.5 9.5 12 15l5.5-5.5a1 1 0 0 0-1.4-1.4L12 12.2 7.9 8.1a1 1 0 0 0-1.4 1.4Z",
+      close: "M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6 6.4 5Z",
+      check: "M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6 11.2-11.2-1.4-1.4-9.8 9.8Z",
+      gear: "M19.14 12.94a1 1 0 0 0 .04-.06l2.12-1.65a.5.5 0 0 0 .12-.64l-2-3.46a.5.5 0 0 0-.61-.22l-2.5 1a6.9 6.9 0 0 0-.74-.53l-.37-2.66A.49.49 0 0 0 14.7 2h-4a.49.49 0 0 0-.49.42l-.38 2.66c-.26.15-.51.33-.75.53l-2.49-1a.5.5 0 0 0-.61.22l-2 3.46a.51.51 0 0 0 .12.64l2.12 1.65c0 .02.01.04.01.06-.03.2-.05.4-.05.61s.02.41.05.61l-.01.06-2.12 1.65a.5.5 0 0 0-.12.64l2 3.46a.5.5 0 0 0 .61.22l2.49-1c.24.2.49.38.75.53l.38 2.66c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.66c.26-.15.51-.33.74-.53l2.5 1a.5.5 0 0 0 .61-.22l2-3.46a.5.5 0 0 0-.12-.64l-2.12-1.65c-.01-.02-.01-.04-.01-.06.03-.2.05-.4.05-.61s-.02-.41-.06-.61ZM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm0-6a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z",
+      plugin: "M9 3a1 1 0 0 1 1 1v5h5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5v5h5a1 1 0 1 1-1 1h-4a1 1 0 0 1-1-1v-5H9v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1h5V4a1 1 0 0 1 1-1h4Z"
+    };
+    var EXP_MENU_KEYS2 = [
+      "home",
+      "shorts",
+      "yourVideos",
+      "history",
+      "playlist",
+      "watchLater",
+      "subscriptions",
+      "expandMore",
+      "expandLess",
+      "liked",
+      "video",
+      "download",
+      "share",
+      "queue",
+      "playlistAdd",
+      "notInterested",
+      "flag",
+      "comment",
+      "commentFilled",
+      "sort",
+      "thumbUp",
+      "thumbUpFilled",
+      "thumbDown",
+      "thumbDownFilled",
+      "favorite",
+      "sparkle",
+      "account",
+      "googleAccount",
+      "switchAccount",
+      "family",
+      "logout",
+      "shieldCheck",
+      "moon",
+      "translate",
+      "restricted",
+      "globe",
+      "keyboardFull",
+      "help",
+      "feedback",
+      "studio",
+      "purchases",
+      "checklist",
+      "image",
+      "poll",
+      "send",
+      "personRemove",
+      "settingsOutlined"
+    ];
+    module2.exports = { EXP_ICONS: EXP_ICONS2, EXP_MENU_KEYS: EXP_MENU_KEYS2 };
+  }
+});
+
 // lib/expressive.js
 var require_expressive = __commonJS({
   "lib/expressive.js"(exports2, module2) {
@@ -1842,7 +1991,9 @@ var require_expressive = __commonJS({
           popup: "24px 10px 24px 10px",
           control: "999px",
           controlActive: "20px 7px 20px 7px",
-          thumb: "12px 4px 12px 4px"
+          thumb: "12px 4px 12px 4px",
+          squircle: "22px",
+          pill: "999px"
         },
         // Spring-flavoured motion curves (CSS cubic-bezier approximations of
         // spring responses: overshoot for tactile presses, soft-settle entry).
@@ -1850,7 +2001,11 @@ var require_expressive = __commonJS({
           spring: "cubic-bezier(0.34, 1.56, 0.64, 1)",
           springSoft: "cubic-bezier(0.22, 1.35, 0.36, 1)",
           emphasized: "cubic-bezier(0.2, 0, 0, 1)",
-          standard: "cubic-bezier(0.2, 0, 0, 1)"
+          standard: "cubic-bezier(0.2, 0, 0, 1)",
+          spatialFast: "cubic-bezier(0.42, 1.7, 0.36, 1)",
+          spatialSlow: "cubic-bezier(0.32, 1.25, 0.42, 1)",
+          effects: "cubic-bezier(0.2, 0, 0, 1)"
+          // Durations live in the CSS rules below (press 180-260ms, morph 320-380ms).
         }
       };
     }
@@ -1887,6 +2042,8 @@ var require_expressive = __commonJS({
       --m3-spring: ${t2.spring};
       --m3-spring-soft: ${t2.springSoft};
       --m3-emphasized: ${t2.emphasized};
+      --m3-spatial-fast: ${t2.spatialFast};
+      --m3-spatial-slow: ${t2.spatialSlow};
       --yt-spec-base-background: ${tokens.surface} !important;
       --yt-spec-raised-background: ${tokens.surfaceContainer} !important;
       --yt-spec-menu-background: ${tokens.surfaceLow} !important;
@@ -1895,12 +2052,13 @@ var require_expressive = __commonJS({
     ${backdropRules}
     ${drawerRules}
     /* Typography: stronger, tighter hierarchy */
-    ${S} .m3-title { font-size: 26px !important; font-weight: 700 !important; letter-spacing: -0.035em !important; line-height: 1.12 !important; }
+    ${S} .m3-title { font-size: 28px !important; font-weight: 700 !important; letter-spacing: -0.04em !important; line-height: 1.08 !important; }
     ${S} .m3-row { font-size: 15px !important; }
     ${S} .m3-tab { font-size: 14px !important; font-weight: 700 !important; letter-spacing: 0.01em !important; }
-    ${S} ytd-watch-metadata h1 { font-size: 24px !important; line-height: 1.18 !important; letter-spacing: -0.02em !important; font-weight: 700 !important; }
+    ${S} ytd-watch-metadata h1 { font-size: 26px !important; line-height: 1.15 !important; letter-spacing: -0.025em !important; font-weight: 700 !important; }
     ${S} :is(a#video-title, .ytLockupMetadataViewModelTitle) yt-formatted-string { font-weight: 600 !important; letter-spacing: -0.01em !important; }
-    ${S} .ytChipShapeText { font-weight: 600 !important; }
+    ${S} .ytChipShapeText { font-weight: 700 !important; letter-spacing: -0.01em !important; }
+    ${S} ytd-rich-shelf-renderer #title, ${S} ytd-shelf-renderer #title { font-size: 22px !important; font-weight: 700 !important; letter-spacing: -0.02em !important; }
     /* Rows / segmented / tabs: container surfaces + shape morphing */
     ${S} .m3-row {
       border-radius: ${r.card} !important;
@@ -1931,10 +2089,10 @@ var require_expressive = __commonJS({
     /* Buttons & chips: spring press, radius morph on hover/active */
     ${S} button, ${S} a[role="button"] {
       transition-property: background-color, color, opacity, transform, border-radius !important;
-      transition-duration: 280ms, 200ms, 200ms, 300ms, 340ms !important;
-      transition-timing-function: ${t2.spring}, ${t2.emphasized}, ${t2.emphasized}, ${t2.springSoft}, ${t2.springSoft} !important;
+      transition-duration: 220ms, 200ms, 200ms, 280ms, 340ms !important;
+      transition-timing-function: ${t2.spatialFast}, ${t2.emphasized}, ${t2.emphasized}, ${t2.springSoft}, ${t2.springSoft} !important;
     }
-    ${S} button:active, ${S} a[role="button"]:active { transform: scale(0.94) !important; }
+    ${S} button:active, ${S} a[role="button"]:active { transform: scale(0.93) !important; border-radius: 16px 6px 16px 6px !important; }
     ${S} .ytChipShapeChip {
       border-radius: 999px !important;
       transition: transform 300ms ${t2.spring}, background-color 200ms ${t2.emphasized}, color 200ms ${t2.emphasized}, border-radius 340ms ${t2.springSoft} !important;
@@ -2088,6 +2246,28 @@ var require_expressive = __commonJS({
       border-radius: ${r.controlActive} !important;
       transform: scale(1.05) !important;
     }
+    ${S} :is(ytd-reel-player-overlay-renderer, ytd-shorts-player-overlay-renderer, ytd-shorts) .ytSpecButtonShapeNextHost:active {
+      transform: scale(0.9) !important;
+      border-radius: 18px 7px 18px 7px !important;
+    }
+    ${S} :is(ytd-reel-player-overlay-renderer, ytd-shorts-player-overlay-renderer, ytd-shorts) button[aria-pressed="true"] .ytSpecButtonShapeNextHost {
+      background: var(--m3-exp-primary-container) !important;
+      border-radius: ${r.controlActive} !important;
+    }
+    /* Comments composer + replies */
+    ${S} ytd-comment-simplebox-renderer #simplebox {
+      border-radius: ${r.card} !important;
+      background: var(--m3-exp-surface-low) !important;
+    }
+    ${S} ytd-comment-view-model #content-text { font-size: 14.5px !important; line-height: 1.45 !important; }
+    ${S} ytd-comments-header-renderer #sort-menu button { border-radius: ${r.controlActive} !important; font-weight: 700 !important; }
+    /* Player fill + controls bar */
+    ${S} .html5-video-player .ytp-progress-bar-padding { height: 5px !important; border-radius: 999px !important; }
+    ${S} :is(.ytp-chrome-bottom, .ytp-chrome-top) button { transition: transform 280ms ${t2.spatialFast}, border-radius 320ms ${t2.springSoft} !important; }
+    ${S} :is(.ytp-chrome-bottom, .ytp-chrome-top) button:active { transform: scale(0.9) !important; border-radius: 14px 6px 14px 6px !important; }
+    /* Guide text sizes */
+    ${S} ytd-guide-entry-renderer yt-formatted-string.title { font-size: 14.5px !important; font-weight: 600 !important; }
+    ${S} ytd-mini-guide-entry-renderer yt-formatted-string.title { font-size: 10.5px !important; font-weight: 600 !important; }
     /* Comments */
     ${S} ytd-comment-simplebox-renderer {
       background: var(--m3-exp-surface-low) !important;
@@ -2160,15 +2340,18 @@ var require_expressive = __commonJS({
     }
     /* Activation pop: selected chip/segment springs once when it becomes active */
     ${S} .ytChipShapeChip.ytChipShapeActive, ${S} .m3-seg button.active, ${S} .m3-tab[aria-selected="true"] {
-      animation: m3ExpPop 340ms ${t2.spring} backwards;
+      animation: m3ExpPop 380ms ${t2.spatialFast} backwards;
     }
     @keyframes m3ExpPop {
-      0% { transform: scale(0.9); }
-      60% { transform: scale(1.06); }
+      0% { transform: scale(0.88); }
+      55% { transform: scale(1.08); }
       100% { transform: scale(1); }
     }
+    /* Like/dislike morph: thumb glyph pops when pressed */
+    ${S} button:active .m3-yt-icon { transform: scale(1.14) !important; }
+    ${S} button[aria-pressed="true"] .m3-yt-icon { animation: m3ExpPop 380ms ${t2.spatialFast} backwards; }
     /* Expressive icons: bolder strokes, gentle press scale (no rotation) */
-    ${S} .m3-yt-icon path, ${S} .m3-yt-icon circle, ${S} .m3-yt-icon line, ${S} .m3-yt-icon rect { stroke-width: 2.2; }
+    ${S} .m3-yt-icon[data-m3-icon-set="expressive"] path { stroke-width: 2.2; }
     ${S} button .m3-yt-icon { transition: transform 320ms ${t2.spring}, opacity 160ms ${t2.emphasized} !important; }
     ${S} button:active .m3-yt-icon { transform: scale(1.12) !important; }
     ${S} :is(.m3-btn, .m3-tab, .m3-seg button, .m3-swatch, .m3-shape-btn, .m3-menu-btn) { position: relative; overflow: hidden; }
@@ -2178,6 +2361,26 @@ var require_expressive = __commonJS({
       transition: opacity 180ms ${t2.emphasized}, transform 340ms ${t2.springSoft} !important;
     }
     ${S} :is(.m3-btn, .m3-tab, .m3-seg button, .m3-swatch, .m3-shape-btn, .m3-menu-btn):active::after { opacity: 0.14; transform: scale(1.05); }
+    /* ===== Expressive FX: morph press, icon set, list picks ===== */
+    /* Every pill control morphs to a squircle-ish cookie on press (video) */
+    ${S} .ytSpecButtonShapeNextHost:active, ${S} .ytChipShapeChip:active, ${S} .m3-btn:active,
+    ${S} .m3-seg button:active, ${S} .m3-tab:active, ${S} .m3-swatch:active {
+      border-radius: 18px 7px 18px 7px !important;
+    }
+    /* Selected like/dislike segment gets the pop + tonal container */
+    ${S} segmented-like-dislike-button-view-model button[aria-pressed="true"] {
+      animation: m3ExpPop 380ms ${t2.spatialFast} backwards;
+      border-radius: 20px 8px 20px 8px !important;
+    }
+    /* Account avatar + notification icon get expressive containers */
+    ${S} #avatar-btn { border-radius: ${r.squircle} !important; transition: transform 300ms ${t2.spatialFast}, border-radius 340ms ${t2.springSoft} !important; }
+    ${S} #avatar-btn:hover { transform: scale(1.06) !important; border-radius: 26px 12px 26px 12px !important; }
+    ${S} #avatar-btn:active { transform: scale(0.92) !important; }
+    ${S} ytd-notification-topbar-button-renderer button { transition: transform 300ms ${t2.spatialFast}, border-radius 340ms ${t2.springSoft} !important; }
+    ${S} ytd-notification-topbar-button-renderer button:hover { transform: scale(1.08) !important; border-radius: ${r.controlActive} !important; }
+    /* Description expand/collapse springs open */
+    ${S} ytd-watch-metadata #description { transition: background-color 240ms ${t2.emphasized} !important; }
+    ${S} ytd-watch-metadata #description[collapsed] { overflow: hidden !important; }
     /* Search suggestions stagger */
     ${S} .sbsb_a li { animation: m3ExpFadeSlide 260ms ${t2.springSoft} backwards; }
     ${S} .sbsb_a li:nth-child(2) { animation-delay: 25ms; }
@@ -2198,6 +2401,8 @@ var require_expressive = __commonJS({
     ${S} segmented-like-dislike-button-view-model:hover { transform: scale(1.04) !important; border-radius: 24px 14px 24px 14px !important; }
     ${S} segmented-like-dislike-button-view-model:active { transform: scale(0.97) !important; }
     ${S} segmented-like-dislike-button-view-model:has(button[aria-pressed="true"]) { background: var(--m3-exp-primary-container) !important; }
+    ${S} segmented-like-dislike-button-view-model button { transition: transform 280ms ${t2.spatialFast}, background-color 200ms ${t2.emphasized}, border-radius 320ms ${t2.springSoft} !important; }
+    ${S} segmented-like-dislike-button-view-model button:active { transform: scale(0.88) !important; border-radius: 18px 8px 18px 8px !important; }
     /* Menu items: tonal hover instead of a square focus outline */
     ${S} :is(ytd-menu-service-item-renderer, ytd-menu-navigation-item-renderer, ytd-compact-link-renderer) #endpoint:focus,
     ${S} :is(ytd-menu-service-item-renderer, ytd-menu-navigation-item-renderer, ytd-compact-link-renderer) #endpoint:focus-visible {
@@ -2440,6 +2645,7 @@ var {
   rgbToHsl,
   getPaletteTokens
 } = require_pure();
+var { EXP_ICONS, EXP_MENU_KEYS } = require_expressive_icons();
 var {
   EXPRESSIVE_THEME_ID,
   isExpressiveTheme,
@@ -2700,6 +2906,23 @@ var MENU_GLYPHS = {
   ]
 };
 function createMenuSvgIcon(key, size) {
+  if (isExpressiveTheme(currentCfg.theme) && EXP_ICONS[key]) {
+    const svg2 = document.createElementNS(SVG_NS, "svg");
+    svg2.setAttribute("viewBox", "0 0 24 24");
+    svg2.setAttribute("width", String(size));
+    svg2.setAttribute("height", String(size));
+    svg2.setAttribute("aria-hidden", "true");
+    svg2.classList.add("m3-yt-icon");
+    svg2.dataset.m3IconKey = key;
+    svg2.dataset.m3IconSet = "expressive";
+    const items = typeof EXP_ICONS[key] === "string" ? [EXP_ICONS[key]] : EXP_ICONS[key];
+    for (const d of items) {
+      const path = document.createElementNS(SVG_NS, "path");
+      path.setAttribute("d", d);
+      svg2.appendChild(path);
+    }
+    return svg2;
+  }
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
   svg.setAttribute("width", String(size));
@@ -2715,12 +2938,23 @@ function createMenuSvgIcon(key, size) {
   return svg;
 }
 function createSvgIcon(name, size) {
+  const expDef = isExpressiveTheme(currentCfg.theme) ? EXP_ICONS[name] : null;
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
   svg.setAttribute("width", String(size));
   svg.setAttribute("height", String(size));
   svg.setAttribute("aria-hidden", "true");
   svg.classList.add("m3-yt-icon");
+  if (expDef) {
+    svg.dataset.m3IconSet = "expressive";
+    const items2 = typeof expDef === "string" ? [expDef] : expDef;
+    for (const d of items2) {
+      const p = document.createElementNS(SVG_NS, "path");
+      p.setAttribute("d", d);
+      svg.appendChild(p);
+    }
+    return svg;
+  }
   if (name === "shorts") {
     const body = document.createElementNS(SVG_NS, "path");
     body.setAttribute("d", ICONS.shortsBody);
@@ -2881,6 +3115,8 @@ function iconNodesMatch(nodes, key) {
     const n = nodes[i];
     if (!n.matches || !n.matches("svg.m3-yt-icon")) return false;
     if (n.dataset.m3IconKey !== key) return false;
+    const wantSet = isExpressiveTheme(currentCfg.theme) ? "expressive" : "";
+    if ((n.dataset.m3IconSet || "") !== wantSet) return false;
     if (want === 2) {
       const pair = ICON_STATES[key];
       if (n.dataset.m3IconVariant !== pair[i]) return false;
@@ -3174,7 +3410,7 @@ function replaceMenuIconsWithM3() {
     if (!key) continue;
     const shape = item.querySelector(".yt-icon-shape > div");
     if (!shape || shape.querySelector("img")) continue;
-    if (!MENU_GLYPHS[key]) continue;
+    if (!MENU_GLYPHS[key] && !(isExpressiveTheme(currentCfg.theme) && EXP_MENU_KEYS.includes(key))) continue;
     const own = [...shape.children];
     if (shape.dataset.m3IconKey === key && shape.dataset.m3IconMode === "menu-stroke" && own.length === 1 && own[0].matches("svg.m3-yt-icon.m3-icon-stroke"))
       continue;
