@@ -1604,6 +1604,7 @@ var ICONS = {
   image: "M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z",
   poll: "M5 9.2h3V19H5V9.2zM10.6 5h2.8v14h-2.8V5zm5.6 8H19v6h-2.8v-6z",
   account: "M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2c-3.6 0-6.8 1.8-8.7 4.6a1 1 0 0 0 .84 1.4h11.72a1 1 0 0 0 .84-1.4C18.8 15.8 15.6 14 12 14Z",
+  googleAccount: "M12 13.9v-3.72h9.36c.14.63.25 1.22.25 2.05 0 5.71-3.83 9.77-9.6 9.77C6.48 22 2 17.52 2 12S6.48 2 12 2c2.7 0 4.96.99 6.69 2.61l-2.84 2.76c-.72-.68-1.97-1.49-3.85-1.49-3.31 0-6.01 2.75-6.01 6.12s2.7 6.12 6.01 6.12c3.83 0 5.24-2.65 5.5-4.22H12z",
   switchAccount: "M4 4h12v2H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h11v2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm12.4 9.6 4.2-2.4a1 1 0 0 1 1 0l4.2 2.4a1 1 0 0 1 0 1.74l-4.2 2.4a1 1 0 0 1-1 0l-4.2-2.4a1 1 0 0 1 0-1.74ZM19 9v7h2V9h-2Zm2 7h-2v1.5a.5.5 0 0 0 1 0V16Z",
   family: "M9 11.5a3.5 3.5 0 1 0-3.5-3.5A3.5 3.5 0 0 0 9 11.5Zm7 0a3.5 3.5 0 1 0-3.5-3.5A3.5 3.5 0 0 0 16 11.5ZM9 13C5.9 13 3.4 14.7 2.6 17a1 1 0 0 0 .94 1.4h10.92a1 1 0 0 0 .94-1.4C14.6 14.7 12.1 13 9 13Zm7 0c-.4 0-.8 0-1.2.1.8.9 1.4 1.9 1.9 3a1 1 0 0 1-.8 1.4h3.36a1 1 0 0 0 .94-1.4C19.4 14.7 17.9 13 16 13Z",
   logout: "M5 11h7v2H5v3H3v-8a2 2 0 0 1 2-2h7v2H5v3Zm9.4-.3 4-2.3a1 1 0 0 1 1 .87l.5 2.6a1 1 0 0 1-1 1.13h-5.5a1 1 0 0 1-1-1.13l.5-2.6a1 1 0 0 1 2.5-1.57Z",
@@ -1769,7 +1770,7 @@ function detectButtonIconKey(btn) {
   const label = getActionLabel(btn);
   if (!label) return null;
   const has = (re) => re.test(label);
-  if (has(/аккаунт google|google account/)) return "account";
+  if (has(/аккаунт google|google account/)) return "googleAccount";
   if (has(/сменить аккаунт|switch account/)) return "switchAccount";
   if (has(/семейный центр|family center/)) return "family";
   if (has(/^выйти|log out|sign out/)) return "logout";
@@ -1927,6 +1928,7 @@ var BUTTON_ICON_SELECTOR = [
   "ytd-live-chat-header-renderer button",
   "ytd-live-chat-frame button",
   "ytd-multi-page-menu-renderer yt-list-item-view-model",
+  "ytd-multi-page-menu-renderer ytd-compact-link-renderer",
   "ytd-multi-page-menu-renderer button",
   "tp-yt-iron-dropdown yt-list-item-view-model",
   "tp-yt-iron-dropdown ytd-menu-service-item-renderer",
@@ -3394,6 +3396,12 @@ function buildCss(cfg) {
       html[data-m3-theme="material-you"] .ytSpecButtonShapeNextOutline {
         border: 0 !important;
         box-shadow: none !important;
+      }
+      /* Account menu leading icons: Material You accent glyphs */
+      html[data-m3-theme="material-you"] ytd-multi-page-menu-renderer ytd-compact-link-renderer #content-icon svg.m3-yt-icon {
+        color: ${accentSolid} !important;
+        fill: currentColor !important;
+        opacity: 1 !important;
       }
       /* Menu list items (bell preference, tile \u22EE, avatar sheet): M3 list
          text and icons in the accent, no raised native outlines. */
