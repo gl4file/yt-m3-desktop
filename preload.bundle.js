@@ -3435,13 +3435,10 @@ function buildCss(cfg) {
       position: fixed;
       z-index: 100021;
       pointer-events: none;
-      color: ${accentSolid};
-      transform-origin: 50% 12%;
-      animation: m3NyOrnamentSway 3.2s ease-in-out infinite alternate;
-    }
-    @keyframes m3NyOrnamentSway {
-      from { transform: rotate(-5deg); }
-      to { transform: rotate(5deg); }
+      --m3-holly-leaf: hsl(145, 36%, 48%);
+      --m3-holly-vein: hsl(145, 45%, 72%);
+      --m3-holly-berry: hsl(4, 66%, 58%);
+      --m3-holly-shine: hsl(4, 90%, 82%);
     }
     /* Player progress + hover scrubber: always the mod accent, never YouTube
        red, in every theme. Scoped to .html5-video-player so the inline feed
@@ -5563,10 +5560,7 @@ function syncShortsOrnaments() {
     for (const btn of [...shortsOrnaments.keys()]) removeShortsOrnament(btn);
     return;
   }
-  const { h } = getPaletteTokens(currentCfg);
-  const colors = [`hsl(${h}, 72%, 58%)`, `hsl(${(h + 120) % 360}, 68%, 56%)`, `hsl(${(h + 195) % 360}, 85%, 60%)`];
   const seen = /* @__PURE__ */ new Set();
-  let idx = 0;
   const buttons = document.querySelectorAll("like-button-view-model button, yt-subscribe-button-view-model button");
   for (const btn of buttons) {
     if (!btn.closest("ytd-reel-video-renderer, ytd-shorts")) continue;
@@ -5582,48 +5576,45 @@ function syncShortsOrnaments() {
       svg.setAttribute("viewBox", "0 0 24 24");
       svg.setAttribute("aria-hidden", "true");
       svg.classList.add(NEWYEAR_ORNAMENT_CLASS);
-      svg.style.width = "20px";
-      svg.style.height = "20px";
-      const ball = document.createElementNS(SVG_NS, "circle");
-      ball.setAttribute("cx", "12");
-      ball.setAttribute("cy", "13.5");
-      ball.setAttribute("r", "7.4");
-      ball.setAttribute("fill", "currentColor");
-      const band = document.createElementNS(SVG_NS, "path");
-      band.setAttribute("d", "M5.4 11.6 Q12 14.2 18.6 11.6");
-      band.setAttribute("fill", "none");
-      band.setAttribute("stroke", "var(--m3-orn-cap)");
-      band.setAttribute("stroke-width", "0.9");
-      band.setAttribute("opacity", "0.75");
-      const cap = document.createElementNS(SVG_NS, "rect");
-      cap.setAttribute("x", "9");
-      cap.setAttribute("y", "3.2");
-      cap.setAttribute("width", "6");
-      cap.setAttribute("height", "3.2");
-      cap.setAttribute("rx", "1");
-      cap.setAttribute("fill", "var(--m3-orn-cap)");
-      const ring = document.createElementNS(SVG_NS, "circle");
-      ring.setAttribute("cx", "12");
-      ring.setAttribute("cy", "2.2");
-      ring.setAttribute("r", "2.1");
-      ring.setAttribute("fill", "none");
-      ring.setAttribute("stroke", "var(--m3-orn-cap)");
-      ring.setAttribute("stroke-width", "1.3");
+      svg.style.width = "18px";
+      svg.style.height = "18px";
+      const leafLeft = document.createElementNS(SVG_NS, "path");
+      leafLeft.setAttribute("d", "M11.6 12 C6.8 11.8 3.4 8.6 2.6 4.2 C6.8 5 10.4 7.4 11.6 12 Z");
+      leafLeft.setAttribute("fill", "var(--m3-holly-leaf)");
+      const leafRight = document.createElementNS(SVG_NS, "path");
+      leafRight.setAttribute("d", "M12.4 12 C17.2 11.8 20.6 8.6 21.4 4.2 C17.2 5 13.6 7.4 12.4 12 Z");
+      leafRight.setAttribute("fill", "var(--m3-holly-leaf)");
+      const veinLeft = document.createElementNS(SVG_NS, "path");
+      veinLeft.setAttribute("d", "M4 5.6 L11 11.4");
+      veinLeft.setAttribute("stroke", "var(--m3-holly-vein)");
+      veinLeft.setAttribute("stroke-width", "0.8");
+      veinLeft.setAttribute("stroke-linecap", "round");
+      const veinRight = document.createElementNS(SVG_NS, "path");
+      veinRight.setAttribute("d", "M20 5.6 L13 11.4");
+      veinRight.setAttribute("stroke", "var(--m3-holly-vein)");
+      veinRight.setAttribute("stroke-width", "0.8");
+      veinRight.setAttribute("stroke-linecap", "round");
+      const berry1 = document.createElementNS(SVG_NS, "circle");
+      berry1.setAttribute("cx", "10.4");
+      berry1.setAttribute("cy", "14.6");
+      berry1.setAttribute("r", "2.4");
+      berry1.setAttribute("fill", "var(--m3-holly-berry)");
+      const berry2 = document.createElementNS(SVG_NS, "circle");
+      berry2.setAttribute("cx", "14.6");
+      berry2.setAttribute("cy", "15.4");
+      berry2.setAttribute("r", "2.4");
+      berry2.setAttribute("fill", "var(--m3-holly-berry)");
       const shine = document.createElementNS(SVG_NS, "circle");
-      shine.setAttribute("cx", "9.2");
-      shine.setAttribute("cy", "10.5");
-      shine.setAttribute("r", "1.7");
-      shine.setAttribute("fill", "var(--m3-orn-shine)");
-      svg.append(ring, cap, ball, band, shine);
+      shine.setAttribute("cx", "9.7");
+      shine.setAttribute("cy", "13.9");
+      shine.setAttribute("r", "0.7");
+      shine.setAttribute("fill", "var(--m3-holly-shine)");
+      svg.append(leafLeft, leafRight, veinLeft, veinRight, berry1, berry2, shine);
       document.body.appendChild(svg);
       shortsOrnaments.set(btn, svg);
     }
-    svg.style.setProperty("--m3-orn-cap", `hsl(${(h + 195) % 360}, 85%, 62%)`);
-    svg.style.setProperty("--m3-orn-shine", `hsl(${h}, 100%, 90%)`);
-    svg.style.color = colors[idx % colors.length];
-    svg.style.left = `${Math.round(r.right - 12)}px`;
-    svg.style.top = `${Math.round(r.top - 10)}px`;
-    idx++;
+    svg.style.left = `${Math.round(r.right - 15)}px`;
+    svg.style.top = `${Math.round(r.top - 7)}px`;
   }
   for (const btn of [...shortsOrnaments.keys()]) {
     if (!seen.has(btn)) removeShortsOrnament(btn);
