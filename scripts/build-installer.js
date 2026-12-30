@@ -53,7 +53,7 @@ try { fs.unlinkSync(finalExe); } catch {}
 try { fs.unlinkSync(path.join(distDir, 'YT-Mod-M3-Setup.exe')); } catch {}
 fs.linkSync(builtExe, finalExe);
 fs.unlinkSync(builtExe);
-const finalName = `YT-Mod-M3-Setup.exe`;
+const finalName = 'YT-Mod-M3-Setup.exe';
 const finalReleaseExe = path.join(distDir, finalName);
 fs.linkSync(finalExe, finalReleaseExe);
 console.log(`\nREADY: ${finalExe} (${Math.round(fs.statSync(finalExe).size / 1024 / 1024)} MB)`);
