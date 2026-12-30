@@ -241,12 +241,12 @@ var require_newyear = __commonJS({
       }
       return flakes;
     }
-    function garlandBulbs({ width, sag = 54, count = 26 } = {}) {
+    function garlandBulbs({ width, sag = 34, count = Math.max(14, Math.round(width / 52)) } = {}) {
       const bulbs = [];
       for (let i = 0; i < count; i++) {
         const t2 = i / (count - 1);
         const x = t2 * width;
-        const y = 14 + 2 * sag * t2 * (1 - t2);
+        const y = 12 + 4 * sag * t2 * (1 - t2);
         bulbs.push({ x, y, phase: i % 4 * (Math.PI / 2), hueShift: i % 4 });
       }
       return bulbs;
@@ -258,35 +258,59 @@ var require_newyear = __commonJS({
       }
       return drifts;
     }
-    function stepSnowDrifts(drifts, { melt = 8e-3 } = {}) {
+    function stepSnowDrifts(drifts, { melt = 4e-3 } = {}) {
       for (const d of drifts) {
-        if (d.height < d.target) d.height = Math.min(d.target, d.height + 0.35);
+        if (d.height < d.target) d.height = Math.min(d.target, d.height + 0.28);
         else if (d.height > d.target) d.height = Math.max(d.target, d.height - melt);
         if (d.height < 2) d.height = 2;
       }
       return drifts;
     }
-    function depositSnow(drifts, x, amount = 0.8) {
+    function depositSnow(drifts, x, amount = 0.35) {
       if (!drifts.length) return drifts;
       const segWidth = drifts[0].x1 - drifts[0].x0;
       const idx = Math.max(0, Math.min(drifts.length - 1, Math.floor(x / segWidth)));
-      drifts[idx].target = Math.min(26, drifts[idx].target + amount);
+      drifts[idx].target = Math.min(16, drifts[idx].target + amount);
+      return drifts;
+    }
+    function clearSnowDrifts(drifts) {
+      for (const d of drifts) {
+        d.height = 2;
+        d.target = 4;
+      }
       return drifts;
     }
     function drawDrifts(ctx, drifts, height) {
-      ctx.fillStyle = "rgba(255,255,255,0.92)";
-      ctx.beginPath();
-      for (let i = 0; i < drifts.length; i++) {
-        const d = drifts[i];
-        const y = height - d.height;
-        if (i === 0) ctx.moveTo(d.x0, y);
-        else ctx.lineTo(d.x0, y);
-        ctx.quadraticCurveTo((d.x0 + d.x1) / 2, y - 6, d.x1, height - drifts[i].height);
+      const n = drifts.length;
+      if (!n) return;
+      const segW = drifts[0].x1 - drifts[0].x0;
+      const smooth = drifts.map((d, i) => {
+        const prev = drifts[Math.max(0, i - 1)].height;
+        const next = drifts[Math.min(n - 1, i + 1)].height;
+        return (prev + 2 * d.height + next) / 4;
+      });
+      const smoothAt = (x) => {
+        const pos = Math.max(0, Math.min(n - 1.0001, x / segW - 0.5));
+        const i = Math.floor(pos);
+        const u = pos - i;
+        const s = u * u * (3 - 2 * u);
+        return smooth[i] + (smooth[Math.min(n - 1, i + 1)] - smooth[i]) * s;
+      };
+      const width = drifts[n - 1].x1;
+      for (const layer of [
+        { lift: 3, fill: "rgba(216,230,255,0.62)" },
+        { lift: 0, fill: "rgba(255,255,255,0.94)" }
+      ]) {
+        ctx.fillStyle = layer.fill;
+        ctx.beginPath();
+        ctx.moveTo(0, height);
+        for (let x = 0; x <= width; x += 8) {
+          ctx.lineTo(x, height - smoothAt(x) - layer.lift);
+        }
+        ctx.lineTo(width, height);
+        ctx.closePath();
+        ctx.fill();
       }
-      ctx.lineTo(drifts[drifts.length - 1].x1, height);
-      ctx.lineTo(0, height);
-      ctx.closePath();
-      ctx.fill();
     }
     function createNewYearOverlay2({ getConfig, accentColor } = {}) {
       let snowCanvas = null;
@@ -366,7 +390,7 @@ var require_newyear = __commonJS({
         ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
         stepSnow(flakes, { width: window.innerWidth, height: window.innerHeight, time });
         for (const f of flakes) {
-          if (f.y >= window.innerHeight - 4 && f.y < window.innerHeight + 4) depositSnow(drifts, f.x, 0.4);
+          if (f.y >= window.innerHeight - 4 && f.y < window.innerHeight + 4) depositSnow(drifts, f.x, 0.25);
         }
         stepSnowDrifts(drifts);
         ctx.fillStyle = "#ffffff";
@@ -383,31 +407,63 @@ var require_newyear = __commonJS({
         const ctx = garlandCanvas.getContext("2d");
         if (!ctx) return;
         const w = window.innerWidth;
-        ctx.clearRect(0, 0, w, 140);
-        ctx.strokeStyle = "rgba(120,140,120,0.85)";
-        ctx.lineWidth = 2;
+        const sag = 34;
+        ctx.clearRect(0, 0, w, 120);
+        ctx.lineCap = "round";
+        ctx.strokeStyle = "rgba(84,116,82,0.92)";
+        ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.moveTo(0, 14);
-        ctx.quadraticCurveTo(w / 2, 14 + 108, w, 14);
+        ctx.moveTo(0, 12);
+        ctx.quadraticCurveTo(w / 2, 12 + 2 * sag, w, 12);
         ctx.stroke();
+        ctx.strokeStyle = "rgba(150,178,142,0.55)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, 11);
+        ctx.quadraticCurveTo(w / 2, 11 + 2 * sag, w, 11);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(104,142,96,0.8)";
+        ctx.lineWidth = 1.4;
+        for (let i = 1; i < bulbs.length; i += 2) {
+          const { x, y } = bulbs[i];
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x - 5, y + 6);
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + 5, y + 6);
+          ctx.stroke();
+        }
         const accent = typeof accentColor === "function" ? accentColor() : "#a8c7fa";
+        const colors = [accent, "#e57373", "#f6be4f", "#81c784"];
         for (let i = 0; i < bulbs.length; i++) {
           const bulb = bulbs[i];
           const tw = 0.55 + 0.45 * Math.sin(time * 4e-3 + bulb.phase);
-          const stem = 8 - i % 2;
+          const stem = 7 + i % 2 * 2;
           ctx.strokeStyle = "rgba(90,110,90,0.9)";
+          ctx.lineWidth = 1.3;
           ctx.beginPath();
           ctx.moveTo(bulb.x, bulb.y);
           ctx.lineTo(bulb.x, bulb.y + stem);
           ctx.stroke();
+          ctx.fillStyle = "#c9a86a";
+          ctx.fillRect(bulb.x - 2.5, bulb.y + stem, 5, 3);
+          const cy = bulb.y + stem + 8.5;
+          ctx.fillStyle = colors[bulb.hueShift];
+          ctx.globalAlpha = 0.14 * tw;
           ctx.beginPath();
-          ctx.fillStyle = bulb.hueShift === 0 ? accent : bulb.hueShift === 1 ? "#f2b8b5" : bulb.hueShift === 2 ? "#f6be4f" : "#6dd58c";
-          ctx.globalAlpha = 0.45 + tw * 0.55;
-          ctx.arc(bulb.x, bulb.y + stem + 5, 5, 0, Math.PI * 2);
+          ctx.arc(bulb.x, cy, 9.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 0.55 + tw * 0.45;
+          ctx.beginPath();
+          ctx.arc(bulb.x, cy, 5.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 0.55;
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(bulb.x - 1.8, cy - 2, 1.4, 0, Math.PI * 2);
           ctx.fill();
           ctx.globalAlpha = 1;
         }
-        void ctx;
       };
       const frame = (time) => {
         if (!running) return;
@@ -460,10 +516,14 @@ var require_newyear = __commonJS({
       function sync() {
         return enabled() ? ensure() : (stop(), false);
       }
+      function clearDrifts() {
+        clearSnowDrifts(drifts);
+      }
       return {
         ensure,
         stop,
         sync,
+        clearDrifts,
         isRunning: () => running,
         _internals: {
           createSnowField,
@@ -472,7 +532,8 @@ var require_newyear = __commonJS({
           isNewYearDate,
           createSnowDrifts,
           stepSnowDrifts,
-          depositSnow
+          depositSnow,
+          clearSnowDrifts
         }
       };
     }
@@ -486,6 +547,7 @@ var require_newyear = __commonJS({
       createSnowDrifts,
       stepSnowDrifts,
       depositSnow,
+      clearSnowDrifts,
       createNewYearOverlay: createNewYearOverlay2
     };
   }
@@ -2601,6 +2663,13 @@ function ensureIconListeners() {
   document.addEventListener("keydown", scheduleIconSync, true);
   document.addEventListener("fullscreenchange", scheduleIconSync, true);
   window.addEventListener("resize", scheduleIconSync, { passive: true });
+  document.addEventListener(
+    "contextmenu",
+    () => {
+      if (currentCfg.newYear !== false && !currentCfg.reduceMotion) newYearOverlay.clearDrifts();
+    },
+    true
+  );
 }
 function detectMenuIconKey(item) {
   const label = (item.textContent || "").trim().replace(/\s+/g, " ").toLowerCase();
@@ -2720,14 +2789,45 @@ var YT_LOGO_TEXT_PATHS = [
   "M80.6744 6.26994C79.3944 6.26994 78.4744 6.82994 77.8644 7.73994H77.7344C77.8144 6.53994 77.8744 5.51994 77.8744 4.70994V1.43994H75.3244L75.3144 12.1799L75.3244 18.8999H77.5444L77.7344 17.6999H77.8044C78.3944 18.5099 79.3044 19.0199 80.5144 19.0199C82.5244 19.0199 83.3844 17.2899 83.3844 13.6099V11.6999C83.3844 8.25994 82.9944 6.26994 80.6744 6.26994ZM80.7644 13.6099C80.7644 15.9099 80.4244 17.2799 79.3544 17.2799C78.8544 17.2799 78.1644 17.0399 77.8544 16.5899V9.23994C78.1244 8.53994 78.7244 8.02994 79.3944 8.02994C80.4744 8.02994 80.7644 9.33994 80.7644 11.7299V13.6099Z",
   "M92.6517 11.4999C92.6517 8.51994 92.3517 6.30994 88.9217 6.30994C85.6917 6.30994 84.9717 8.45994 84.9717 11.6199V13.7899C84.9717 16.8699 85.6317 19.1099 88.8417 19.1099C91.3817 19.1099 92.6917 17.8399 92.5417 15.3799L90.2917 15.2599C90.2617 16.7799 89.9117 17.3999 88.9017 17.3999C87.6317 17.3999 87.5717 16.1899 87.5717 14.3899V13.5499H92.6517V11.4999ZM88.8617 7.96994C90.0817 7.96994 90.1717 9.11994 90.1717 11.0699V12.0799H87.5717V11.0699C87.5717 9.13994 87.6517 7.96994 88.8617 7.96994Z"
 ];
+function syncLogoHat(svg, host) {
+  const want = currentCfg.newYear !== false && !host.closest("#yt-mod-m3-fallback-rail");
+  const existing = svg.querySelector(":scope > g.m3-santa-hat");
+  if (!want) {
+    if (existing) existing.remove();
+    if (svg.style.overflow === "visible") svg.style.overflow = "";
+    return;
+  }
+  if (existing) return;
+  svg.style.overflow = "visible";
+  const hat = document.createElementNS(SVG_NS, "g");
+  hat.setAttribute("class", "m3-santa-hat");
+  hat.setAttribute("aria-hidden", "true");
+  const cone = document.createElementNS(SVG_NS, "path");
+  cone.setAttribute("d", "M4 1.6 C8 -4.5 17 -9.5 24.5 -10.5 C21.5 -5.5 22.5 -1 26 1.8 C17.5 -0.4 9.5 -0.2 4 1.6 Z");
+  cone.setAttribute("class", "m3-santa-hat-cone");
+  const brim = document.createElementNS(SVG_NS, "path");
+  brim.setAttribute("d", "M2.4 2.1 Q14.5 -0.6 26.8 2.1 L26.2 5.1 Q14.5 2.5 3 5.1 Z");
+  brim.setAttribute("class", "m3-santa-hat-brim");
+  const pom = document.createElementNS(SVG_NS, "circle");
+  pom.setAttribute("cx", "25.2");
+  pom.setAttribute("cy", "-11.2");
+  pom.setAttribute("r", "2.7");
+  pom.setAttribute("class", "m3-santa-hat-pom");
+  hat.append(cone, brim, pom);
+  svg.appendChild(hat);
+}
 function replaceYouTubeLogoWithM3() {
   if (currentCfg.theme !== "material-you") return;
   const hosts = document.querySelectorAll("yt-icon#logo-icon");
   for (const host of hosts) {
-    const existing = host.querySelector(":scope > svg.m3-logo");
-    if (existing && host.children.length === 1) continue;
+    let existing = host.querySelector(":scope > svg.m3-logo");
+    if (existing && host.children.length === 1) {
+      syncLogoHat(existing, host);
+      continue;
+    }
     if (existing) {
       host.replaceChildren(existing);
+      syncLogoHat(existing, host);
       continue;
     }
     const svg = document.createElementNS(SVG_NS, "svg");
@@ -2745,24 +2845,7 @@ function replaceYouTubeLogoWithM3() {
     svg.appendChild(makePath(YT_LOGO_PLAY, "m3-logo-play"));
     svg.appendChild(makePath(YT_LOGO_TRI, "m3-logo-tri"));
     for (const d of YT_LOGO_TEXT_PATHS) svg.appendChild(makePath(d, "m3-logo-text"));
-    if (currentCfg.newYear !== false && !host.closest("#yt-mod-m3-fallback-rail")) {
-      const hat = document.createElementNS(SVG_NS, "g");
-      hat.setAttribute("class", "m3-santa-hat");
-      hat.setAttribute("aria-hidden", "true");
-      const cone = document.createElementNS(SVG_NS, "path");
-      cone.setAttribute("d", "M29.5 3.2 L41 1.2 L35.8 8.6 Z");
-      cone.setAttribute("class", "m3-santa-hat-cone");
-      const brim = document.createElementNS(SVG_NS, "path");
-      brim.setAttribute("d", "M28.2 7.6 Q34.6 5.8 41.6 6.8 L41.2 9.4 Q34.8 8.4 28.6 10 Z");
-      brim.setAttribute("class", "m3-santa-hat-brim");
-      const pom = document.createElementNS(SVG_NS, "circle");
-      pom.setAttribute("cx", "41.8");
-      pom.setAttribute("cy", "2.4");
-      pom.setAttribute("r", "2.1");
-      pom.setAttribute("class", "m3-santa-hat-pom");
-      hat.append(cone, brim, pom);
-      svg.appendChild(hat);
-    }
+    syncLogoHat(svg, host);
     host.replaceChildren(svg);
   }
 }
@@ -3352,10 +3435,13 @@ function buildCss(cfg) {
       position: fixed;
       z-index: 100021;
       pointer-events: none;
-      color: #d32f2f;
-      fill: currentColor;
-      stroke: rgba(255, 255, 255, 0.9);
-      stroke-width: 0.6;
+      color: ${accentSolid};
+      transform-origin: 50% 12%;
+      animation: m3NyOrnamentSway 3.2s ease-in-out infinite alternate;
+    }
+    @keyframes m3NyOrnamentSway {
+      from { transform: rotate(-5deg); }
+      to { transform: rotate(5deg); }
     }
     /* Player progress + hover scrubber: always the mod accent, never YouTube
        red, in every theme. Scoped to .html5-video-player so the inline feed
@@ -5496,41 +5582,47 @@ function syncShortsOrnaments() {
       svg.setAttribute("viewBox", "0 0 24 24");
       svg.setAttribute("aria-hidden", "true");
       svg.classList.add(NEWYEAR_ORNAMENT_CLASS);
-      svg.style.width = "16px";
-      svg.style.height = "16px";
+      svg.style.width = "20px";
+      svg.style.height = "20px";
       const ball = document.createElementNS(SVG_NS, "circle");
       ball.setAttribute("cx", "12");
-      ball.setAttribute("cy", "13");
-      ball.setAttribute("r", "7");
+      ball.setAttribute("cy", "13.5");
+      ball.setAttribute("r", "7.4");
       ball.setAttribute("fill", "currentColor");
+      const band = document.createElementNS(SVG_NS, "path");
+      band.setAttribute("d", "M5.4 11.6 Q12 14.2 18.6 11.6");
+      band.setAttribute("fill", "none");
+      band.setAttribute("stroke", "var(--m3-orn-cap)");
+      band.setAttribute("stroke-width", "0.9");
+      band.setAttribute("opacity", "0.75");
       const cap = document.createElementNS(SVG_NS, "rect");
-      cap.setAttribute("x", "9.5");
-      cap.setAttribute("y", "3");
-      cap.setAttribute("width", "5");
-      cap.setAttribute("height", "3");
+      cap.setAttribute("x", "9");
+      cap.setAttribute("y", "3.2");
+      cap.setAttribute("width", "6");
+      cap.setAttribute("height", "3.2");
       cap.setAttribute("rx", "1");
       cap.setAttribute("fill", "var(--m3-orn-cap)");
       const ring = document.createElementNS(SVG_NS, "circle");
       ring.setAttribute("cx", "12");
-      ring.setAttribute("cy", "3");
-      ring.setAttribute("r", "1.6");
+      ring.setAttribute("cy", "2.2");
+      ring.setAttribute("r", "2.1");
       ring.setAttribute("fill", "none");
       ring.setAttribute("stroke", "var(--m3-orn-cap)");
-      ring.setAttribute("stroke-width", "1.2");
+      ring.setAttribute("stroke-width", "1.3");
       const shine = document.createElementNS(SVG_NS, "circle");
-      shine.setAttribute("cx", "9.4");
-      shine.setAttribute("cy", "10.4");
-      shine.setAttribute("r", "1.5");
+      shine.setAttribute("cx", "9.2");
+      shine.setAttribute("cy", "10.5");
+      shine.setAttribute("r", "1.7");
       shine.setAttribute("fill", "var(--m3-orn-shine)");
-      svg.append(ring, cap, ball, shine);
+      svg.append(ring, cap, ball, band, shine);
       document.body.appendChild(svg);
       shortsOrnaments.set(btn, svg);
     }
     svg.style.setProperty("--m3-orn-cap", `hsl(${(h + 195) % 360}, 85%, 62%)`);
     svg.style.setProperty("--m3-orn-shine", `hsl(${h}, 100%, 90%)`);
     svg.style.color = colors[idx % colors.length];
-    svg.style.left = `${Math.round(r.right - 10)}px`;
-    svg.style.top = `${Math.round(r.top - 8)}px`;
+    svg.style.left = `${Math.round(r.right - 12)}px`;
+    svg.style.top = `${Math.round(r.top - 10)}px`;
     idx++;
   }
   for (const btn of [...shortsOrnaments.keys()]) {
@@ -5608,7 +5700,10 @@ function syncDrawerValues(cfg) {
   const snow = d.querySelector("#m3-snow-intensity");
   const snowVal = d.querySelector("#m3-snow-intensity-val");
   const snowPct = Math.max(0, Math.min(100, Number(cfg.snowIntensity ?? 60) || 0));
-  if (snow) snow.value = String(snowPct);
+  if (snow) {
+    snow.value = String(snowPct);
+    snow.disabled = cfg.newYear === false || Boolean(cfg.reduceMotion);
+  }
   if (snowVal) snowVal.textContent = `${snowPct}%`;
   const discord = d.querySelector("#m3-discord");
   const discordId = d.querySelector("#m3-discord-id");

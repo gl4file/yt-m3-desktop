@@ -35,15 +35,28 @@ test('garlandBulbs form a sagging arc across the width', () => {
   assert.ok(bulbs[10].y < bulbs[5].y);
   assert.equal(bulbs[0].x, 0);
   assert.equal(bulbs[10].x, 1000);
+  // Midpoint must sit on the wire drawn with control (w/2, 12+2*sag).
+  assert.ok(Math.abs(bulbs[5].y - 46) < 0.001);
 });
 
-test('snow drifts accumulate and melt back toward their target', () => {
+test('snow drifts accumulate up to a soft cap and melt back toward their target', () => {
   const { createSnowDrifts, stepSnowDrifts, depositSnow } = require('../lib/newyear.js');
   const drifts = createSnowDrifts({ width: 240, segments: 4 });
   assert.equal(drifts.length, 4);
-  depositSnow(drifts, 130, 10);
-  assert.ok(drifts[2].target > 4);
+  for (let i = 0; i < 100; i++) depositSnow(drifts, 130, 1);
+  assert.equal(drifts[2].target, 16);
   const before = drifts[2].height;
   stepSnowDrifts(drifts, { melt: 0 });
   assert.ok(drifts[2].height >= before);
+});
+
+test('clearSnowDrifts resets accumulated banks to their base level', () => {
+  const { createSnowDrifts, stepSnowDrifts, depositSnow, clearSnowDrifts } = require('../lib/newyear.js');
+  const drifts = createSnowDrifts({ width: 240, segments: 4 });
+  depositSnow(drifts, 130, 10);
+  stepSnowDrifts(drifts, { melt: 0 });
+  assert.ok(drifts[2].height > 2);
+  clearSnowDrifts(drifts);
+  assert.equal(drifts[2].height, 2);
+  assert.equal(drifts[2].target, 4);
 });

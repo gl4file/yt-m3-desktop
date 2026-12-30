@@ -993,6 +993,15 @@ function ensureIconListeners() {
   document.addEventListener('keydown', scheduleIconSync, true);
   document.addEventListener('fullscreenchange', scheduleIconSync, true);
   window.addEventListener('resize', scheduleIconSync, { passive: true });
+  // Right click sweeps away the snow accumulated at the bottom of the screen,
+  // without suppressing YouTube's own context menu.
+  document.addEventListener(
+    'contextmenu',
+    () => {
+      if (currentCfg.newYear !== false && !currentCfg.reduceMotion) newYearOverlay.clearDrifts();
+    },
+    true
+  );
 }
 
 // Popup menu items (subscription bell menu, watch "..." menu, ...) keep
@@ -1168,6 +1177,36 @@ const YT_LOGO_TEXT_PATHS = [
   'M92.6517 11.4999C92.6517 8.51994 92.3517 6.30994 88.9217 6.30994C85.6917 6.30994 84.9717 8.45994 84.9717 11.6199V13.7899C84.9717 16.8699 85.6317 19.1099 88.8417 19.1099C91.3817 19.1099 92.6917 17.8399 92.5417 15.3799L90.2917 15.2599C90.2617 16.7799 89.9117 17.3999 88.9017 17.3999C87.6317 17.3999 87.5717 16.1899 87.5717 14.3899V13.5499H92.6517V11.4999ZM88.8617 7.96994C90.0817 7.96994 90.1717 9.11994 90.1717 11.0699V12.0799H87.5717V11.0699C87.5717 9.13994 87.6517 7.96994 88.8617 7.96994Z'
 ];
 
+function syncLogoHat(svg, host) {
+  const want = currentCfg.newYear !== false && !host.closest('#yt-mod-m3-fallback-rail');
+  const existing = svg.querySelector(':scope > g.m3-santa-hat');
+  if (!want) {
+    if (existing) existing.remove();
+    if (svg.style.overflow === 'visible') svg.style.overflow = '';
+    return;
+  }
+  if (existing) return;
+  // Hat sits on the red play badge (x 0..29), not on the wordmark.
+  // Let it extend above the 0..20 viewBox without changing logo layout.
+  svg.style.overflow = 'visible';
+  const hat = document.createElementNS(SVG_NS, 'g');
+  hat.setAttribute('class', 'm3-santa-hat');
+  hat.setAttribute('aria-hidden', 'true');
+  const cone = document.createElementNS(SVG_NS, 'path');
+  cone.setAttribute('d', 'M4 1.6 C8 -4.5 17 -9.5 24.5 -10.5 C21.5 -5.5 22.5 -1 26 1.8 C17.5 -0.4 9.5 -0.2 4 1.6 Z');
+  cone.setAttribute('class', 'm3-santa-hat-cone');
+  const brim = document.createElementNS(SVG_NS, 'path');
+  brim.setAttribute('d', 'M2.4 2.1 Q14.5 -0.6 26.8 2.1 L26.2 5.1 Q14.5 2.5 3 5.1 Z');
+  brim.setAttribute('class', 'm3-santa-hat-brim');
+  const pom = document.createElementNS(SVG_NS, 'circle');
+  pom.setAttribute('cx', '25.2');
+  pom.setAttribute('cy', '-11.2');
+  pom.setAttribute('r', '2.7');
+  pom.setAttribute('class', 'm3-santa-hat-pom');
+  hat.append(cone, brim, pom);
+  svg.appendChild(hat);
+}
+
 function replaceYouTubeLogoWithM3() {
   if (currentCfg.theme !== 'material-you') return;
   // Every logo instance: masthead plus the guide header copy (it lives in
@@ -1177,10 +1216,14 @@ function replaceYouTubeLogoWithM3() {
   for (const host of hosts) {
     // Polymer may stamp its native span+svg alongside ours after a late
     // upgrade; enforce exactly one child (our svg) like the guide icons.
-    const existing = host.querySelector(':scope > svg.m3-logo');
-    if (existing && host.children.length === 1) continue;
+    let existing = host.querySelector(':scope > svg.m3-logo');
+    if (existing && host.children.length === 1) {
+      syncLogoHat(existing, host);
+      continue;
+    }
     if (existing) {
       host.replaceChildren(existing);
+      syncLogoHat(existing, host);
       continue;
     }
     const svg = document.createElementNS(SVG_NS, 'svg');
@@ -1198,24 +1241,7 @@ function replaceYouTubeLogoWithM3() {
     svg.appendChild(makePath(YT_LOGO_PLAY, 'm3-logo-play'));
     svg.appendChild(makePath(YT_LOGO_TRI, 'm3-logo-tri'));
     for (const d of YT_LOGO_TEXT_PATHS) svg.appendChild(makePath(d, 'm3-logo-text'));
-    if (currentCfg.newYear !== false && !host.closest('#yt-mod-m3-fallback-rail')) {
-      const hat = document.createElementNS(SVG_NS, 'g');
-      hat.setAttribute('class', 'm3-santa-hat');
-      hat.setAttribute('aria-hidden', 'true');
-      const cone = document.createElementNS(SVG_NS, 'path');
-      cone.setAttribute('d', 'M29.5 3.2 L41 1.2 L35.8 8.6 Z');
-      cone.setAttribute('class', 'm3-santa-hat-cone');
-      const brim = document.createElementNS(SVG_NS, 'path');
-      brim.setAttribute('d', 'M28.2 7.6 Q34.6 5.8 41.6 6.8 L41.2 9.4 Q34.8 8.4 28.6 10 Z');
-      brim.setAttribute('class', 'm3-santa-hat-brim');
-      const pom = document.createElementNS(SVG_NS, 'circle');
-      pom.setAttribute('cx', '41.8');
-      pom.setAttribute('cy', '2.4');
-      pom.setAttribute('r', '2.1');
-      pom.setAttribute('class', 'm3-santa-hat-pom');
-      hat.append(cone, brim, pom);
-      svg.appendChild(hat);
-    }
+    syncLogoHat(svg, host);
     host.replaceChildren(svg);
   }
 }
@@ -1849,10 +1875,13 @@ function buildCss(cfg) {
       position: fixed;
       z-index: 100021;
       pointer-events: none;
-      color: #d32f2f;
-      fill: currentColor;
-      stroke: rgba(255, 255, 255, 0.9);
-      stroke-width: 0.6;
+      color: ${accentSolid};
+      transform-origin: 50% 12%;
+      animation: m3NyOrnamentSway 3.2s ease-in-out infinite alternate;
+    }
+    @keyframes m3NyOrnamentSway {
+      from { transform: rotate(-5deg); }
+      to { transform: rotate(5deg); }
     }
     /* Player progress + hover scrubber: always the mod accent, never YouTube
        red, in every theme. Scoped to .html5-video-player so the inline feed
@@ -4081,41 +4110,47 @@ function syncShortsOrnaments() {
       svg.setAttribute('viewBox', '0 0 24 24');
       svg.setAttribute('aria-hidden', 'true');
       svg.classList.add(NEWYEAR_ORNAMENT_CLASS);
-      svg.style.width = '16px';
-      svg.style.height = '16px';
+      svg.style.width = '20px';
+      svg.style.height = '20px';
       const ball = document.createElementNS(SVG_NS, 'circle');
       ball.setAttribute('cx', '12');
-      ball.setAttribute('cy', '13');
-      ball.setAttribute('r', '7');
+      ball.setAttribute('cy', '13.5');
+      ball.setAttribute('r', '7.4');
       ball.setAttribute('fill', 'currentColor');
+      const band = document.createElementNS(SVG_NS, 'path');
+      band.setAttribute('d', 'M5.4 11.6 Q12 14.2 18.6 11.6');
+      band.setAttribute('fill', 'none');
+      band.setAttribute('stroke', 'var(--m3-orn-cap)');
+      band.setAttribute('stroke-width', '0.9');
+      band.setAttribute('opacity', '0.75');
       const cap = document.createElementNS(SVG_NS, 'rect');
-      cap.setAttribute('x', '9.5');
-      cap.setAttribute('y', '3');
-      cap.setAttribute('width', '5');
-      cap.setAttribute('height', '3');
+      cap.setAttribute('x', '9');
+      cap.setAttribute('y', '3.2');
+      cap.setAttribute('width', '6');
+      cap.setAttribute('height', '3.2');
       cap.setAttribute('rx', '1');
       cap.setAttribute('fill', 'var(--m3-orn-cap)');
       const ring = document.createElementNS(SVG_NS, 'circle');
       ring.setAttribute('cx', '12');
-      ring.setAttribute('cy', '3');
-      ring.setAttribute('r', '1.6');
+      ring.setAttribute('cy', '2.2');
+      ring.setAttribute('r', '2.1');
       ring.setAttribute('fill', 'none');
       ring.setAttribute('stroke', 'var(--m3-orn-cap)');
-      ring.setAttribute('stroke-width', '1.2');
+      ring.setAttribute('stroke-width', '1.3');
       const shine = document.createElementNS(SVG_NS, 'circle');
-      shine.setAttribute('cx', '9.4');
-      shine.setAttribute('cy', '10.4');
-      shine.setAttribute('r', '1.5');
+      shine.setAttribute('cx', '9.2');
+      shine.setAttribute('cy', '10.5');
+      shine.setAttribute('r', '1.7');
       shine.setAttribute('fill', 'var(--m3-orn-shine)');
-      svg.append(ring, cap, ball, shine);
+      svg.append(ring, cap, ball, band, shine);
       document.body.appendChild(svg);
       shortsOrnaments.set(btn, svg);
     }
     svg.style.setProperty('--m3-orn-cap', `hsl(${(h + 195) % 360}, 85%, 62%)`);
     svg.style.setProperty('--m3-orn-shine', `hsl(${h}, 100%, 90%)`);
     svg.style.color = colors[idx % colors.length];
-    svg.style.left = `${Math.round(r.right - 10)}px`;
-    svg.style.top = `${Math.round(r.top - 8)}px`;
+    svg.style.left = `${Math.round(r.right - 12)}px`;
+    svg.style.top = `${Math.round(r.top - 10)}px`;
     idx++;
   }
   for (const btn of [...shortsOrnaments.keys()]) {
@@ -4201,7 +4236,10 @@ function syncDrawerValues(cfg) {
   const snow = d.querySelector('#m3-snow-intensity');
   const snowVal = d.querySelector('#m3-snow-intensity-val');
   const snowPct = Math.max(0, Math.min(100, Number(cfg.snowIntensity ?? 60) || 0));
-  if (snow) snow.value = String(snowPct);
+  if (snow) {
+    snow.value = String(snowPct);
+    snow.disabled = cfg.newYear === false || Boolean(cfg.reduceMotion);
+  }
   if (snowVal) snowVal.textContent = `${snowPct}%`;
 
   const discord = d.querySelector('#m3-discord');

@@ -412,6 +412,7 @@
         const snowPct = Math.max(0, Math.min(100, Number(c.snowIntensity ?? 60) || 0));
         snowIntensity.value = String(snowPct);
         snowIntensityVal.textContent = snowPct + '%';
+        snowIntensity.disabled = !newYear.checked || motion.checked;
         hideAds.checked = Boolean(c.hideAds);
         motion.checked = Boolean(c.reduceMotion);
         language.value = c.language || 'ru';
@@ -436,6 +437,7 @@
         saturationVal.textContent = sat + '%';
         brightnessVal.textContent = bri + '%';
         snowIntensityVal.textContent = snowIntensity.value + '%';
+        snowIntensity.disabled = !newYear.checked || motion.checked;
         api.setCfg({
           theme: theme.value,
           appearance: appearance.value === 'light' ? 'light' : 'dark',
