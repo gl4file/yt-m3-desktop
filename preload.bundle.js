@@ -5561,7 +5561,7 @@ function syncShortsOrnaments() {
     return;
   }
   const seen = /* @__PURE__ */ new Set();
-  const buttons = document.querySelectorAll("like-button-view-model button, yt-subscribe-button-view-model button");
+  const buttons = document.querySelectorAll("yt-subscribe-button-view-model button");
   for (const btn of buttons) {
     if (!btn.closest("ytd-reel-video-renderer, ytd-shorts")) continue;
     const r = btn.getBoundingClientRect();
