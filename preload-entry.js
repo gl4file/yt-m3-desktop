@@ -3333,6 +3333,26 @@ function buildCss(cfg) {
     : '';
 
   return `
+    /* YouTube brand tokens → mod accent: kills the native red page-load bar
+       and red accents before first paint. */
+    html[data-m3-theme] {
+      --yt-spec-brand-background-primary: ${accentSolid};
+      --yt-spec-brand-background-solid: ${accentSolid};
+      --yt-spec-brand-background-hover: ${accentSolid};
+      --yt-spec-brand-button-background: ${accentSolid};
+    }
+    html[data-m3-theme] yt-page-navigation-progress {
+      background: ${cardTint} !important;
+      background-color: ${cardTint} !important;
+    }
+    html[data-m3-theme] :is(#progress, #progress .bar, #progress-bar, tp-yt-paper-progress, .yt-spec-linear-progress-bar, .ytSpecLinearProgressBar),
+    html[data-m3-theme] ytd-popup-container > :is(div, #progress, tp-yt-paper-progress),
+    html[data-m3-theme] ytd-popup-container [id*="progress" i],
+    html[data-m3-theme] ytd-popup-container [class*="progress" i] {
+      background: ${accentSolid} !important;
+      background-color: ${accentSolid} !important;
+      background-image: none !important;
+    }
     ${scrollHideRules}
     ${themeRules}
     ${adRules}
@@ -4448,7 +4468,17 @@ function applyCfg(cfg) {
 ipcRenderer.on('mod:cfg', (_, cfg) => applyCfg(cfg));
 ipcRenderer.on('mod:plugins', (_, plugins) => applyPlugins(plugins));
 
+// Synchronous early paint: inject M3 CSS (including accent page-load bar)
+// before YouTube's first frame instead of waiting for async ipc invoke.
+function applyEarlyTheme() {
+  try {
+    const cfg = ipcRenderer.sendSync('mod:getCfgSync');
+    if (cfg) applyCfg(cfg);
+  } catch {}
+}
+
 function startLoop() {
+  applyEarlyTheme();
   ipcRenderer
     .invoke('mod:getCfg')
     .then(applyCfg)
@@ -4461,6 +4491,8 @@ function startLoop() {
   // No polling: icons sync through the MutationObserver + rAF coalescing and
   // navigation events below. A 700ms full-page ensure pass froze playback.
 }
+
+applyEarlyTheme();
 
 if (document.readyState === 'loading') {
   window.addEventListener('DOMContentLoaded', startLoop, { once: true });

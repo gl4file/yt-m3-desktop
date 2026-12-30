@@ -4466,6 +4466,26 @@ function buildCss(cfg) {
     }
   ` : "";
   return `
+    /* YouTube brand tokens \u2192 mod accent: kills the native red page-load bar
+       and red accents before first paint. */
+    html[data-m3-theme] {
+      --yt-spec-brand-background-primary: ${accentSolid};
+      --yt-spec-brand-background-solid: ${accentSolid};
+      --yt-spec-brand-background-hover: ${accentSolid};
+      --yt-spec-brand-button-background: ${accentSolid};
+    }
+    html[data-m3-theme] yt-page-navigation-progress {
+      background: ${cardTint} !important;
+      background-color: ${cardTint} !important;
+    }
+    html[data-m3-theme] :is(#progress, #progress .bar, #progress-bar, tp-yt-paper-progress, .yt-spec-linear-progress-bar, .ytSpecLinearProgressBar),
+    html[data-m3-theme] ytd-popup-container > :is(div, #progress, tp-yt-paper-progress),
+    html[data-m3-theme] ytd-popup-container [id*="progress" i],
+    html[data-m3-theme] ytd-popup-container [class*="progress" i] {
+      background: ${accentSolid} !important;
+      background-color: ${accentSolid} !important;
+      background-image: none !important;
+    }
     ${scrollHideRules}
     ${themeRules}
     ${adRules}
@@ -5473,12 +5493,21 @@ function applyCfg(cfg) {
 }
 ipcRenderer.on("mod:cfg", (_, cfg) => applyCfg(cfg));
 ipcRenderer.on("mod:plugins", (_, plugins) => applyPlugins(plugins));
+function applyEarlyTheme() {
+  try {
+    const cfg = ipcRenderer.sendSync("mod:getCfgSync");
+    if (cfg) applyCfg(cfg);
+  } catch {
+  }
+}
 function startLoop() {
+  applyEarlyTheme();
   ipcRenderer.invoke("mod:getCfg").then(applyCfg).catch(() => applyCfg(currentCfg));
   ipcRenderer.invoke("mod:getPlugins").then(applyPlugins).catch(() => {
   });
   ensureModUi();
 }
+applyEarlyTheme();
 if (document.readyState === "loading") {
   window.addEventListener("DOMContentLoaded", startLoop, { once: true });
 } else {
