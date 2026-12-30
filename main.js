@@ -1,6 +1,7 @@
 'use strict';
 
 // Thin bootstrap: all main-process logic lives in lib/*.js modules.
+const fs = require('node:fs');
 const path = require('node:path');
 const { app, ipcMain, session } = require('electron');
 
@@ -21,6 +22,49 @@ const remoteDebugPort = Number(process.env.YT_M3_REMOTE_DEBUG || (remoteDebugArg
 if (Number.isInteger(remoteDebugPort) && remoteDebugPort > 0) {
   app.commandLine.appendSwitch('remote-debugging-port', String(remoteDebugPort));
 }
+
+// Pin the profile directory so every build (dev, portable, installed,
+// renamed exe) shares ONE userData: cookies/logins/config survive updates.
+// An explicit --user-data-dir (E2E/tests) still wins.
+const explicitUserData = process.argv.some((a) => a.startsWith('--user-data-dir='));
+if (!explicitUserData) {
+  try {
+    const pinned = path.join(app.getPath('appData'), 'yt-m3-desktop');
+    const legacy = path.join(app.getPath('appData'), 'YT Mod M3');
+    const pinnedCookies = path.join(pinned, 'Network', 'Cookies');
+    const legacyCookies = path.join(legacy, 'Network', 'Cookies');
+    if (!fs.existsSync(pinnedCookies) && fs.existsSync(legacyCookies)) {
+      fs.cpSync(legacy, pinned, {
+        recursive: true,
+        filter: (src) => !/(^|[\\/])(lockfile|Singleton.*|Crashpad)$/.test(src)
+      });
+    }
+    app.setPath('userData', pinned);
+  } catch {}
+}
+
+// One instance per profile: a second launch (e.g. installer relaunching
+// while the old app is still exiting) focuses the existing window instead
+// of racing the same cookie/profile files.
+const gotSingleInstanceLock = typeof app.requestSingleInstanceLock !== 'function' || app.requestSingleInstanceLock();
+if (!gotSingleInstanceLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    const win = getWindow();
+    if (win && !win.isDestroyed()) {
+      if (win.isMinimized()) win.restore();
+      win.focus();
+    }
+  });
+}
+
+// Flush cookies to disk on quit so a following update/restart keeps login.
+app.on('before-quit', () => {
+  try {
+    session.defaultSession?.cookies?.flushStore?.();
+  } catch {}
+});
 
 const cfgPathFor = (userData) => path.join(userData, 'yt-mod-m3.json');
 
