@@ -207,6 +207,8 @@ async function main() {
         nativeSelects: d ? d.querySelectorAll('select').length : -1,
         menuButtons: d ? [...d.querySelectorAll('.m3-menu-btn')].map(b => b.id) : [],
         toneSliders: d ? ['m3-saturation', 'm3-brightness'].every((id) => Boolean(d.querySelector('#' + id))) : false,
+        snowSlider: d ? Boolean(d.querySelector('#m3-snow-intensity')) : false,
+        newYearToggle: d ? Boolean(d.querySelector('#m3-newyear')) : false,
         warning: p ? (p.querySelector('.m3-warn')?.textContent || '') : '',
         consentPanel: Boolean(p?.querySelector('#m3-plugin-consent')),
         consentHidden: p?.querySelector('#m3-plugin-consent')?.hidden ?? null,
@@ -237,8 +239,10 @@ async function main() {
     });
     check('Drawer has two tabs with all requested appearance controls', () => {
       assert.equal(state.tabs.length, 2);
-      assert.equal(state.appearanceRows, 10);
+      assert.equal(state.appearanceRows, 12);
       assert.equal(state.toneSliders, true);
+      assert.equal(state.snowSlider, true);
+      assert.equal(state.newYearToggle, true);
       assert.ok(state.moreRows >= 5);
       assert.ok(state.drawer);
       assert.ok(state.pluginsDrawer);

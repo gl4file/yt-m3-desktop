@@ -1,407 +1,485 @@
 <!doctype html>
 <html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <title>Настройки YT Mod M3</title>
-  <style>
-    :root {
-      --bg: #121318;
-      --card: #1c1d24;
-      --fg: #e3e3e3;
-      --acc: #a8c7fa;
-      --ease: cubic-bezier(0.05, 0.7, 0.1, 1);
-      --dur: 210ms;
-      --font: system-ui, -apple-system, sans-serif;
-    }
-    * { box-sizing: border-box; font-family: var(--font); }
-    body {
-      margin: 0;
-      padding: 18px;
-      background: var(--bg);
-      color: var(--fg);
-    }
-    .row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 14px 16px;
-      margin-bottom: 10px;
-      border-radius: 18px;
-      background: var(--card);
-      transition: transform var(--dur) var(--ease), background-color var(--dur) var(--ease);
-      will-change: transform;
-    }
-    .row:hover { transform: translateY(-1px); }
-    .row:active { transform: scale(0.985); }
-    select, input[type="color"], input[type="text"] {
-      border: 1px solid rgba(168, 199, 250, .28);
-      border-radius: 12px;
-      background: #252833;
-      color: var(--fg);
-      padding: 8px 12px;
-      max-width: 200px;
-      font: inherit;
-    }
-    option { background: #252833; color: var(--fg); }
-    select:focus-visible,
-    input:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
-    input[type="checkbox"] {
-      width: 20px;
-      height: 20px;
-      accent-color: var(--acc);
-      cursor: pointer;
-    }
-    .row-col {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 10px;
-    }
-    input[type="text"] { width: 100%; max-width: none; }
-    .hint { font-size: 12px; line-height: 1.45; opacity: .72; }
-    .range-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      width: 100%;
-    }
-    .range-val {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #2b2d37;
-      font-variant-numeric: tabular-nums;
-    }
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--acc);
-      cursor: pointer;
-    }
-    .shape-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      width: 100%;
-    }
-    .shape-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 8px 4px;
-      border: 1.5px solid transparent;
-      border-radius: 10px;
-      background: #2b2d37;
-      color: var(--fg);
-      cursor: pointer;
-      min-height: 44px;
-    }
-    .shape-btn svg {
-      width: 24px;
-      height: 24px;
-      fill: currentColor;
-      display: block;
-    }
-    .shape-btn.active {
-      border-color: var(--acc);
-      color: var(--acc);
-    }
-    .shape-btn:focus-visible,
-    select:focus-visible,
-    input:focus-visible {
-      outline: 2px solid var(--acc);
-      outline-offset: 2px;
-    }
-    html[data-m3-amoled="true"],
-    html[data-m3-amoled="true"] .row {
-      background: #000000;
-      border: 1px solid #222222;
-    }
-    html[data-m3-motion="true"],
-    html[data-m3-motion="true"] *,
-    html[data-m3-motion="true"] *::before,
-    html[data-m3-motion="true"] *::after {
-      animation: none !important;
-      transition: none !important;
-    }
-    html[data-m3-appearance="light"] {
-      --bg: #f7f9ff;
-      --card: #e9eef8;
-      --fg: #10141c;
-    }
-    html[data-m3-appearance="light"] select,
-    html[data-m3-appearance="light"] option,
-    html[data-m3-appearance="light"] input[type="text"],
-    html[data-m3-appearance="light"] .range-val,
-    html[data-m3-appearance="light"] .shape-btn {
-      background: #e4ebf7;
-      color: #10141c;
-    }
-    .notice {
-      border: 1px solid rgba(168, 199, 250, .28);
-      background: #232b3e;
-      font-size: 12px;
-      line-height: 1.5;
-      cursor: default;
-      color: var(--fg);
-    }
-    html[data-m3-appearance="light"] .notice { background: #e4ebf7; }
-    .notice strong { font-size: 13px; }
-    .notice:hover { transform: none; }
-  </style>
-</head>
-<body>
-  <label class="row">
-    <span data-i18n="theme">Тема</span>
-    <select id="theme">
-      <option value="material-you">Material You</option>
-      <option value="default">Default</option>
-    </select>
-  </label>
-  <label class="row">
-    <span data-i18n="mode">Режим</span>
-    <select id="appearance">
-      <option value="dark">Dark</option>
-      <option value="light">Light</option>
-    </select>
-  </label>
-  <label class="row">
-    <span>Акцентный цвет</span>
-    <input type="color" id="accent" value="#a8c7fa">
-  </label>
-  <div class="row row-col">
-    <div class="range-head">
-      <span data-i18n="cornerRadius">Скругление углов</span>
-      <span class="range-val" id="cornerRadiusVal">70%</span>
+  <head>
+    <meta charset="utf-8" />
+    <title>Настройки YT Mod M3</title>
+    <style>
+      :root {
+        --bg: #121318;
+        --card: #1c1d24;
+        --fg: #e3e3e3;
+        --acc: #a8c7fa;
+        --ease: cubic-bezier(0.05, 0.7, 0.1, 1);
+        --dur: 210ms;
+        --font: system-ui, -apple-system, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+        font-family: var(--font);
+      }
+      body {
+        margin: 0;
+        padding: 18px;
+        background: var(--bg);
+        color: var(--fg);
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        margin-bottom: 10px;
+        border-radius: 18px;
+        background: var(--card);
+        transition:
+          transform var(--dur) var(--ease),
+          background-color var(--dur) var(--ease);
+        will-change: transform;
+      }
+      .row:hover {
+        transform: translateY(-1px);
+      }
+      .row:active {
+        transform: scale(0.985);
+      }
+      select,
+      input[type='color'],
+      input[type='text'] {
+        border: 1px solid rgba(168, 199, 250, 0.28);
+        border-radius: 12px;
+        background: #252833;
+        color: var(--fg);
+        padding: 8px 12px;
+        max-width: 200px;
+        font: inherit;
+      }
+      option {
+        background: #252833;
+        color: var(--fg);
+      }
+      select:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--acc);
+        outline-offset: 2px;
+      }
+      input[type='checkbox'] {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--acc);
+        cursor: pointer;
+      }
+      .row-col {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      input[type='text'] {
+        width: 100%;
+        max-width: none;
+      }
+      .hint {
+        font-size: 12px;
+        line-height: 1.45;
+        opacity: 0.72;
+      }
+      .range-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+      }
+      .range-val {
+        font-size: 12px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #2b2d37;
+        font-variant-numeric: tabular-nums;
+      }
+      input[type='range'] {
+        width: 100%;
+        accent-color: var(--acc);
+        cursor: pointer;
+      }
+      .shape-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+        width: 100%;
+      }
+      .shape-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 4px;
+        border: 1.5px solid transparent;
+        border-radius: 10px;
+        background: #2b2d37;
+        color: var(--fg);
+        cursor: pointer;
+        min-height: 44px;
+      }
+      .shape-btn svg {
+        width: 24px;
+        height: 24px;
+        fill: currentColor;
+        display: block;
+      }
+      .shape-btn.active {
+        border-color: var(--acc);
+        color: var(--acc);
+      }
+      .shape-btn:focus-visible,
+      select:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--acc);
+        outline-offset: 2px;
+      }
+      html[data-m3-amoled='true'],
+      html[data-m3-amoled='true'] .row {
+        background: #000000;
+        border: 1px solid #222222;
+      }
+      html[data-m3-motion='true'],
+      html[data-m3-motion='true'] *,
+      html[data-m3-motion='true'] *::before,
+      html[data-m3-motion='true'] *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+      html[data-m3-appearance='light'] {
+        --bg: #f7f9ff;
+        --card: #e9eef8;
+        --fg: #10141c;
+      }
+      html[data-m3-appearance='light'] select,
+      html[data-m3-appearance='light'] option,
+      html[data-m3-appearance='light'] input[type='text'],
+      html[data-m3-appearance='light'] .range-val,
+      html[data-m3-appearance='light'] .shape-btn {
+        background: #e4ebf7;
+        color: #10141c;
+      }
+      .notice {
+        border: 1px solid rgba(168, 199, 250, 0.28);
+        background: #232b3e;
+        font-size: 12px;
+        line-height: 1.5;
+        cursor: default;
+        color: var(--fg);
+      }
+      html[data-m3-appearance='light'] .notice {
+        background: #e4ebf7;
+      }
+      .notice strong {
+        font-size: 13px;
+      }
+      .notice:hover {
+        transform: none;
+      }
+    </style>
+  </head>
+  <body>
+    <label class="row">
+      <span data-i18n="theme">Тема</span>
+      <select id="theme">
+        <option value="material-you">Material You</option>
+        <option value="default">Default</option>
+      </select>
+    </label>
+    <label class="row">
+      <span data-i18n="mode">Режим</span>
+      <select id="appearance">
+        <option value="dark">Dark</option>
+        <option value="light">Light</option>
+      </select>
+    </label>
+    <label class="row">
+      <span>Акцентный цвет</span>
+      <input type="color" id="accent" value="#a8c7fa" />
+    </label>
+    <div class="row row-col">
+      <div class="range-head">
+        <span data-i18n="cornerRadius">Скругление углов</span>
+        <span class="range-val" id="cornerRadiusVal">70%</span>
+      </div>
+      <input type="range" id="cornerRadius" min="0" max="100" step="1" value="70" aria-label="Скругление углов" />
     </div>
-    <input type="range" id="cornerRadius" min="0" max="100" step="1" value="70" aria-label="Скругление углов">
-  </div>
-  <div class="row row-col">
-    <div class="range-head">
-      <span data-i18n="saturation">Насыщенность</span>
-      <span class="range-val" id="saturationVal">100%</span>
+    <div class="row row-col">
+      <div class="range-head">
+        <span data-i18n="saturation">Насыщенность</span>
+        <span class="range-val" id="saturationVal">100%</span>
+      </div>
+      <input type="range" id="saturation" min="60" max="140" step="1" value="100" aria-label="Насыщенность" />
     </div>
-    <input type="range" id="saturation" min="60" max="140" step="1" value="100" aria-label="Насыщенность">
-  </div>
-  <div class="row row-col">
-    <div class="range-head">
-      <span data-i18n="brightness">Яркость</span>
-      <span class="range-val" id="brightnessVal">100%</span>
+    <div class="row row-col">
+      <div class="range-head">
+        <span data-i18n="brightness">Яркость</span>
+        <span class="range-val" id="brightnessVal">100%</span>
+      </div>
+      <input type="range" id="brightness" min="60" max="140" step="1" value="100" aria-label="Яркость" />
     </div>
-    <input type="range" id="brightness" min="60" max="140" step="1" value="100" aria-label="Яркость">
-  </div>
-  <div class="row row-col">
-    <span data-i18n="avatarShape">Форма аватара</span>
-    <div class="shape-grid" id="avatarShapeGrid"></div>
-  </div>
-  <label class="row">
-    <span data-i18n="amoled">AMOLED (чистый чёрный)</span>
-    <input type="checkbox" id="amoled">
-  </label>
-  <label class="row">
-    <span data-i18n="hideAds">Скрывать рекламу</span>
-    <input type="checkbox" id="hideAds">
-  </label>
-  <label class="row">
-    <span data-i18n="reduceMotion">Без анимаций</span>
-    <input type="checkbox" id="motion">
-  </label>
-  <label class="row">
-    <span data-i18n="language">Язык мода</span>
-    <select id="language"></select>
-  </label>
-  <label class="row">
-    <span data-i18n="fontStyle">Шрифт мода</span>
-    <select id="fontStyle"></select>
-  </label>
-  <label class="row">
-    <span data-i18n="region">Регион YouTube</span>
-    <select id="region"></select>
-  </label>
-  <div class="row row-col">
-    <span class="hint" data-i18n="regionHint">Эмуляция региона без смены IP: gl/hl в запросах и PREF. Геоблоки по IP могут остаться.</span>
-  </div>
-  <label class="row">
-    <span data-i18n="discordRpc">Discord Rich Presence</span>
-    <input type="checkbox" id="discordRpc">
-  </label>
-  <div class="row row-col">
-    <label for="discordClientId" data-i18n="discordClientId">Discord Client ID</label>
-    <input type="text" id="discordClientId" inputmode="numeric" placeholder="123456789012345678">
-    <span class="hint" data-i18n="pluginHintDiscord">Укажите Client ID приложения из Discord Developer Portal, чтобы включить Rich Presence.</span>
-  </div>
+    <div class="row row-col">
+      <span data-i18n="avatarShape">Форма аватара</span>
+      <div class="shape-grid" id="avatarShapeGrid"></div>
+    </div>
+    <label class="row">
+      <span data-i18n="amoled">AMOLED (чистый чёрный)</span>
+      <input type="checkbox" id="amoled" />
+    </label>
+    <label class="row">
+      <span data-i18n="newYear">Новогодняя тема</span>
+      <input type="checkbox" id="newYear" checked />
+    </label>
+    <div class="row row-col">
+      <div class="range-head">
+        <span data-i18n="snowIntensity">Интенсивность снега</span>
+        <span class="range-val" id="snowIntensityVal">60%</span>
+      </div>
+      <input type="range" id="snowIntensity" min="0" max="100" step="1" value="60" aria-label="Интенсивность снега" />
+    </div>
+    <label class="row">
+      <span data-i18n="hideAds">Скрывать рекламу</span>
+      <input type="checkbox" id="hideAds" />
+    </label>
+    <label class="row">
+      <span data-i18n="reduceMotion">Без анимаций</span>
+      <input type="checkbox" id="motion" />
+    </label>
+    <label class="row">
+      <span data-i18n="language">Язык мода</span>
+      <select id="language"></select>
+    </label>
+    <label class="row">
+      <span data-i18n="fontStyle">Шрифт мода</span>
+      <select id="fontStyle"></select>
+    </label>
+    <label class="row">
+      <span data-i18n="region">Регион YouTube</span>
+      <select id="region"></select>
+    </label>
+    <div class="row row-col">
+      <span class="hint" data-i18n="regionHint"
+        >Эмуляция региона без смены IP: gl/hl в запросах и PREF. Геоблоки по IP могут остаться.</span
+      >
+    </div>
+    <label class="row">
+      <span data-i18n="discordRpc">Discord Rich Presence</span>
+      <input type="checkbox" id="discordRpc" />
+    </label>
+    <div class="row row-col">
+      <label for="discordClientId" data-i18n="discordClientId">Discord Client ID</label>
+      <input type="text" id="discordClientId" inputmode="numeric" placeholder="123456789012345678" />
+      <span class="hint" data-i18n="pluginHintDiscord"
+        >Укажите Client ID приложения из Discord Developer Portal, чтобы включить Rich Presence.</span
+      >
+    </div>
 
-  <div class="row row-col notice" role="note">
-    <strong>Плагины и безопасность · API v1</strong>
-    <span><code>node:vm</code> — не граница безопасности. Локальные плагины выполняются в процессе мода и имеют доступ к странице YouTube. Включайте только плагины, исходник которых вы проверили. Управление плагинами, версия API и статус загрузки — в Drawer «Плагины».</span>
-  </div>
+    <div class="row row-col notice" role="note">
+      <strong>Плагины и безопасность · API v1</strong>
+      <span
+        ><code>node:vm</code> — не граница безопасности. Локальные плагины выполняются в процессе мода и имеют доступ к
+        странице YouTube. Включайте только плагины, исходник которых вы проверили. Управление плагинами, версия API и
+        статус загрузки — в Drawer «Плагины».</span
+      >
+    </div>
 
-  <script>
-    const api = window.ytModApi;
-    const el = (id) => document.getElementById(id);
-    const theme = el('theme');
-    const appearance = el('appearance');
-    const accent = el('accent');
-    const cornerRadius = el('cornerRadius');
-    const cornerRadiusVal = el('cornerRadiusVal');
-    const saturation = el('saturation');
-    const saturationVal = el('saturationVal');
-    const brightness = el('brightness');
-    const brightnessVal = el('brightnessVal');
-    const avatarShapeGrid = el('avatarShapeGrid');
-    const amoled = el('amoled');
-    const hideAds = el('hideAds');
-    const motion = el('motion');
-    const language = el('language');
-    const fontStyle = el('fontStyle');
-    const region = el('region');
-    const discordRpc = el('discordRpc');
-    const discordClientId = el('discordClientId');
-    const svgNs = 'http://www.w3.org/2000/svg';
-    let currentShape = 'circle';
-    let i18n = { languages: [], fonts: [], strings: {} };
+    <script>
+      const api = window.ytModApi;
+      const el = (id) => document.getElementById(id);
+      const theme = el('theme');
+      const appearance = el('appearance');
+      const accent = el('accent');
+      const cornerRadius = el('cornerRadius');
+      const cornerRadiusVal = el('cornerRadiusVal');
+      const saturation = el('saturation');
+      const saturationVal = el('saturationVal');
+      const brightness = el('brightness');
+      const brightnessVal = el('brightnessVal');
+      const avatarShapeGrid = el('avatarShapeGrid');
+      const amoled = el('amoled');
+      const newYear = el('newYear');
+      const snowIntensity = el('snowIntensity');
+      const snowIntensityVal = el('snowIntensityVal');
+      const hideAds = el('hideAds');
+      const motion = el('motion');
+      const language = el('language');
+      const fontStyle = el('fontStyle');
+      const region = el('region');
+      const discordRpc = el('discordRpc');
+      const discordClientId = el('discordClientId');
+      const svgNs = 'http://www.w3.org/2000/svg';
+      let currentShape = 'circle';
+      let i18n = { languages: [], fonts: [], strings: {} };
 
-    function t(key) {
-      const lang = language.value || 'ru';
-      const dict = i18n.strings?.[lang] || i18n.strings?.ru || {};
-      return dict[key] || i18n.strings?.ru?.[key] || key;
-    }
-
-    function applyI18n() {
-      for (const node of document.querySelectorAll('[data-i18n]')) {
-        node.textContent = t(node.dataset.i18n);
+      function t(key) {
+        const lang = language.value || 'ru';
+        const dict = i18n.strings?.[lang] || i18n.strings?.ru || {};
+        return dict[key] || i18n.strings?.ru?.[key] || key;
       }
-      document.documentElement.lang = language.value || 'ru';
-    }
 
-    if (api) {
-      i18n = (api.getI18n && api.getI18n()) || i18n;
-      for (const l of i18n.languages || []) {
-        const opt = document.createElement('option');
-        opt.value = l.id;
-        opt.textContent = l.label;
-        language.appendChild(opt);
+      function applyI18n() {
+        for (const node of document.querySelectorAll('[data-i18n]')) {
+          node.textContent = t(node.dataset.i18n);
+        }
+        document.documentElement.lang = language.value || 'ru';
       }
-      for (const f of i18n.fonts || []) {
-        const opt = document.createElement('option');
-        opt.value = f.id;
-        opt.textContent = f.label;
-        fontStyle.appendChild(opt);
-      }
-      const regions = (api.getRegions && api.getRegions()) || [];
-      for (const r of regions) {
-        const opt = document.createElement('option');
-        opt.value = r.id;
-        opt.textContent = r.id ? r.code + ' · ' + r.label : r.label;
-        region.appendChild(opt);
-      }
-      const shapes = (api.getAvatarShapes && api.getAvatarShapes()) || [];
-      for (const s of shapes) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'shape-btn';
-        btn.dataset.shape = s.id;
-        btn.title = s.label;
-        btn.setAttribute('aria-label', s.label);
-        const svg = document.createElementNS(svgNs, 'svg');
-        svg.setAttribute('viewBox', '0 0 1 1');
-        svg.setAttribute('aria-hidden', 'true');
-        const p = document.createElementNS(svgNs, 'path');
-        p.setAttribute('d', s.path);
-        svg.appendChild(p);
-        btn.appendChild(svg);
-        btn.onclick = () => {
-          currentShape = s.id;
-          syncShapeButtons();
-          send();
-        };
-        avatarShapeGrid.appendChild(btn);
-      }
-    }
 
-    function syncShapeButtons() {
-      avatarShapeGrid.querySelectorAll('.shape-btn').forEach((btn) => {
-        const active = btn.dataset.shape === currentShape;
-        btn.classList.toggle('active', active);
-        btn.setAttribute('aria-pressed', String(active));
-      });
-    }
-
-    function fontStack(id) {
-      const f = (i18n.fonts || []).find((x) => x.id === id);
-      return f ? f.stack : 'system-ui, -apple-system, sans-serif';
-    }
-
-    function paint(c) {
-      document.documentElement.dataset.m3Amoled = String(Boolean(c.amoled));
-      document.documentElement.dataset.m3Motion = String(Boolean(c.reduceMotion));
-      document.documentElement.dataset.m3Appearance = c.appearance === 'light' ? 'light' : 'dark';
-      if (c.accent) {
-        document.documentElement.style.setProperty('--acc', c.accent);
-        accent.value = c.accent;
+      if (api) {
+        i18n = (api.getI18n && api.getI18n()) || i18n;
+        for (const l of i18n.languages || []) {
+          const opt = document.createElement('option');
+          opt.value = l.id;
+          opt.textContent = l.label;
+          language.appendChild(opt);
+        }
+        for (const f of i18n.fonts || []) {
+          const opt = document.createElement('option');
+          opt.value = f.id;
+          opt.textContent = f.label;
+          fontStyle.appendChild(opt);
+        }
+        const regions = (api.getRegions && api.getRegions()) || [];
+        for (const r of regions) {
+          const opt = document.createElement('option');
+          opt.value = r.id;
+          opt.textContent = r.id ? r.code + ' · ' + r.label : r.label;
+          region.appendChild(opt);
+        }
+        const shapes = (api.getAvatarShapes && api.getAvatarShapes()) || [];
+        for (const s of shapes) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'shape-btn';
+          btn.dataset.shape = s.id;
+          btn.title = s.label;
+          btn.setAttribute('aria-label', s.label);
+          const svg = document.createElementNS(svgNs, 'svg');
+          svg.setAttribute('viewBox', '0 0 1 1');
+          svg.setAttribute('aria-hidden', 'true');
+          const p = document.createElementNS(svgNs, 'path');
+          p.setAttribute('d', s.path);
+          svg.appendChild(p);
+          btn.appendChild(svg);
+          btn.onclick = () => {
+            currentShape = s.id;
+            syncShapeButtons();
+            send();
+          };
+          avatarShapeGrid.appendChild(btn);
+        }
       }
-      theme.value = c.theme || 'material-you';
-      appearance.value = c.appearance === 'light' ? 'light' : 'dark';
-      const pct = Number.isFinite(Number(c.cornerRadiusPct)) ? Math.max(0, Math.min(100, Math.round(Number(c.cornerRadiusPct)))) : 70;
-      cornerRadius.value = String(pct);
-      cornerRadiusVal.textContent = pct + '%';
-      const sat = Math.max(60, Math.min(140, Number(c.saturation) || 100));
-      const bri = Math.max(60, Math.min(140, Number(c.brightness) || 100));
-      saturation.value = String(sat);
-      saturationVal.textContent = sat + '%';
-      brightness.value = String(bri);
-      brightnessVal.textContent = bri + '%';
-      currentShape = c.avatarShape || 'circle';
-      syncShapeButtons();
-      amoled.checked = Boolean(c.amoled);
-      hideAds.checked = Boolean(c.hideAds);
-      motion.checked = Boolean(c.reduceMotion);
-      language.value = c.language || 'ru';
-      fontStyle.value = c.fontStyle || 'sans';
-      region.value = c.region || '';
-      discordRpc.checked = Boolean(c.discordRpc);
-      discordClientId.value = String(c.discordClientId || '');
-      document.documentElement.style.setProperty('--font', fontStack(fontStyle.value));
+
+      function syncShapeButtons() {
+        avatarShapeGrid.querySelectorAll('.shape-btn').forEach((btn) => {
+          const active = btn.dataset.shape === currentShape;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+      }
+
+      function fontStack(id) {
+        const f = (i18n.fonts || []).find((x) => x.id === id);
+        return f ? f.stack : 'system-ui, -apple-system, sans-serif';
+      }
+
+      function paint(c) {
+        document.documentElement.dataset.m3Amoled = String(Boolean(c.amoled));
+        document.documentElement.dataset.m3Motion = String(Boolean(c.reduceMotion));
+        document.documentElement.dataset.m3Appearance = c.appearance === 'light' ? 'light' : 'dark';
+        if (c.accent) {
+          document.documentElement.style.setProperty('--acc', c.accent);
+          accent.value = c.accent;
+        }
+        theme.value = c.theme || 'material-you';
+        appearance.value = c.appearance === 'light' ? 'light' : 'dark';
+        const pct = Number.isFinite(Number(c.cornerRadiusPct))
+          ? Math.max(0, Math.min(100, Math.round(Number(c.cornerRadiusPct))))
+          : 70;
+        cornerRadius.value = String(pct);
+        cornerRadiusVal.textContent = pct + '%';
+        const sat = Math.max(60, Math.min(140, Number(c.saturation) || 100));
+        const bri = Math.max(60, Math.min(140, Number(c.brightness) || 100));
+        saturation.value = String(sat);
+        saturationVal.textContent = sat + '%';
+        brightness.value = String(bri);
+        brightnessVal.textContent = bri + '%';
+        currentShape = c.avatarShape || 'circle';
+        syncShapeButtons();
+        amoled.checked = Boolean(c.amoled);
+        newYear.checked = c.newYear !== false;
+        const snowPct = Math.max(0, Math.min(100, Number(c.snowIntensity ?? 60) || 0));
+        snowIntensity.value = String(snowPct);
+        snowIntensityVal.textContent = snowPct + '%';
+        hideAds.checked = Boolean(c.hideAds);
+        motion.checked = Boolean(c.reduceMotion);
+        language.value = c.language || 'ru';
+        fontStyle.value = c.fontStyle || 'sans';
+        region.value = c.region || '';
+        discordRpc.checked = Boolean(c.discordRpc);
+        discordClientId.value = String(c.discordClientId || '');
+        document.documentElement.style.setProperty('--font', fontStack(fontStyle.value));
+        applyI18n();
+      }
+
+      if (api) {
+        api.getCfg().then(paint);
+        api.onCfg(paint);
+      }
+
+      function send() {
+        const pct = Number(cornerRadius.value);
+        cornerRadiusVal.textContent = pct + '%';
+        const sat = Number(saturation.value);
+        const bri = Number(brightness.value);
+        saturationVal.textContent = sat + '%';
+        brightnessVal.textContent = bri + '%';
+        snowIntensityVal.textContent = snowIntensity.value + '%';
+        api.setCfg({
+          theme: theme.value,
+          appearance: appearance.value === 'light' ? 'light' : 'dark',
+          accent: accent.value,
+          cornerRadiusPct: pct,
+          saturation: sat,
+          brightness: bri,
+          avatarShape: currentShape,
+          amoled: amoled.checked,
+          newYear: newYear.checked,
+          snowIntensity: Number(snowIntensity.value),
+          hideAds: hideAds.checked,
+          reduceMotion: motion.checked,
+          language: language.value,
+          fontStyle: fontStyle.value,
+          region: region.value,
+          discordRpc: discordRpc.checked,
+          discordClientId: discordClientId.value.trim()
+        });
+      }
+
+      theme.onchange =
+        appearance.onchange =
+        accent.oninput =
+        cornerRadius.oninput =
+        saturation.oninput =
+        brightness.oninput =
+        snowIntensity.oninput =
+        amoled.onchange =
+        newYear.onchange =
+        hideAds.onchange =
+        motion.onchange =
+          send;
+      language.onchange = () => {
+        applyI18n();
+        send();
+      };
+      fontStyle.onchange = () => {
+        document.documentElement.style.setProperty('--font', fontStack(fontStyle.value));
+        send();
+      };
+      region.onchange = send;
+      discordRpc.onchange = discordClientId.onchange = send;
       applyI18n();
-    }
-
-    if (api) {
-      api.getCfg().then(paint);
-      api.onCfg(paint);
-    }
-
-    function send() {
-      const pct = Number(cornerRadius.value);
-      cornerRadiusVal.textContent = pct + '%';
-      const sat = Number(saturation.value);
-      const bri = Number(brightness.value);
-      saturationVal.textContent = sat + '%';
-      brightnessVal.textContent = bri + '%';
-      api.setCfg({
-        theme: theme.value,
-        appearance: appearance.value === 'light' ? 'light' : 'dark',
-        accent: accent.value,
-        cornerRadiusPct: pct,
-        saturation: sat,
-        brightness: bri,
-        avatarShape: currentShape,
-        amoled: amoled.checked,
-        hideAds: hideAds.checked,
-        reduceMotion: motion.checked,
-        language: language.value,
-        fontStyle: fontStyle.value,
-        region: region.value,
-        discordRpc: discordRpc.checked,
-        discordClientId: discordClientId.value.trim()
-      });
-    }
-
-    theme.onchange = appearance.onchange = accent.oninput = cornerRadius.oninput = saturation.oninput = brightness.oninput = amoled.onchange = hideAds.onchange = motion.onchange = send;
-    language.onchange = () => { applyI18n(); send(); };
-    fontStyle.onchange = () => { document.documentElement.style.setProperty('--font', fontStack(fontStyle.value)); send(); };
-    region.onchange = send;
-    discordRpc.onchange = discordClientId.onchange = send;
-    applyI18n();
-  </script>
-</body>
+    </script>
+  </body>
 </html>

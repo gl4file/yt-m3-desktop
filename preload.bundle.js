@@ -202,6 +202,295 @@ var require_selectors = __commonJS({
   }
 });
 
+// lib/newyear.js
+var require_newyear = __commonJS({
+  "lib/newyear.js"(exports2, module2) {
+    "use strict";
+    var SNOW_CANVAS_ID = "yt-mod-m3-newyear-snow";
+    var GARLAND_CANVAS_ID = "yt-mod-m3-newyear-garland";
+    var OVERLAY_Z = 100020;
+    function isNewYearDate(date = /* @__PURE__ */ new Date()) {
+      return date.getMonth() === 11 && date.getDate() >= 20;
+    }
+    function createSnowField({ width, height, count = 140, random = Math.random } = {}) {
+      const flakes = [];
+      for (let i = 0; i < count; i++) {
+        const depth = random();
+        flakes.push({
+          x: random() * width,
+          y: random() * height,
+          depth,
+          radius: 0.8 + depth * 2.4,
+          speed: 0.35 + depth * 1.1,
+          swayPhase: random() * Math.PI * 2,
+          swayAmp: 12 + depth * 28,
+          opacity: 0.35 + depth * 0.55
+        });
+      }
+      return flakes;
+    }
+    function stepSnow(flakes, { width, height, time, wind = 0 } = {}) {
+      for (const f of flakes) {
+        f.y += f.speed;
+        f.x += Math.sin(time * 1e-3 + f.swayPhase) * 0.35 + (wind || 0);
+        if (f.y > height + f.radius) {
+          f.y = -f.radius;
+        }
+        if (f.x > width + 4) f.x = -4;
+        if (f.x < -4) f.x = width + 4;
+      }
+      return flakes;
+    }
+    function garlandBulbs({ width, sag = 54, count = 26 } = {}) {
+      const bulbs = [];
+      for (let i = 0; i < count; i++) {
+        const t2 = i / (count - 1);
+        const x = t2 * width;
+        const y = 14 + 2 * sag * t2 * (1 - t2);
+        bulbs.push({ x, y, phase: i % 4 * (Math.PI / 2), hueShift: i % 4 });
+      }
+      return bulbs;
+    }
+    function createSnowDrifts({ width, segments = 24 } = {}) {
+      const drifts = [];
+      for (let i = 0; i < segments; i++) {
+        drifts.push({ x0: width / segments * i, x1: width / segments * (i + 1), height: 4, target: 4 });
+      }
+      return drifts;
+    }
+    function stepSnowDrifts(drifts, { melt = 8e-3 } = {}) {
+      for (const d of drifts) {
+        if (d.height < d.target) d.height = Math.min(d.target, d.height + 0.35);
+        else if (d.height > d.target) d.height = Math.max(d.target, d.height - melt);
+        if (d.height < 2) d.height = 2;
+      }
+      return drifts;
+    }
+    function depositSnow(drifts, x, amount = 0.8) {
+      if (!drifts.length) return drifts;
+      const segWidth = drifts[0].x1 - drifts[0].x0;
+      const idx = Math.max(0, Math.min(drifts.length - 1, Math.floor(x / segWidth)));
+      drifts[idx].target = Math.min(26, drifts[idx].target + amount);
+      return drifts;
+    }
+    function drawDrifts(ctx, drifts, height) {
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
+      ctx.beginPath();
+      for (let i = 0; i < drifts.length; i++) {
+        const d = drifts[i];
+        const y = height - d.height;
+        if (i === 0) ctx.moveTo(d.x0, y);
+        else ctx.lineTo(d.x0, y);
+        ctx.quadraticCurveTo((d.x0 + d.x1) / 2, y - 6, d.x1, height - drifts[i].height);
+      }
+      ctx.lineTo(drifts[drifts.length - 1].x1, height);
+      ctx.lineTo(0, height);
+      ctx.closePath();
+      ctx.fill();
+    }
+    function createNewYearOverlay2({ getConfig, accentColor } = {}) {
+      let snowCanvas = null;
+      let garlandCanvas = null;
+      let rafId2 = 0;
+      let running = false;
+      let flakes = [];
+      let drifts = [];
+      let bulbs = [];
+      let resizeHandler = null;
+      let lastIntensity = -1;
+      const enabled = () => {
+        const cfg = typeof getConfig === "function" ? getConfig() : {};
+        if (!cfg || cfg.newYear === false) return false;
+        if (cfg.reduceMotion) return false;
+        return true;
+      };
+      const sizeCanvases = () => {
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        for (const canvas of [snowCanvas, garlandCanvas]) {
+          if (!canvas) continue;
+          canvas.width = Math.round(window.innerWidth * dpr);
+          canvas.height = Math.round(window.innerHeight * dpr);
+          canvas.style.width = `${window.innerWidth}px`;
+          canvas.style.height = `${window.innerHeight}px`;
+          const ctx = canvas.getContext("2d");
+          if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      };
+      const ensureCanvases = () => {
+        if (!document.documentElement) return false;
+        if (!snowCanvas || !document.contains(snowCanvas)) {
+          snowCanvas = document.createElement("canvas");
+          snowCanvas.id = SNOW_CANVAS_ID;
+          snowCanvas.setAttribute("aria-hidden", "true");
+        }
+        if (!garlandCanvas || !document.contains(garlandCanvas)) {
+          garlandCanvas = document.createElement("canvas");
+          garlandCanvas.id = GARLAND_CANVAS_ID;
+          garlandCanvas.setAttribute("aria-hidden", "true");
+        }
+        for (const canvas of [garlandCanvas, snowCanvas]) {
+          canvas.style.position = "fixed";
+          canvas.style.top = "0";
+          canvas.style.left = "0";
+          canvas.style.pointerEvents = "none";
+        }
+        garlandCanvas.style.zIndex = String(OVERLAY_Z - 1);
+        snowCanvas.style.zIndex = String(OVERLAY_Z);
+        if (!document.contains(garlandCanvas)) document.body.appendChild(garlandCanvas);
+        if (!document.contains(snowCanvas)) document.body.appendChild(snowCanvas);
+        return true;
+      };
+      const drawSnow = (time) => {
+        const ctx = snowCanvas.getContext("2d");
+        if (!ctx) return;
+        const cfg = typeof getConfig === "function" ? getConfig() : {};
+        const intensity = Math.max(0, Math.min(100, Number(cfg.snowIntensity) || 0));
+        const targetCount = Math.round(intensity / 100 * 220);
+        if (intensity !== lastIntensity) {
+          lastIntensity = intensity;
+          while (flakes.length > targetCount) flakes.pop();
+          while (flakes.length < targetCount) {
+            const depth = Math.random();
+            flakes.push({
+              x: Math.random() * window.innerWidth,
+              y: Math.random() * -window.innerHeight,
+              depth,
+              radius: 0.8 + depth * 2.4,
+              speed: 0.35 + depth * 1.1,
+              swayPhase: Math.random() * Math.PI * 2,
+              swayAmp: 12 + depth * 28,
+              opacity: 0.35 + depth * 0.55
+            });
+          }
+        }
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        stepSnow(flakes, { width: window.innerWidth, height: window.innerHeight, time });
+        for (const f of flakes) {
+          if (f.y >= window.innerHeight - 4 && f.y < window.innerHeight + 4) depositSnow(drifts, f.x, 0.4);
+        }
+        stepSnowDrifts(drifts);
+        ctx.fillStyle = "#ffffff";
+        for (const f of flakes) {
+          ctx.globalAlpha = f.opacity;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        drawDrifts(ctx, drifts, window.innerHeight);
+      };
+      const drawGarland = (time) => {
+        const ctx = garlandCanvas.getContext("2d");
+        if (!ctx) return;
+        const w = window.innerWidth;
+        ctx.clearRect(0, 0, w, 140);
+        ctx.strokeStyle = "rgba(120,140,120,0.85)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 14);
+        ctx.quadraticCurveTo(w / 2, 14 + 108, w, 14);
+        ctx.stroke();
+        const accent = typeof accentColor === "function" ? accentColor() : "#a8c7fa";
+        for (let i = 0; i < bulbs.length; i++) {
+          const bulb = bulbs[i];
+          const tw = 0.55 + 0.45 * Math.sin(time * 4e-3 + bulb.phase);
+          const stem = 8 - i % 2;
+          ctx.strokeStyle = "rgba(90,110,90,0.9)";
+          ctx.beginPath();
+          ctx.moveTo(bulb.x, bulb.y);
+          ctx.lineTo(bulb.x, bulb.y + stem);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.fillStyle = bulb.hueShift === 0 ? accent : bulb.hueShift === 1 ? "#f2b8b5" : bulb.hueShift === 2 ? "#f6be4f" : "#6dd58c";
+          ctx.globalAlpha = 0.45 + tw * 0.55;
+          ctx.arc(bulb.x, bulb.y + stem + 5, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+        void ctx;
+      };
+      const frame = (time) => {
+        if (!running) return;
+        if (!snowCanvas || !garlandCanvas || !document.contains(snowCanvas)) {
+          stop();
+          return;
+        }
+        drawSnow(time || 0);
+        drawGarland(time || 0);
+        rafId2 = requestAnimationFrame(frame);
+      };
+      function ensure() {
+        if (!enabled()) {
+          stop();
+          return false;
+        }
+        if (!ensureCanvases()) return false;
+        if (running) return true;
+        sizeCanvases();
+        if (!flakes.length) flakes = createSnowField({ width: window.innerWidth, height: window.innerHeight });
+        if (!drifts.length) drifts = createSnowDrifts({ width: window.innerWidth });
+        bulbs = garlandBulbs({ width: window.innerWidth });
+        resizeHandler = () => {
+          sizeCanvases();
+          bulbs = garlandBulbs({ width: window.innerWidth });
+          drifts = createSnowDrifts({ width: window.innerWidth });
+        };
+        window.addEventListener("resize", resizeHandler);
+        running = true;
+        rafId2 = requestAnimationFrame(frame);
+        return true;
+      }
+      function stop() {
+        running = false;
+        if (rafId2) cancelAnimationFrame(rafId2);
+        rafId2 = 0;
+        if (resizeHandler) {
+          window.removeEventListener("resize", resizeHandler);
+          resizeHandler = null;
+        }
+        if (snowCanvas) snowCanvas.remove();
+        if (garlandCanvas) garlandCanvas.remove();
+        snowCanvas = null;
+        garlandCanvas = null;
+        flakes = [];
+        drifts = [];
+        bulbs = [];
+        lastIntensity = -1;
+      }
+      function sync() {
+        return enabled() ? ensure() : (stop(), false);
+      }
+      return {
+        ensure,
+        stop,
+        sync,
+        isRunning: () => running,
+        _internals: {
+          createSnowField,
+          stepSnow,
+          garlandBulbs,
+          isNewYearDate,
+          createSnowDrifts,
+          stepSnowDrifts,
+          depositSnow
+        }
+      };
+    }
+    module2.exports = {
+      SNOW_CANVAS_ID,
+      GARLAND_CANVAS_ID,
+      isNewYearDate,
+      createSnowField,
+      stepSnow,
+      garlandBulbs,
+      createSnowDrifts,
+      stepSnowDrifts,
+      depositSnow,
+      createNewYearOverlay: createNewYearOverlay2
+    };
+  }
+});
+
 // lib/i18n.js
 var require_i18n = __commonJS({
   "lib/i18n.js"(exports2, module2) {
@@ -264,7 +553,11 @@ var require_i18n = __commonJS({
         updateInstall: "\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C",
         updateLater: "\u041F\u043E\u0437\u0436\u0435",
         updateDownloading: "\u0421\u043A\u0430\u0447\u0438\u0432\u0430\u043D\u0438\u0435 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F: {pct}%",
-        updateError: "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0431\u043D\u043E\u0432\u0438\u0442\u044C\u0441\u044F: {msg}"
+        updateError: "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0431\u043D\u043E\u0432\u0438\u0442\u044C\u0441\u044F: {msg}",
+        newYear: "\u041D\u043E\u0432\u043E\u0433\u043E\u0434\u043D\u044F\u044F \u0442\u0435\u043C\u0430",
+        snowIntensity: "\u0418\u043D\u0442\u0435\u043D\u0441\u0438\u0432\u043D\u043E\u0441\u0442\u044C \u0441\u043D\u0435\u0433\u0430",
+        newYearGreeting: "\u0421 \u041D\u043E\u0432\u044B\u043C \u0433\u043E\u0434\u043E\u043C!",
+        newYearGreetingBody: "\u041D\u043E\u0432\u043E\u0433\u043E\u0434\u043D\u044F\u044F \u0442\u0435\u043C\u0430 \u0432\u043A\u043B\u044E\u0447\u0435\u043D\u0430: \u0441\u043D\u0435\u0433 \u0438 \u0433\u0438\u0440\u043B\u044F\u043D\u0434\u0430 \u0443\u0436\u0435 \u0437\u0434\u0435\u0441\u044C."
       },
       en: {
         theme: "Theme",
@@ -300,7 +593,11 @@ var require_i18n = __commonJS({
         updateInstall: "Update",
         updateLater: "Later",
         updateDownloading: "Downloading update: {pct}%",
-        updateError: "Update failed: {msg}"
+        updateError: "Update failed: {msg}",
+        newYear: "New Year theme",
+        snowIntensity: "Snow intensity",
+        newYearGreeting: "Happy New Year!",
+        newYearGreetingBody: "The New Year theme is on: snow and garland are here."
       },
       zh: {
         theme: "\u4E3B\u9898",
@@ -336,7 +633,11 @@ var require_i18n = __commonJS({
         updateInstall: "\u66F4\u65B0",
         updateLater: "\u7A0D\u540E",
         updateDownloading: "\u6B63\u5728\u4E0B\u8F7D\u66F4\u65B0\uFF1A{pct}%",
-        updateError: "\u66F4\u65B0\u5931\u8D25\uFF1A{msg}"
+        updateError: "\u66F4\u65B0\u5931\u8D25\uFF1A{msg}",
+        newYear: "\u65B0\u5E74\u4E3B\u9898",
+        snowIntensity: "\u96EA\u91CF",
+        newYearGreeting: "\u65B0\u5E74\u5FEB\u4E50\uFF01",
+        newYearGreetingBody: "\u65B0\u5E74\u4E3B\u9898\u5DF2\u542F\u7528\uFF1A\u98D8\u96EA\u548C\u5F69\u706F\u5DF2\u7ECF\u5230\u6765\u3002"
       },
       de: {
         theme: "Design",
@@ -372,7 +673,11 @@ var require_i18n = __commonJS({
         updateInstall: "Aktualisieren",
         updateLater: "Sp\xE4ter",
         updateDownloading: "Update wird heruntergeladen: {pct}%",
-        updateError: "Update fehlgeschlagen: {msg}"
+        updateError: "Update fehlgeschlagen: {msg}",
+        newYear: "Neujahrsthema",
+        snowIntensity: "Schneeintensit\xE4t",
+        newYearGreeting: "Frohes neues Jahr!",
+        newYearGreetingBody: "Das Neujahrsthema ist aktiv: Schnee und Girlande sind da."
       },
       es: {
         theme: "Tema",
@@ -408,7 +713,11 @@ var require_i18n = __commonJS({
         updateInstall: "Actualizar",
         updateLater: "M\xE1s tarde",
         updateDownloading: "Descargando actualizaci\xF3n: {pct}%",
-        updateError: "Error al actualizar: {msg}"
+        updateError: "Error al actualizar: {msg}",
+        newYear: "Tema de A\xF1o Nuevo",
+        snowIntensity: "Intensidad de la nieve",
+        newYearGreeting: "\xA1Feliz A\xF1o Nuevo!",
+        newYearGreetingBody: "El tema de A\xF1o Nuevo est\xE1 activado: nieve y guirnalda ya est\xE1n aqu\xED."
       },
       fr: {
         theme: "Th\xE8me",
@@ -444,7 +753,11 @@ var require_i18n = __commonJS({
         updateInstall: "Mettre \xE0 jour",
         updateLater: "Plus tard",
         updateDownloading: "T\xE9l\xE9chargement : {pct}%",
-        updateError: "\xC9chec de la mise \xE0 jour : {msg}"
+        updateError: "\xC9chec de la mise \xE0 jour : {msg}",
+        newYear: "Th\xE8me Nouvel An",
+        snowIntensity: "Intensit\xE9 de la neige",
+        newYearGreeting: "Bonne ann\xE9e !",
+        newYearGreetingBody: "Le th\xE8me Nouvel An est activ\xE9 : neige et guirlande sont l\xE0."
       },
       pt: {
         theme: "Tema",
@@ -480,7 +793,11 @@ var require_i18n = __commonJS({
         updateInstall: "Atualizar",
         updateLater: "Depois",
         updateDownloading: "Baixando atualiza\xE7\xE3o: {pct}%",
-        updateError: "Falha ao atualizar: {msg}"
+        updateError: "Falha ao atualizar: {msg}",
+        newYear: "Tema de Ano Novo",
+        snowIntensity: "Intensidade da neve",
+        newYearGreeting: "Feliz Ano Novo!",
+        newYearGreetingBody: "O tema de Ano Novo est\xE1 ativo: neve e guirlanda chegaram."
       },
       ja: {
         theme: "\u30C6\u30FC\u30DE",
@@ -516,7 +833,11 @@ var require_i18n = __commonJS({
         updateInstall: "\u66F4\u65B0",
         updateLater: "\u5F8C\u3067",
         updateDownloading: "\u66F4\u65B0\u3092\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9\u4E2D: {pct}%",
-        updateError: "\u66F4\u65B0\u306B\u5931\u6557: {msg}"
+        updateError: "\u66F4\u65B0\u306B\u5931\u6557: {msg}",
+        newYear: "\u65B0\u5E74\u30C6\u30FC\u30DE",
+        snowIntensity: "\u96EA\u306E\u5F37\u3055",
+        newYearGreeting: "\u3042\u3051\u307E\u3057\u3066\u304A\u3081\u3067\u3068\u3046\uFF01",
+        newYearGreetingBody: "\u65B0\u5E74\u30C6\u30FC\u30DE\u304C\u6709\u52B9\u306B\u306A\u308A\u307E\u3057\u305F\uFF1A\u96EA\u3068\u30AC\u30FC\u30E9\u30F3\u30C9\u3067\u3059\u3002"
       },
       ko: {
         theme: "\uD14C\uB9C8",
@@ -552,7 +873,11 @@ var require_i18n = __commonJS({
         updateInstall: "\uC5C5\uB370\uC774\uD2B8",
         updateLater: "\uB098\uC911\uC5D0",
         updateDownloading: "\uC5C5\uB370\uC774\uD2B8 \uB2E4\uC6B4\uB85C\uB4DC \uC911: {pct}%",
-        updateError: "\uC5C5\uB370\uC774\uD2B8 \uC2E4\uD328: {msg}"
+        updateError: "\uC5C5\uB370\uC774\uD2B8 \uC2E4\uD328: {msg}",
+        newYear: "\uC0C8\uD574 \uD14C\uB9C8",
+        snowIntensity: "\uB208 \uAC15\uB3C4",
+        newYearGreeting: "\uC0C8\uD574 \uBCF5 \uB9CE\uC774 \uBC1B\uC73C\uC138\uC694!",
+        newYearGreetingBody: "\uC0C8\uD574 \uD14C\uB9C8\uAC00 \uCF1C\uC84C\uC2B5\uB2C8\uB2E4: \uB208\uACFC \uAC00\uB79C\uB4DC\uAC00 \uC654\uC5B4\uC694."
       },
       uk: {
         theme: "\u0422\u0435\u043C\u0430",
@@ -588,7 +913,11 @@ var require_i18n = __commonJS({
         updateInstall: "\u041E\u043D\u043E\u0432\u0438\u0442\u0438",
         updateLater: "\u041F\u0456\u0437\u043D\u0456\u0448\u0435",
         updateDownloading: "\u0417\u0430\u0432\u0430\u043D\u0442\u0430\u0436\u0435\u043D\u043D\u044F \u043E\u043D\u043E\u0432\u043B\u0435\u043D\u043D\u044F: {pct}%",
-        updateError: "\u041D\u0435 \u0432\u0434\u0430\u043B\u043E\u0441\u044F \u043E\u043D\u043E\u0432\u0438\u0442\u0438: {msg}"
+        updateError: "\u041D\u0435 \u0432\u0434\u0430\u043B\u043E\u0441\u044F \u043E\u043D\u043E\u0432\u0438\u0442\u0438: {msg}",
+        newYear: "\u041D\u043E\u0432\u043E\u0440\u0456\u0447\u043D\u0430 \u0442\u0435\u043C\u0430",
+        snowIntensity: "\u0406\u043D\u0442\u0435\u043D\u0441\u0438\u0432\u043D\u0456\u0441\u0442\u044C \u0441\u043D\u0456\u0433\u0443",
+        newYearGreeting: "\u0417 \u041D\u043E\u0432\u0438\u043C \u0440\u043E\u043A\u043E\u043C!",
+        newYearGreetingBody: "\u041D\u043E\u0432\u043E\u0440\u0456\u0447\u043D\u0443 \u0442\u0435\u043C\u0443 \u0443\u0432\u0456\u043C\u043A\u043D\u0435\u043D\u043E: \u0441\u043D\u0456\u0433 \u0456 \u0433\u0456\u0440\u043B\u044F\u043D\u0434\u0430 \u0432\u0436\u0435 \u0442\u0443\u0442."
       },
       tr: {
         theme: "Tema",
@@ -624,7 +953,11 @@ var require_i18n = __commonJS({
         updateInstall: "G\xFCncelle",
         updateLater: "Sonra",
         updateDownloading: "G\xFCncelleme indiriliyor: %{pct}",
-        updateError: "G\xFCncelleme ba\u015Far\u0131s\u0131z: {msg}"
+        updateError: "G\xFCncelleme ba\u015Far\u0131s\u0131z: {msg}",
+        newYear: "Yeni Y\u0131l temas\u0131",
+        snowIntensity: "Kar yo\u011Funlu\u011Fu",
+        newYearGreeting: "Mutlu y\u0131llar!",
+        newYearGreetingBody: "Yeni Y\u0131l temas\u0131 a\xE7\u0131k: kar ve \xE7elenk burada."
       },
       it: {
         theme: "Tema",
@@ -660,7 +993,11 @@ var require_i18n = __commonJS({
         updateInstall: "Aggiorna",
         updateLater: "Pi\xF9 tardi",
         updateDownloading: "Download aggiornamento: {pct}%",
-        updateError: "Aggiornamento non riuscito: {msg}"
+        updateError: "Aggiornamento non riuscito: {msg}",
+        newYear: "Tema Capodanno",
+        snowIntensity: "Intensit\xE0 della neve",
+        newYearGreeting: "Buon anno!",
+        newYearGreetingBody: "Il tema Capodanno \xE8 attivo: neve e ghirlanda sono qui."
       }
     };
     function getValidLanguageId2(id) {
@@ -1392,7 +1729,7 @@ var require_package = __commonJS({
   "package.json"(exports2, module2) {
     module2.exports = {
       name: "yt-m3-desktop",
-      version: "1.0.8",
+      version: "1.0.9",
       description: "YouTube wrapper with Material Design 3 settings, local plugins and anti-slop mod",
       license: "Apache-2.0",
       main: "main.js",
@@ -1484,6 +1821,7 @@ function inspectCssPluginPolicy(source) {
   return { allowed: violations.length === 0, violations };
 }
 var { queryAll, queryOne, selectorFor, selectorHealth } = require_selectors();
+var { createNewYearOverlay } = require_newyear();
 var {
   LANGUAGES,
   FONT_STYLES,
@@ -1567,6 +1905,8 @@ var {
 var APP_VERSION = require_package().version;
 var VERSION_CHIP_ID = "yt-mod-m3-version";
 var UPDATE_SNACKBAR_ID = "yt-mod-m3-update";
+var NEWYEAR_GREETING_ID = "yt-mod-m3-newyear-greeting";
+var NEWYEAR_ORNAMENT_CLASS = "m3-ny-ornament";
 var STYLE_ID = "yt-mod-m3-style";
 var BTN_MINI_MOD_ID = "yt-mod-m3-rail-btn";
 var BTN_FULL_MOD_ID = "yt-mod-m3-drawer-btn";
@@ -1756,6 +2096,9 @@ var currentCfg = {
   theme: "material-you",
   appearance: "dark",
   amoled: true,
+  newYear: true,
+  snowIntensity: 60,
+  newYearGreeted: false,
   reduceMotion: false,
   hideAds: true,
   accent: "#a8c7fa",
@@ -1774,6 +2117,16 @@ var currentCfg = {
 var currentPlugins = [];
 var rafId = 0;
 var activeDrawerTab = "appearance";
+var newYearOverlay = createNewYearOverlay({
+  getConfig: () => currentCfg,
+  accentColor: () => {
+    try {
+      return getPaletteTokens(currentCfg).validHex || "#a8c7fa";
+    } catch {
+      return "#a8c7fa";
+    }
+  }
+});
 var iconObserver = null;
 var activePluginCleanups = /* @__PURE__ */ new Map();
 var activePluginStyles = /* @__PURE__ */ new Map();
@@ -2208,6 +2561,7 @@ function scheduleIconSync() {
         replaceYouTubeIconsWithM3();
         stampEmptyYtIcons();
       }
+      syncShortsOrnaments();
       cleanVideoAds();
     } catch {
     }
@@ -2246,6 +2600,7 @@ function ensureIconListeners() {
   );
   document.addEventListener("keydown", scheduleIconSync, true);
   document.addEventListener("fullscreenchange", scheduleIconSync, true);
+  window.addEventListener("resize", scheduleIconSync, { passive: true });
 }
 function detectMenuIconKey(item) {
   const label = (item.textContent || "").trim().replace(/\s+/g, " ").toLowerCase();
@@ -2390,6 +2745,24 @@ function replaceYouTubeLogoWithM3() {
     svg.appendChild(makePath(YT_LOGO_PLAY, "m3-logo-play"));
     svg.appendChild(makePath(YT_LOGO_TRI, "m3-logo-tri"));
     for (const d of YT_LOGO_TEXT_PATHS) svg.appendChild(makePath(d, "m3-logo-text"));
+    if (currentCfg.newYear !== false && !host.closest("#yt-mod-m3-fallback-rail")) {
+      const hat = document.createElementNS(SVG_NS, "g");
+      hat.setAttribute("class", "m3-santa-hat");
+      hat.setAttribute("aria-hidden", "true");
+      const cone = document.createElementNS(SVG_NS, "path");
+      cone.setAttribute("d", "M29.5 3.2 L41 1.2 L35.8 8.6 Z");
+      cone.setAttribute("class", "m3-santa-hat-cone");
+      const brim = document.createElementNS(SVG_NS, "path");
+      brim.setAttribute("d", "M28.2 7.6 Q34.6 5.8 41.6 6.8 L41.2 9.4 Q34.8 8.4 28.6 10 Z");
+      brim.setAttribute("class", "m3-santa-hat-brim");
+      const pom = document.createElementNS(SVG_NS, "circle");
+      pom.setAttribute("cx", "41.8");
+      pom.setAttribute("cy", "2.4");
+      pom.setAttribute("r", "2.1");
+      pom.setAttribute("class", "m3-santa-hat-pom");
+      hat.append(cone, brim, pom);
+      svg.appendChild(hat);
+    }
     host.replaceChildren(svg);
   }
 }
@@ -2506,6 +2879,7 @@ function ensureIconObserver() {
         stampEmptyYtIcons();
         replaceYouTubeLogoWithM3();
         syncFallbackRail();
+        syncShortsOrnaments();
         tintPopups();
       }
     });
@@ -2944,6 +3318,45 @@ function buildCss(cfg) {
     #${UPDATE_SNACKBAR_ID} .m3-upd-install { background: ${accentSolid}; color: ${onAccent}; }
     #${UPDATE_SNACKBAR_ID} .m3-upd-later { background: ${primaryContainer}; color: ${onSurface}; }
     #${UPDATE_SNACKBAR_ID} button:focus-visible { outline: 2px solid ${accentSolid} !important; outline-offset: 2px !important; }
+    #${NEWYEAR_GREETING_ID} {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%);
+      z-index: 100022;
+      max-width: min(92vw, 420px);
+      box-sizing: border-box;
+      padding: 16px 20px;
+      border-radius: ${rDrawer}px;
+      background: ${isLight ? "#ffffff" : cardTint};
+      color: ${onSurface};
+      box-shadow: 0 16px 40px rgba(0, 0, 0, ${isLight ? ".22" : ".55"});
+      font-family: ${getFontStack(cfg.fontStyle)};
+      text-align: center;
+      display: none;
+    }
+    #${NEWYEAR_GREETING_ID}[data-visible="1"] { display: block; }
+    #${NEWYEAR_GREETING_ID} .m3-ny-title { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 4px; }
+    #${NEWYEAR_GREETING_ID} .m3-ny-body { font-size: 13px; line-height: 1.45; opacity: 0.88; margin-bottom: 12px; }
+    #${NEWYEAR_GREETING_ID} button {
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 18px;
+      background: ${accentSolid};
+      color: ${onAccent};
+      font: 600 12px/1.4 ${getFontStack(cfg.fontStyle)};
+      cursor: pointer;
+    }
+    #${NEWYEAR_GREETING_ID} button:focus-visible { outline: 2px solid ${accentSolid} !important; outline-offset: 2px !important; }
+    .m3-ny-ornament {
+      position: fixed;
+      z-index: 100021;
+      pointer-events: none;
+      color: #d32f2f;
+      fill: currentColor;
+      stroke: rgba(255, 255, 255, 0.9);
+      stroke-width: 0.6;
+    }
     /* Player progress + hover scrubber: always the mod accent, never YouTube
        red, in every theme. Scoped to .html5-video-player so the inline feed
        preview player (#inline-preview-player) is covered too, not just the
@@ -4516,6 +4929,9 @@ function buildCss(cfg) {
     .m3-logo .m3-logo-play{fill:var(--m3-accent,#a8c7fa)}
     .m3-logo .m3-logo-tri{fill:var(--yt-spec-base-background,#0f0f0f)}
     .m3-logo .m3-logo-text{fill:var(--yt-spec-text-primary,#f1f1f1);font-family:Roboto,Arial,sans-serif}
+    .m3-logo .m3-santa-hat-cone{fill:#d32f2f}
+    .m3-logo .m3-santa-hat-brim{fill:#ffffff}
+    .m3-logo .m3-santa-hat-pom{fill:#ffffff}
     #${BTN_MINI_MOD_ID},#${BTN_MINI_PLUG_ID}{
       box-sizing:border-box;width:100%;max-width:76px;min-height:60px;
       margin:2px auto 0;padding:6px 4px;border:0;border-radius:${rRail}px;
@@ -5021,6 +5437,106 @@ function showUpdateSnackbar({ state, version, pct, message } = {}) {
 ipcRenderer.on("mod:updateAvailable", (_, info) => showUpdateSnackbar({ state: "available", ...info || {} }));
 ipcRenderer.on("mod:updateProgress", (_, info) => showUpdateSnackbar({ state: "downloading", ...info || {} }));
 ipcRenderer.on("mod:updateError", (_, info) => showUpdateSnackbar({ state: "error", ...info || {} }));
+function showNewYearGreeting() {
+  if (currentCfg.newYear === false || currentCfg.newYearGreeted) return;
+  let box = document.getElementById(NEWYEAR_GREETING_ID);
+  if (!box) {
+    box = document.createElement("div");
+    box.id = NEWYEAR_GREETING_ID;
+    box.setAttribute("role", "status");
+    box.setAttribute("aria-live", "polite");
+    const title = document.createElement("div");
+    title.className = "m3-ny-title";
+    const body = document.createElement("div");
+    body.className = "m3-ny-body";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = "OK";
+    btn.setAttribute("aria-label", "OK");
+    btn.onclick = () => {
+      box.dataset.visible = "0";
+      currentCfg = { ...currentCfg, newYearGreeted: true };
+      ipcRenderer.send("mod:setCfg", { newYearGreeted: true });
+    };
+    box.append(title, body, btn);
+    document.body.appendChild(box);
+  }
+  box.querySelector(".m3-ny-title").textContent = t(getValidLanguageId(currentCfg.language), "newYearGreeting");
+  box.querySelector(".m3-ny-body").textContent = t(getValidLanguageId(currentCfg.language), "newYearGreetingBody");
+  box.dataset.visible = "1";
+}
+var shortsOrnaments = /* @__PURE__ */ new Map();
+function removeShortsOrnament(btn) {
+  const svg = shortsOrnaments.get(btn);
+  if (svg) svg.remove();
+  shortsOrnaments.delete(btn);
+}
+function syncShortsOrnaments() {
+  const onShorts = location.pathname.startsWith("/shorts") && currentCfg.newYear !== false;
+  if (!onShorts) {
+    for (const btn of [...shortsOrnaments.keys()]) removeShortsOrnament(btn);
+    return;
+  }
+  const { h } = getPaletteTokens(currentCfg);
+  const colors = [`hsl(${h}, 72%, 58%)`, `hsl(${(h + 120) % 360}, 68%, 56%)`, `hsl(${(h + 195) % 360}, 85%, 60%)`];
+  const seen = /* @__PURE__ */ new Set();
+  let idx = 0;
+  const buttons = document.querySelectorAll("like-button-view-model button, yt-subscribe-button-view-model button");
+  for (const btn of buttons) {
+    if (!btn.closest("ytd-reel-video-renderer, ytd-shorts")) continue;
+    const r = btn.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0 || r.bottom < 0 || r.top > window.innerHeight) {
+      removeShortsOrnament(btn);
+      continue;
+    }
+    seen.add(btn);
+    let svg = shortsOrnaments.get(btn);
+    if (!svg || !svg.isConnected) {
+      svg = document.createElementNS(SVG_NS, "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("aria-hidden", "true");
+      svg.classList.add(NEWYEAR_ORNAMENT_CLASS);
+      svg.style.width = "16px";
+      svg.style.height = "16px";
+      const ball = document.createElementNS(SVG_NS, "circle");
+      ball.setAttribute("cx", "12");
+      ball.setAttribute("cy", "13");
+      ball.setAttribute("r", "7");
+      ball.setAttribute("fill", "currentColor");
+      const cap = document.createElementNS(SVG_NS, "rect");
+      cap.setAttribute("x", "9.5");
+      cap.setAttribute("y", "3");
+      cap.setAttribute("width", "5");
+      cap.setAttribute("height", "3");
+      cap.setAttribute("rx", "1");
+      cap.setAttribute("fill", "var(--m3-orn-cap)");
+      const ring = document.createElementNS(SVG_NS, "circle");
+      ring.setAttribute("cx", "12");
+      ring.setAttribute("cy", "3");
+      ring.setAttribute("r", "1.6");
+      ring.setAttribute("fill", "none");
+      ring.setAttribute("stroke", "var(--m3-orn-cap)");
+      ring.setAttribute("stroke-width", "1.2");
+      const shine = document.createElementNS(SVG_NS, "circle");
+      shine.setAttribute("cx", "9.4");
+      shine.setAttribute("cy", "10.4");
+      shine.setAttribute("r", "1.5");
+      shine.setAttribute("fill", "var(--m3-orn-shine)");
+      svg.append(ring, cap, ball, shine);
+      document.body.appendChild(svg);
+      shortsOrnaments.set(btn, svg);
+    }
+    svg.style.setProperty("--m3-orn-cap", `hsl(${(h + 195) % 360}, 85%, 62%)`);
+    svg.style.setProperty("--m3-orn-shine", `hsl(${h}, 100%, 90%)`);
+    svg.style.color = colors[idx % colors.length];
+    svg.style.left = `${Math.round(r.right - 10)}px`;
+    svg.style.top = `${Math.round(r.top - 8)}px`;
+    idx++;
+  }
+  for (const btn of [...shortsOrnaments.keys()]) {
+    if (!seen.has(btn)) removeShortsOrnament(btn);
+  }
+}
 var lastDiscordContext = "";
 function syncDiscordActivity() {
   const p = location.pathname || "/";
@@ -5051,7 +5567,7 @@ function syncDrawerValues(cfg) {
       btn.setAttribute("aria-pressed", String(on));
     }
   );
-  for (const sel of ["#m3-amoled", "#m3-ads", "#m3-motion", "#m3-discord"]) {
+  for (const sel of ["#m3-amoled", "#m3-ads", "#m3-motion", "#m3-discord", "#m3-newyear"]) {
     const el = d.querySelector(sel);
     if (el) el.setAttribute("aria-checked", String(Boolean(el.checked)));
   }
@@ -5084,9 +5600,16 @@ function syncDrawerValues(cfg) {
   const amoled = d.querySelector("#m3-amoled");
   const ads = d.querySelector("#m3-ads");
   const motion = d.querySelector("#m3-motion");
+  const newYear = d.querySelector("#m3-newyear");
   if (amoled) amoled.checked = Boolean(cfg.amoled);
   if (ads) ads.checked = Boolean(cfg.hideAds);
   if (motion) motion.checked = Boolean(cfg.reduceMotion);
+  if (newYear) newYear.checked = cfg.newYear !== false;
+  const snow = d.querySelector("#m3-snow-intensity");
+  const snowVal = d.querySelector("#m3-snow-intensity-val");
+  const snowPct = Math.max(0, Math.min(100, Number(cfg.snowIntensity ?? 60) || 0));
+  if (snow) snow.value = String(snowPct);
+  if (snowVal) snowVal.textContent = `${snowPct}%`;
   const discord = d.querySelector("#m3-discord");
   const discordId = d.querySelector("#m3-discord-id");
   if (discord) discord.checked = Boolean(cfg.discordRpc);
@@ -5181,6 +5704,8 @@ function ensureModUi() {
     if (!document.body) return;
     ensureIconObserver();
     ensureSheetObserver();
+    newYearOverlay.sync();
+    syncShortsOrnaments();
     syncDiscordActivity();
     const mini = document.querySelector("ytd-mini-guide-renderer #items") || document.querySelector("ytd-mini-guide-renderer");
     if (mini) {
@@ -5321,6 +5846,8 @@ function ensureModUi() {
       const brightnessRow = makeRangeRow("brightness", "m3-brightness", 60, 140, currentCfg.brightness ?? 100);
       const shapeRow = makeAvatarShapeRow("avatarShape", "m3-avatar-shape", AVATAR_SHAPES);
       const amoledRow = makeInputRow("amoled", "m3-amoled", "checkbox");
+      const newYearRow = makeInputRow("newYear", "m3-newyear", "checkbox");
+      const snowRow = makeRangeRow("snowIntensity", "m3-snow-intensity", 0, 100, currentCfg.snowIntensity ?? 60);
       const langRow = makeMenuRow(
         "language",
         "m3-language",
@@ -5361,6 +5888,8 @@ function ensureModUi() {
         brightnessRow.row,
         shapeRow.row,
         amoledRow.row,
+        newYearRow.row,
+        snowRow.row,
         langRow.row,
         fontRow.row
       );
@@ -5412,6 +5941,12 @@ function ensureModUi() {
         btn.onclick = () => push({ avatarShape: shapeId });
       });
       amoledRow.control.onchange = () => push({ amoled: amoledRow.control.checked });
+      newYearRow.control.onchange = () => push({ newYear: newYearRow.control.checked });
+      snowRow.control.oninput = () => {
+        const val = Number(snowRow.control.value);
+        snowRow.valLabel.textContent = `${val}%`;
+        push({ snowIntensity: val });
+      };
       adsRow.control.onchange = () => push({ hideAds: adsRow.control.checked });
       motionRow.control.onchange = () => push({ reduceMotion: motionRow.control.checked });
       discordRow.control.onchange = () => push({ discordRpc: discordRow.control.checked });
@@ -5508,6 +6043,9 @@ function applyCfg(cfg) {
   const nextCss = buildCss(currentCfg);
   if (style.textContent !== nextCss) style.textContent = nextCss;
   ensureModUi();
+  newYearOverlay.sync();
+  syncShortsOrnaments();
+  if (currentCfg.newYear !== false && !currentCfg.newYearGreeted) showNewYearGreeting();
   syncDrawerValues(currentCfg);
 }
 ipcRenderer.on("mod:cfg", (_, cfg) => applyCfg(cfg));

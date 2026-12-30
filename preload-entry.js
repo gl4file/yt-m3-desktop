@@ -23,6 +23,7 @@ function inspectCssPluginPolicy(source) {
   return { allowed: violations.length === 0, violations };
 }
 const { queryAll, queryOne, selectorFor, selectorHealth } = require('./lib/selectors.js');
+const { createNewYearOverlay } = require('./lib/newyear.js');
 const {
   LANGUAGES,
   FONT_STYLES,
@@ -107,6 +108,8 @@ const {
 const APP_VERSION = require('./package.json').version;
 const VERSION_CHIP_ID = 'yt-mod-m3-version';
 const UPDATE_SNACKBAR_ID = 'yt-mod-m3-update';
+const NEWYEAR_GREETING_ID = 'yt-mod-m3-newyear-greeting';
+const NEWYEAR_ORNAMENT_CLASS = 'm3-ny-ornament';
 const STYLE_ID = 'yt-mod-m3-style';
 const BTN_MINI_MOD_ID = 'yt-mod-m3-rail-btn';
 const BTN_FULL_MOD_ID = 'yt-mod-m3-drawer-btn';
@@ -364,6 +367,9 @@ let currentCfg = {
   theme: 'material-you',
   appearance: 'dark',
   amoled: true,
+  newYear: true,
+  snowIntensity: 60,
+  newYearGreeted: false,
   reduceMotion: false,
   hideAds: true,
   accent: '#a8c7fa',
@@ -383,6 +389,16 @@ let currentCfg = {
 let currentPlugins = [];
 let rafId = 0;
 let activeDrawerTab = 'appearance';
+const newYearOverlay = createNewYearOverlay({
+  getConfig: () => currentCfg,
+  accentColor: () => {
+    try {
+      return getPaletteTokens(currentCfg).validHex || '#a8c7fa';
+    } catch {
+      return '#a8c7fa';
+    }
+  }
+});
 let iconObserver = null;
 const activePluginCleanups = new Map();
 const activePluginStyles = new Map();
@@ -930,6 +946,7 @@ function scheduleIconSync() {
         replaceYouTubeIconsWithM3();
         stampEmptyYtIcons();
       }
+      syncShortsOrnaments();
       cleanVideoAds();
     } catch {
       // The ensure pass on navigation retries.
@@ -975,6 +992,7 @@ function ensureIconListeners() {
   );
   document.addEventListener('keydown', scheduleIconSync, true);
   document.addEventListener('fullscreenchange', scheduleIconSync, true);
+  window.addEventListener('resize', scheduleIconSync, { passive: true });
 }
 
 // Popup menu items (subscription bell menu, watch "..." menu, ...) keep
@@ -1180,6 +1198,24 @@ function replaceYouTubeLogoWithM3() {
     svg.appendChild(makePath(YT_LOGO_PLAY, 'm3-logo-play'));
     svg.appendChild(makePath(YT_LOGO_TRI, 'm3-logo-tri'));
     for (const d of YT_LOGO_TEXT_PATHS) svg.appendChild(makePath(d, 'm3-logo-text'));
+    if (currentCfg.newYear !== false && !host.closest('#yt-mod-m3-fallback-rail')) {
+      const hat = document.createElementNS(SVG_NS, 'g');
+      hat.setAttribute('class', 'm3-santa-hat');
+      hat.setAttribute('aria-hidden', 'true');
+      const cone = document.createElementNS(SVG_NS, 'path');
+      cone.setAttribute('d', 'M29.5 3.2 L41 1.2 L35.8 8.6 Z');
+      cone.setAttribute('class', 'm3-santa-hat-cone');
+      const brim = document.createElementNS(SVG_NS, 'path');
+      brim.setAttribute('d', 'M28.2 7.6 Q34.6 5.8 41.6 6.8 L41.2 9.4 Q34.8 8.4 28.6 10 Z');
+      brim.setAttribute('class', 'm3-santa-hat-brim');
+      const pom = document.createElementNS(SVG_NS, 'circle');
+      pom.setAttribute('cx', '41.8');
+      pom.setAttribute('cy', '2.4');
+      pom.setAttribute('r', '2.1');
+      pom.setAttribute('class', 'm3-santa-hat-pom');
+      hat.append(cone, brim, pom);
+      svg.appendChild(hat);
+    }
     host.replaceChildren(svg);
   }
 }
@@ -1323,6 +1359,7 @@ function ensureIconObserver() {
         stampEmptyYtIcons();
         replaceYouTubeLogoWithM3();
         syncFallbackRail();
+        syncShortsOrnaments();
         tintPopups();
       }
     });
@@ -1778,6 +1815,45 @@ function buildCss(cfg) {
     #${UPDATE_SNACKBAR_ID} .m3-upd-install { background: ${accentSolid}; color: ${onAccent}; }
     #${UPDATE_SNACKBAR_ID} .m3-upd-later { background: ${primaryContainer}; color: ${onSurface}; }
     #${UPDATE_SNACKBAR_ID} button:focus-visible { outline: 2px solid ${accentSolid} !important; outline-offset: 2px !important; }
+    #${NEWYEAR_GREETING_ID} {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%);
+      z-index: 100022;
+      max-width: min(92vw, 420px);
+      box-sizing: border-box;
+      padding: 16px 20px;
+      border-radius: ${rDrawer}px;
+      background: ${isLight ? '#ffffff' : cardTint};
+      color: ${onSurface};
+      box-shadow: 0 16px 40px rgba(0, 0, 0, ${isLight ? '.22' : '.55'});
+      font-family: ${getFontStack(cfg.fontStyle)};
+      text-align: center;
+      display: none;
+    }
+    #${NEWYEAR_GREETING_ID}[data-visible="1"] { display: block; }
+    #${NEWYEAR_GREETING_ID} .m3-ny-title { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 4px; }
+    #${NEWYEAR_GREETING_ID} .m3-ny-body { font-size: 13px; line-height: 1.45; opacity: 0.88; margin-bottom: 12px; }
+    #${NEWYEAR_GREETING_ID} button {
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 18px;
+      background: ${accentSolid};
+      color: ${onAccent};
+      font: 600 12px/1.4 ${getFontStack(cfg.fontStyle)};
+      cursor: pointer;
+    }
+    #${NEWYEAR_GREETING_ID} button:focus-visible { outline: 2px solid ${accentSolid} !important; outline-offset: 2px !important; }
+    .m3-ny-ornament {
+      position: fixed;
+      z-index: 100021;
+      pointer-events: none;
+      color: #d32f2f;
+      fill: currentColor;
+      stroke: rgba(255, 255, 255, 0.9);
+      stroke-width: 0.6;
+    }
     /* Player progress + hover scrubber: always the mod accent, never YouTube
        red, in every theme. Scoped to .html5-video-player so the inline feed
        preview player (#inline-preview-player) is covered too, not just the
@@ -3383,6 +3459,9 @@ function buildCss(cfg) {
     .m3-logo .m3-logo-play{fill:var(--m3-accent,#a8c7fa)}
     .m3-logo .m3-logo-tri{fill:var(--yt-spec-base-background,#0f0f0f)}
     .m3-logo .m3-logo-text{fill:var(--yt-spec-text-primary,#f1f1f1);font-family:Roboto,Arial,sans-serif}
+    .m3-logo .m3-santa-hat-cone{fill:#d32f2f}
+    .m3-logo .m3-santa-hat-brim{fill:#ffffff}
+    .m3-logo .m3-santa-hat-pom{fill:#ffffff}
     #${BTN_MINI_MOD_ID},#${BTN_MINI_PLUG_ID}{
       box-sizing:border-box;width:100%;max-width:76px;min-height:60px;
       margin:2px auto 0;padding:6px 4px;border:0;border-radius:${rRail}px;
@@ -3942,6 +4021,108 @@ ipcRenderer.on('mod:updateAvailable', (_, info) => showUpdateSnackbar({ state: '
 ipcRenderer.on('mod:updateProgress', (_, info) => showUpdateSnackbar({ state: 'downloading', ...(info || {}) }));
 ipcRenderer.on('mod:updateError', (_, info) => showUpdateSnackbar({ state: 'error', ...(info || {}) }));
 
+function showNewYearGreeting() {
+  if (currentCfg.newYear === false || currentCfg.newYearGreeted) return;
+  let box = document.getElementById(NEWYEAR_GREETING_ID);
+  if (!box) {
+    box = document.createElement('div');
+    box.id = NEWYEAR_GREETING_ID;
+    box.setAttribute('role', 'status');
+    box.setAttribute('aria-live', 'polite');
+    const title = document.createElement('div');
+    title.className = 'm3-ny-title';
+    const body = document.createElement('div');
+    body.className = 'm3-ny-body';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'OK';
+    btn.setAttribute('aria-label', 'OK');
+    btn.onclick = () => {
+      box.dataset.visible = '0';
+      currentCfg = { ...currentCfg, newYearGreeted: true };
+      ipcRenderer.send('mod:setCfg', { newYearGreeted: true });
+    };
+    box.append(title, body, btn);
+    document.body.appendChild(box);
+  }
+  box.querySelector('.m3-ny-title').textContent = t(getValidLanguageId(currentCfg.language), 'newYearGreeting');
+  box.querySelector('.m3-ny-body').textContent = t(getValidLanguageId(currentCfg.language), 'newYearGreetingBody');
+  box.dataset.visible = '1';
+}
+
+const shortsOrnaments = new Map();
+function removeShortsOrnament(btn) {
+  const svg = shortsOrnaments.get(btn);
+  if (svg) svg.remove();
+  shortsOrnaments.delete(btn);
+}
+function syncShortsOrnaments() {
+  const onShorts = location.pathname.startsWith('/shorts') && currentCfg.newYear !== false;
+  if (!onShorts) {
+    for (const btn of [...shortsOrnaments.keys()]) removeShortsOrnament(btn);
+    return;
+  }
+  const { h } = getPaletteTokens(currentCfg);
+  const colors = [`hsl(${h}, 72%, 58%)`, `hsl(${(h + 120) % 360}, 68%, 56%)`, `hsl(${(h + 195) % 360}, 85%, 60%)`];
+  const seen = new Set();
+  let idx = 0;
+  const buttons = document.querySelectorAll('like-button-view-model button, yt-subscribe-button-view-model button');
+  for (const btn of buttons) {
+    if (!btn.closest('ytd-reel-video-renderer, ytd-shorts')) continue;
+    const r = btn.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0 || r.bottom < 0 || r.top > window.innerHeight) {
+      removeShortsOrnament(btn);
+      continue;
+    }
+    seen.add(btn);
+    let svg = shortsOrnaments.get(btn);
+    if (!svg || !svg.isConnected) {
+      svg = document.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.classList.add(NEWYEAR_ORNAMENT_CLASS);
+      svg.style.width = '16px';
+      svg.style.height = '16px';
+      const ball = document.createElementNS(SVG_NS, 'circle');
+      ball.setAttribute('cx', '12');
+      ball.setAttribute('cy', '13');
+      ball.setAttribute('r', '7');
+      ball.setAttribute('fill', 'currentColor');
+      const cap = document.createElementNS(SVG_NS, 'rect');
+      cap.setAttribute('x', '9.5');
+      cap.setAttribute('y', '3');
+      cap.setAttribute('width', '5');
+      cap.setAttribute('height', '3');
+      cap.setAttribute('rx', '1');
+      cap.setAttribute('fill', 'var(--m3-orn-cap)');
+      const ring = document.createElementNS(SVG_NS, 'circle');
+      ring.setAttribute('cx', '12');
+      ring.setAttribute('cy', '3');
+      ring.setAttribute('r', '1.6');
+      ring.setAttribute('fill', 'none');
+      ring.setAttribute('stroke', 'var(--m3-orn-cap)');
+      ring.setAttribute('stroke-width', '1.2');
+      const shine = document.createElementNS(SVG_NS, 'circle');
+      shine.setAttribute('cx', '9.4');
+      shine.setAttribute('cy', '10.4');
+      shine.setAttribute('r', '1.5');
+      shine.setAttribute('fill', 'var(--m3-orn-shine)');
+      svg.append(ring, cap, ball, shine);
+      document.body.appendChild(svg);
+      shortsOrnaments.set(btn, svg);
+    }
+    svg.style.setProperty('--m3-orn-cap', `hsl(${(h + 195) % 360}, 85%, 62%)`);
+    svg.style.setProperty('--m3-orn-shine', `hsl(${h}, 100%, 90%)`);
+    svg.style.color = colors[idx % colors.length];
+    svg.style.left = `${Math.round(r.right - 10)}px`;
+    svg.style.top = `${Math.round(r.top - 8)}px`;
+    idx++;
+  }
+  for (const btn of [...shortsOrnaments.keys()]) {
+    if (!seen.has(btn)) removeShortsOrnament(btn);
+  }
+}
+
 // Discord Rich Presence context: only a generic section name, never video
 // titles, channel names or URLs.
 let lastDiscordContext = '';
@@ -3976,7 +4157,7 @@ function syncDrawerValues(cfg) {
       btn.setAttribute('aria-pressed', String(on));
     }
   );
-  for (const sel of ['#m3-amoled', '#m3-ads', '#m3-motion', '#m3-discord']) {
+  for (const sel of ['#m3-amoled', '#m3-ads', '#m3-motion', '#m3-discord', '#m3-newyear']) {
     const el = d.querySelector(sel);
     if (el) el.setAttribute('aria-checked', String(Boolean(el.checked)));
   }
@@ -4012,9 +4193,16 @@ function syncDrawerValues(cfg) {
   const amoled = d.querySelector('#m3-amoled');
   const ads = d.querySelector('#m3-ads');
   const motion = d.querySelector('#m3-motion');
+  const newYear = d.querySelector('#m3-newyear');
   if (amoled) amoled.checked = Boolean(cfg.amoled);
   if (ads) ads.checked = Boolean(cfg.hideAds);
   if (motion) motion.checked = Boolean(cfg.reduceMotion);
+  if (newYear) newYear.checked = cfg.newYear !== false;
+  const snow = d.querySelector('#m3-snow-intensity');
+  const snowVal = d.querySelector('#m3-snow-intensity-val');
+  const snowPct = Math.max(0, Math.min(100, Number(cfg.snowIntensity ?? 60) || 0));
+  if (snow) snow.value = String(snowPct);
+  if (snowVal) snowVal.textContent = `${snowPct}%`;
 
   const discord = d.querySelector('#m3-discord');
   const discordId = d.querySelector('#m3-discord-id');
@@ -4120,6 +4308,8 @@ function ensureModUi() {
     if (!document.body) return;
     ensureIconObserver();
     ensureSheetObserver();
+    newYearOverlay.sync();
+    syncShortsOrnaments();
     syncDiscordActivity();
 
     const mini =
@@ -4273,6 +4463,8 @@ function ensureModUi() {
       const brightnessRow = makeRangeRow('brightness', 'm3-brightness', 60, 140, currentCfg.brightness ?? 100);
       const shapeRow = makeAvatarShapeRow('avatarShape', 'm3-avatar-shape', AVATAR_SHAPES);
       const amoledRow = makeInputRow('amoled', 'm3-amoled', 'checkbox');
+      const newYearRow = makeInputRow('newYear', 'm3-newyear', 'checkbox');
+      const snowRow = makeRangeRow('snowIntensity', 'm3-snow-intensity', 0, 100, currentCfg.snowIntensity ?? 60);
       const langRow = makeMenuRow(
         'language',
         'm3-language',
@@ -4315,6 +4507,8 @@ function ensureModUi() {
         brightnessRow.row,
         shapeRow.row,
         amoledRow.row,
+        newYearRow.row,
+        snowRow.row,
         langRow.row,
         fontRow.row
       );
@@ -4368,6 +4562,12 @@ function ensureModUi() {
         btn.onclick = () => push({ avatarShape: shapeId });
       });
       amoledRow.control.onchange = () => push({ amoled: amoledRow.control.checked });
+      newYearRow.control.onchange = () => push({ newYear: newYearRow.control.checked });
+      snowRow.control.oninput = () => {
+        const val = Number(snowRow.control.value);
+        snowRow.valLabel.textContent = `${val}%`;
+        push({ snowIntensity: val });
+      };
       adsRow.control.onchange = () => push({ hideAds: adsRow.control.checked });
       motionRow.control.onchange = () => push({ reduceMotion: motionRow.control.checked });
       discordRow.control.onchange = () => push({ discordRpc: discordRow.control.checked });
@@ -4481,6 +4681,9 @@ function applyCfg(cfg) {
   if (style.textContent !== nextCss) style.textContent = nextCss;
 
   ensureModUi();
+  newYearOverlay.sync();
+  syncShortsOrnaments();
+  if (currentCfg.newYear !== false && !currentCfg.newYearGreeted) showNewYearGreeting();
   syncDrawerValues(currentCfg);
 }
 
