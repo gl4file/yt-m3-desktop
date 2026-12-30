@@ -10,6 +10,9 @@
     "test:e2e": "node scripts/e2e-live.js",
     "check": "node scripts/check.js",
     "lint": "node scripts/check.js",
+    "bundle:preload": "node scripts/bundle-preload.js",
+    "format": "prettier --write \"**/*.js\"",
+    "lint:style": "eslint . --ext .js",
     "smoke:selectors": "node scripts/smoke-selectors.js",
     "verify:signature": "node scripts/verify-signature.js",
     "dist:win": "node scripts/build-installer.js",
@@ -17,7 +20,10 @@
   },
   "devDependencies": {
     "electron": "^44.13.3",
-    "electron-builder": "^26.18.0"
+    "electron-builder": "^26.18.0",
+    "eslint": "^9.39.0",
+    "prettier": "^3.6.2",
+    "esbuild": "^0.28.2"
   },
   "build": {
     "appId": "com.example.ytm3desktop",
@@ -25,6 +31,8 @@
     "files": [
       "main.js",
       "preload.js",
+      "preload.bundle.js",
+      "preload-entry.js",
       "settings.html",
       "lib/**/*",
       "LICENSE",
