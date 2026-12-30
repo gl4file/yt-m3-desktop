@@ -54,6 +54,10 @@ test('expressive CSS is scoped to the style profile and respects reduced motion'
   assert.match(css, /#yt-mod-m3-drawer/);
   assert.match(css, /--m3-spring:/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.match(css, /ytd-guide-entry-renderer/);
+  assert.match(css, /ytd-masthead \.ytSpecButtonShapeNextHost/);
+  assert.match(css, /ytd-watch-metadata #description/);
+  assert.match(css, /ytd-menu-popup-renderer/);
   assert.doesNotMatch(css, /html\[data-m3-theme="m3-expressive"\]/);
 });
 
