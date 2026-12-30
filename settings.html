@@ -84,6 +84,98 @@
         opacity: 0.45;
         cursor: not-allowed;
       }
+      /* Expressive switch: track + morphing thumb */
+      html[data-m3-style='expressive'] input[type='checkbox'] {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 52px;
+        height: 30px;
+        border-radius: 999px;
+        background: #3a3f4a;
+        position: relative;
+        cursor: pointer;
+        transition: background-color 240ms cubic-bezier(0.22, 1.35, 0.36, 1);
+      }
+      html[data-m3-style='expressive'] input[type='checkbox']::after {
+        content: '';
+        position: absolute;
+        top: 4px;
+        left: 4px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #fff;
+        transition:
+          transform 340ms cubic-bezier(0.34, 1.56, 0.64, 1),
+          width 240ms cubic-bezier(0.22, 1.35, 0.36, 1),
+          border-radius 240ms cubic-bezier(0.22, 1.35, 0.36, 1);
+      }
+      html[data-m3-style='expressive'] input[type='checkbox']:checked {
+        background: var(--acc);
+      }
+      html[data-m3-style='expressive'] input[type='checkbox']:checked::after {
+        transform: translateX(22px);
+        width: 28px;
+        border-radius: 999px;
+      }
+      html[data-m3-style='expressive'] input[type='checkbox']:active::after {
+        width: 18px;
+      }
+      html[data-m3-style='expressive'] input[type='checkbox']:checked:active::after {
+        width: 32px;
+      }
+      /* Expressive slider: split track + bar thumb */
+      html[data-m3-style='expressive'] input[type='range'] {
+        appearance: none;
+        -webkit-appearance: none;
+        height: 32px;
+        background: transparent;
+        --fill: 50%;
+      }
+      html[data-m3-style='expressive'] input[type='range']::-webkit-slider-runnable-track {
+        height: 6px;
+        border-radius: 999px;
+        background: linear-gradient(to right, var(--acc) 0 var(--fill, 50%), #3a3f4a var(--fill, 50%) 100%);
+      }
+      html[data-m3-style='expressive'] input[type='range']::-webkit-slider-thumb {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 6px;
+        height: 28px;
+        margin-top: -11px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--acc);
+        cursor: pointer;
+        transition:
+          transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
+          width 240ms cubic-bezier(0.22, 1.35, 0.36, 1);
+      }
+      html[data-m3-style='expressive'] input[type='range']:hover::-webkit-slider-thumb {
+        transform: scaleY(1.18);
+      }
+      html[data-m3-style='expressive'] input[type='range']:active::-webkit-slider-thumb {
+        width: 10px;
+        transform: scaleY(1.22);
+      }
+      html[data-m3-style='expressive'] input[type='range']::-moz-range-track {
+        height: 6px;
+        border-radius: 999px;
+        background: #3a3f4a;
+      }
+      html[data-m3-style='expressive'] input[type='range']::-moz-range-progress {
+        height: 6px;
+        border-radius: 999px;
+        background: var(--acc);
+      }
+      html[data-m3-style='expressive'] input[type='range']::-moz-range-thumb {
+        width: 6px;
+        height: 28px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--acc);
+        cursor: pointer;
+      }
       @media (prefers-reduced-motion: reduce) {
         html[data-m3-style='expressive'] *,
         html[data-m3-style='expressive'] *::before,
@@ -463,6 +555,10 @@
         const snowPct = Math.max(0, Math.min(100, Number(c.snowIntensity ?? 60) || 0));
         snowIntensity.value = String(snowPct);
         snowIntensityVal.textContent = snowPct + '%';
+        setRangeFill(cornerRadius);
+        setRangeFill(saturation);
+        setRangeFill(brightness);
+        setRangeFill(snowIntensity);
         snowIntensity.disabled = !newYear.checked || motion.checked;
         hideAds.checked = Boolean(c.hideAds);
         motion.checked = Boolean(c.reduceMotion);
@@ -480,6 +576,15 @@
         api.onCfg(paint);
       }
 
+      function setRangeFill(input) {
+        if (!input) return;
+        const min = Number(input.min || 0);
+        const max = Number(input.max || 100);
+        const val = Number(input.value || min);
+        const pct = max > min ? Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100)) : 0;
+        input.style.setProperty('--fill', pct + '%');
+      }
+
       function send() {
         const pct = Number(cornerRadius.value);
         cornerRadiusVal.textContent = pct + '%';
@@ -488,6 +593,10 @@
         saturationVal.textContent = sat + '%';
         brightnessVal.textContent = bri + '%';
         snowIntensityVal.textContent = snowIntensity.value + '%';
+        setRangeFill(cornerRadius);
+        setRangeFill(saturation);
+        setRangeFill(brightness);
+        setRangeFill(snowIntensity);
         snowIntensity.disabled = !newYear.checked || motion.checked;
         document.documentElement.dataset.m3Style = theme.value === 'm3-expressive' ? 'expressive' : 'classic';
         api.setCfg({

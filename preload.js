@@ -118,6 +118,7 @@ const VERSION_CHIP_ID = 'yt-mod-m3-version';
 const UPDATE_SNACKBAR_ID = 'yt-mod-m3-update';
 const NEWYEAR_GREETING_ID = 'yt-mod-m3-newyear-greeting';
 const NEWYEAR_ORNAMENT_CLASS = 'm3-ny-ornament';
+const EXP_LOADER_ID = 'yt-mod-m3-exp-loader';
 const STYLE_ID = 'yt-mod-m3-style';
 const BTN_MINI_MOD_ID = 'yt-mod-m3-rail-btn';
 const BTN_FULL_MOD_ID = 'yt-mod-m3-drawer-btn';
@@ -3464,7 +3465,13 @@ function buildCss(cfg) {
   const expressiveRules = isExpressiveTheme(cfg.theme)
     ? buildExpressiveCss({
         tokens: getExpressiveTokens(cfg),
-        ids: { drawerMod: DRAWER_MOD_ID, drawerPlug: DRAWER_PLUG_ID, backdrop: BACKDROP_ID }
+        accentSolid,
+        ids: {
+          drawerMod: DRAWER_MOD_ID,
+          drawerPlug: DRAWER_PLUG_ID,
+          backdrop: BACKDROP_ID,
+          expLoader: EXP_LOADER_ID
+        }
       })
     : '';
 
@@ -4250,6 +4257,14 @@ function syncDrawerValues(cfg) {
     snow.disabled = cfg.newYear === false || Boolean(cfg.reduceMotion);
   }
   if (snowVal) snowVal.textContent = `${snowPct}%`;
+  // Expressive slider fill: track gradient stops at --m3-fill.
+  d.querySelectorAll('.m3-range').forEach((input) => {
+    const min = Number(input.min || 0);
+    const max = Number(input.max || 100);
+    const val = Number(input.value || min);
+    const pctFill = max > min ? Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100)) : 0;
+    input.style.setProperty('--m3-fill', `${pctFill}%`);
+  });
 
   const discord = d.querySelector('#m3-discord');
   const discordId = d.querySelector('#m3-discord-id');
@@ -4350,6 +4365,35 @@ function alignMiniButtons(mini, btns) {
   }
 }
 
+function syncExpressiveLoader() {
+  const want = isExpressiveTheme(currentCfg.theme) && !currentCfg.reduceMotion && Boolean(document.body);
+  const el = document.getElementById(EXP_LOADER_ID);
+  if (!want) {
+    if (el) el.remove();
+    return;
+  }
+  if (!el) {
+    const loader = document.createElement('div');
+    loader.id = EXP_LOADER_ID;
+    loader.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(loader);
+  }
+}
+
+function setExpressiveLoaderVisible(visible) {
+  const el = document.getElementById(EXP_LOADER_ID);
+  if (el) el.dataset.visible = visible ? '1' : '0';
+}
+
+function animateExpressivePageIn() {
+  if (!isExpressiveTheme(currentCfg.theme) || currentCfg.reduceMotion) return;
+  const el = document.documentElement;
+  el.classList.remove('m3-exp-page-in');
+  void el.offsetWidth;
+  el.classList.add('m3-exp-page-in');
+  window.setTimeout(() => el.classList.remove('m3-exp-page-in'), 450);
+}
+
 function ensureModUi() {
   try {
     if (!document.body) return;
@@ -4357,6 +4401,7 @@ function ensureModUi() {
     ensureSheetObserver();
     newYearOverlay.sync();
     syncShortsOrnaments();
+    syncExpressiveLoader();
     syncDiscordActivity();
 
     const mini =
@@ -4774,8 +4819,16 @@ if (document.readyState === 'loading') {
   startLoop();
 }
 
-window.addEventListener('yt-navigate-finish', () => ensureModUi());
-window.addEventListener('popstate', () => ensureModUi());
+window.addEventListener('yt-navigate-start', () => setExpressiveLoaderVisible(true));
+window.addEventListener('yt-navigate-finish', () => {
+  setExpressiveLoaderVisible(false);
+  ensureModUi();
+  animateExpressivePageIn();
+});
+window.addEventListener('popstate', () => {
+  setExpressiveLoaderVisible(true);
+  ensureModUi();
+});
 
 contextBridge.exposeInMainWorld('ytModApi', {
   getCfg: () => ipcRenderer.invoke('mod:getCfg'),

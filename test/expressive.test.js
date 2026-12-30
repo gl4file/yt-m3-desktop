@@ -48,7 +48,13 @@ test('expressive CSS is scoped to the style profile and respects reduced motion'
   const tokens = getExpressiveTokens({ theme: 'm3-expressive', appearance: 'dark', accent: '#a8c7fa' });
   const css = buildExpressiveCss({
     tokens,
-    ids: { drawerMod: 'yt-mod-m3-drawer', drawerPlug: 'yt-mod-m3-plugins-drawer', backdrop: 'yt-mod-m3-backdrop' }
+    accentSolid: '#a8c7fa',
+    ids: {
+      drawerMod: 'yt-mod-m3-drawer',
+      drawerPlug: 'yt-mod-m3-plugins-drawer',
+      backdrop: 'yt-mod-m3-backdrop',
+      expLoader: 'yt-mod-m3-exp-loader'
+    }
   });
   assert.match(css, /data-m3-style="expressive"/);
   assert.match(css, /#yt-mod-m3-drawer/);
@@ -58,6 +64,12 @@ test('expressive CSS is scoped to the style profile and respects reduced motion'
   assert.match(css, /ytd-masthead \.ytSpecButtonShapeNextHost/);
   assert.match(css, /ytd-watch-metadata #description/);
   assert.match(css, /ytd-menu-popup-renderer/);
+  assert.match(css, /::-webkit-slider-thumb/);
+  assert.match(css, /--m3-fill/);
+  assert.match(css, /#yt-mod-m3-exp-loader/);
+  assert.match(css, /@keyframes m3ExpMorph/);
+  assert.match(css, /@keyframes m3ExpCardIn/);
+  assert.match(css, /segmented-like-dislike-button-view-model/);
   assert.doesNotMatch(css, /html\[data-m3-theme="m3-expressive"\]/);
 });
 
