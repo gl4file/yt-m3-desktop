@@ -2477,6 +2477,25 @@ function buildCss(cfg) {
       html[data-m3-theme="material-you"] ytd-notification-topbar-button-renderer svg.m3-yt-icon {
         color: ${accentSolid} !important;
       }
+      /* Unread notification badge: replace YouTube's #e1002d red circle with
+         a Material You accent badge, surface-colored ring and onAccent ink. */
+      html[data-m3-theme="material-you"] .ytSpecIconBadgeShapeTypeNotification .ytSpecIconBadgeShapeBadge,
+      html[data-m3-theme="material-you"] .ytSpecIconBadgeShapeTypeCart .ytSpecIconBadgeShapeBadge {
+        background-color: ${accentSolid} !important;
+        color: ${onAccent} !important;
+        border-color: ${bgTint} !important;
+        border-radius: 999px !important;
+        font-family: ${getFontStack(cfg.fontStyle)} !important;
+        font-size: 10px !important;
+        font-weight: 600 !important;
+        line-height: 12px !important;
+        min-width: 16px !important;
+        width: auto !important;
+        height: 16px !important;
+        padding: 0 3px !important;
+        box-sizing: border-box !important;
+        box-shadow: none !important;
+      }
       /* Popup menu item icons in the accent (bell menu, tile menus, ...) */
       html[data-m3-theme="material-you"] ytd-menu-service-item-renderer svg.m3-yt-icon,
       html[data-m3-theme="material-you"] ytd-menu-navigation-item-renderer svg.m3-yt-icon {
