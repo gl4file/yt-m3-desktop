@@ -1016,6 +1016,9 @@ function ensureSecondaryBellChevron() {
   if (currentCfg.theme !== 'material-you') return;
   const slot = document.querySelector('#notification-preference-button .ytSpecButtonShapeNextSecondaryIcon');
   if (!slot) return;
+  // Never resurrect a bell/chevron that YouTube marked invisible (unsubscribed
+  // channels hide #notification-preference-button with the [invisible] attr).
+  if (slot.closest('[invisible]')) return;
   // Replace any native (or duplicated) glyph with exactly one M3 chevron.
   const has = slot.querySelector(':scope > svg.m3-yt-icon[data-m3-icon-key="arrowDropDown"]');
   const count = slot.querySelectorAll('svg').length;
@@ -1866,7 +1869,7 @@ function buildCss(cfg) {
         background: ${cardTint} !important;
         color: ${onSurface} !important;
         border-radius: ${rCtrl}px !important;
-        border: 1px solid ${isLight ? 'rgba(0,0,0,.08)' : `hsla(${h}, 55%, 65%, 0.24)`} !important;
+        border: 0 !important;
       }
       /* Guide (hamburger) button: transparent by default, one centered 40px
          state layer on hover. The native yt-interaction stroke circle sits
@@ -2282,12 +2285,63 @@ function buildCss(cfg) {
       /* All icon buttons lose their outline rim (search bar, masthead,
          voice, keyboard, Shorts overlay): flat tonal fill only. */
       html[data-m3-theme="material-you"] .ytSpecButtonShapeNextHost,
+      html[data-m3-theme="material-you"] ytd-masthead button.ytSpecButtonShapeNextHost,
       html[data-m3-theme="material-you"] #voice-search-button button,
       html[data-m3-theme="material-you"] .ytdTextInputAssistantButton,
       html[data-m3-theme="material-you"] .ytSearchboxComponentSearchButton {
         border: 0 !important;
         outline: 0 !important;
         box-shadow: none !important;
+      }
+      /* Create button: text label only, no plus icon, no rim */
+      html[data-m3-theme="material-you"] ytd-masthead button[aria-label="Создать"] .ytSpecButtonShapeNextIcon,
+      html[data-m3-theme="material-you"] ytd-masthead button[aria-label="Create"] .ytSpecButtonShapeNextIcon {
+        display: none !important;
+      }
+      html[data-m3-theme="material-you"] ytd-masthead button[aria-label="Создать"],
+      html[data-m3-theme="material-you"] ytd-masthead button[aria-label="Create"] {
+        border: 0 !important;
+        box-shadow: none !important;
+      }
+      /* Shorts circular buttons: flat M3 surface, no shiny rim or glass texture */
+      html[data-m3-theme="material-you"] ytd-reel-player-overlay-renderer .ytSpecButtonShapeNextHost,
+      html[data-m3-theme="material-you"] ytd-shorts-player-overlay-renderer .ytSpecButtonShapeNextHost,
+      html[data-m3-theme="material-you"] ytd-reel-player-overlay-renderer button.ytSpecButtonShapeNextHost,
+      html[data-m3-theme="material-you"] ytd-shorts button.ytSpecButtonShapeNextHost,
+      html[data-m3-theme="material-you"] .ytdVolumeControlsMuteIconButton {
+        background: ${cardHover} !important;
+        background-color: ${cardHover} !important;
+        background-image: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        border: 0 !important;
+        border-radius: 999px !important;
+        box-shadow: none !important;
+        color: ${onSurface} !important;
+      }
+      html[data-m3-theme="material-you"] ytd-reel-player-overlay-renderer .ytSpecButtonShapeNextHost svg.m3-yt-icon,
+      html[data-m3-theme="material-you"] ytd-shorts .ytSpecButtonShapeNextHost svg.m3-yt-icon {
+        fill: ${onSurface} !important;
+        color: ${onSurface} !important;
+        opacity: 1 !important;
+      }
+      html[data-m3-theme="material-you"] ytd-reel-player-overlay-renderer yt-light-shape,
+      html[data-m3-theme="material-you"] ytd-shorts yt-light-shape {
+        display: none !important;
+      }
+      /* Shorts subscription CTA stays accent-filled on top of the flat bar */
+      html[data-m3-theme="material-you"] ytd-reel-video-renderer yt-subscribe-button-view-model button.ytSpecButtonShapeNextHost,
+      html[data-m3-theme="material-you"] ytd-shorts yt-subscribe-button-view-model button.ytSpecButtonShapeNextHost {
+        background: ${accentSolid} !important;
+        background-color: ${accentSolid} !important;
+        color: ${onAccent} !important;
+        border: 0 !important;
+        border-radius: 999px !important;
+      }
+      html[data-m3-theme="material-you"] ytd-reel-video-renderer yt-subscribe-button-view-model button.ytSpecButtonShapeNextHost svg.m3-yt-icon,
+      html[data-m3-theme="material-you"] ytd-shorts yt-subscribe-button-view-model button.ytSpecButtonShapeNextHost svg.m3-yt-icon {
+        fill: ${onAccent} !important;
+        color: ${onAccent} !important;
       }
       html[data-m3-theme="material-you"] .ytSpecButtonShapeNextOutline {
         border: 0 !important;
@@ -3118,7 +3172,8 @@ function buildCss(cfg) {
        ".m3-icon-on hidden" rule above would hide it when the button carries
        aria-pressed="false". Force single-glyph overlays visible. */
     html[data-m3-theme] .ytSpecButtonShapeNextIcon[data-m3-icon-mode="overlay"] > svg.m3-yt-icon { visibility: visible !important; }
-    html[data-m3-theme] #notification-preference-button svg.m3-yt-icon { visibility: visible !important; }
+    html[data-m3-theme] #notification-preference-button:not([invisible]) svg.m3-yt-icon { visibility: visible !important; }
+    html[data-m3-theme] #notification-preference-button[invisible] { display: none !important; }
     html[data-m3-theme] .ytSpecButtonShapeNextIcon[data-m3-icon-mode="overlay"] > svg.m3-yt-icon.m3-icon-on { display: none !important; }
     html[data-m3-theme] :is(button, a, [role="button"])[aria-pressed="true"] .ytSpecButtonShapeNextIcon[data-m3-icon-mode="overlay"] > svg.m3-yt-icon.m3-icon-on {
       display: block !important;

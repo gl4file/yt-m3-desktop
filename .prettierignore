@@ -1,0 +1,4 @@
+preload.bundle.js
+node_modules/
+dist/
+installer/node_modules/
