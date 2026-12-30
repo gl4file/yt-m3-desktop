@@ -104,6 +104,14 @@ const {
   rgbToHsl,
   getPaletteTokens
 } = require('./lib/pure.js');
+const {
+  EXPRESSIVE_THEME_ID,
+  isExpressiveTheme,
+  isMaterialTheme,
+  validThemeId,
+  getExpressiveTokens,
+  buildExpressiveCss
+} = require('./lib/expressive.js');
 
 const APP_VERSION = require('./package.json').version;
 const VERSION_CHIP_ID = 'yt-mod-m3-version';
@@ -143,7 +151,7 @@ function ensureGuideButtonFallback() {
     () => {
       const wasOpen = Boolean(drawer.opened || drawer.hasAttribute('opened'));
       setTimeout(() => {
-        if (currentCfg.theme !== 'material-you') return;
+        if (!isMaterialTheme(currentCfg)) return;
         const nowOpen = Boolean(drawer.opened || drawer.hasAttribute('opened'));
         if (nowOpen === wasOpen) {
           if ('opened' in drawer) drawer.opened = !wasOpen;
@@ -942,7 +950,7 @@ function scheduleIconSync() {
   iconSyncRaf = requestAnimationFrame(() => {
     iconSyncRaf = 0;
     try {
-      if (currentCfg.theme === 'material-you') {
+      if (isMaterialTheme(currentCfg)) {
         replaceYouTubeIconsWithM3();
         stampEmptyYtIcons();
       }
@@ -1018,7 +1026,7 @@ function detectMenuIconKey(item) {
 }
 
 function replaceMenuIconsWithM3() {
-  if (currentCfg.theme !== 'material-you' && currentCfg.theme !== 'default') return;
+  if (!isMaterialTheme(currentCfg) && currentCfg.theme !== 'default') return;
   const items = document.querySelectorAll('ytd-menu-service-item-renderer, ytd-menu-navigation-item-renderer');
   for (const item of items) {
     const key = detectMenuIconKey(item);
@@ -1046,7 +1054,7 @@ function replaceMenuIconsWithM3() {
 // a native svg that appears later in an already-converted host overrides the
 // host's stored key in replaceIconHost, so the next observer pass rewrites it.
 function ensureSecondaryBellChevron() {
-  if (currentCfg.theme !== 'material-you') return;
+  if (!isMaterialTheme(currentCfg)) return;
   const slot = document.querySelector('#notification-preference-button .ytSpecButtonShapeNextSecondaryIcon');
   if (!slot) return;
   // Never resurrect a bell/chevron that YouTube marked invisible (unsubscribed
@@ -1069,7 +1077,7 @@ function replaceYouTubeIconsWithM3() {
   // "Personalized" never show two identical bells; everything else is M3-only.
   ensureSecondaryBellChevron();
   replaceMenuIconsWithM3();
-  if (currentCfg.theme !== 'material-you') return;
+  if (!isMaterialTheme(currentCfg)) return;
   replaceButtonIconsWithM3();
   replaceSearchKeyboardIcon();
   replacePlayerIconsWithM3();
@@ -1152,7 +1160,7 @@ function ensureSheetObserver() {
   const container = document.querySelector('ytd-popup-container');
   if (!container) return;
   sheetObserver = new MutationObserver(() => {
-    if (currentCfg.theme !== 'material-you') return;
+    if (!isMaterialTheme(currentCfg)) return;
     for (const dd of queryAll(container, 'ironDropdown')) {
       dd.classList.remove('m3-sheet-closing');
     }
@@ -1208,7 +1216,7 @@ function syncLogoHat(svg, host) {
 }
 
 function replaceYouTubeLogoWithM3() {
-  if (currentCfg.theme !== 'material-you') return;
+  if (!isMaterialTheme(currentCfg)) return;
   // Every logo instance: masthead plus the guide header copy (it lives in
   // ytd-guide-renderer #header, outside ytd-masthead, and slides over the
   // masthead logo when the guide opens — scoping to the masthead left it red).
@@ -1264,7 +1272,7 @@ function syncFallbackRail() {
   const guideOpen =
     document.querySelector('tp-yt-app-drawer#guide')?.hasAttribute('opened') ||
     document.querySelector('ytd-app')?.hasAttribute('guide-persistent-and-visible');
-  if (currentCfg.theme !== 'material-you' || !document.body || isWatchOrFullscreenRoute() || guideOpen) {
+  if (!isMaterialTheme(currentCfg) || !document.body || isWatchOrFullscreenRoute() || guideOpen) {
     if (rail) rail.remove();
     document.documentElement.dataset.m3FallbackRail = '0';
     return;
@@ -1348,7 +1356,7 @@ function syncFallbackRail() {
 }
 
 function tintPopups() {
-  if (currentCfg.theme !== 'material-you') return;
+  if (!isMaterialTheme(currentCfg)) return;
   const { cardTint, onSurface, h, isLight } = getPaletteTokens(currentCfg);
   const { rPopup } = getCornerRadii(currentCfg);
   const popups = document.querySelectorAll(
@@ -1379,7 +1387,7 @@ function ensureIconObserver() {
     scheduled = true;
     requestAnimationFrame(() => {
       scheduled = false;
-      if (currentCfg.theme === 'material-you') {
+      if (isMaterialTheme(currentCfg)) {
         ensureAvatarClipDefs();
         replaceYouTubeIconsWithM3();
         stampEmptyYtIcons();
@@ -3453,6 +3461,13 @@ function buildCss(cfg) {
   `
     : '';
 
+  const expressiveRules = isExpressiveTheme(cfg.theme)
+    ? buildExpressiveCss({
+        tokens: getExpressiveTokens(cfg),
+        ids: { drawerMod: DRAWER_MOD_ID, drawerPlug: DRAWER_PLUG_ID, backdrop: BACKDROP_ID }
+      })
+    : '';
+
   return `
     /* YouTube brand tokens → mod accent: kills the native red page-load bar
        and red accents before first paint. */
@@ -3624,6 +3639,7 @@ function buildCss(cfg) {
     input[type="checkbox"]:checked{background:${accentSolid}}
     input[type="checkbox"]:checked::after{transform:translateX(22px)}
     .m3-close{border:0;background:${primaryContainer};color:${onSurface};width:34px;height:34px;border-radius:999px;font-size:18px;cursor:pointer}
+    ${expressiveRules}
     ${reducedMotionRules}
   `;
 }
@@ -4172,7 +4188,7 @@ function syncDiscordActivity() {
 function syncDrawerValues(cfg) {
   const d = document.getElementById(DRAWER_MOD_ID);
   if (!d) return;
-  const theme = cfg.theme === 'default' ? 'default' : 'material-you';
+  const theme = validThemeId(cfg.theme);
   const appearance = cfg.appearance === 'light' ? 'light' : 'dark';
   const accent = (cfg.accent || '#a8c7fa').toLowerCase();
   const shape = getValidAvatarShapeId(cfg.avatarShape);
@@ -4482,6 +4498,7 @@ function ensureModUi() {
 
       const themeRow = makeSegmentedRow('theme', 'm3-theme', [
         ['material-you', 'Material You'],
+        [EXPRESSIVE_THEME_ID, 'Expressive'],
         ['default', 'Default']
       ]);
       const appearanceRow = makeSegmentedRow('mode', 'm3-appearance', [
@@ -4694,8 +4711,12 @@ function ensureModUi() {
 
 function applyCfg(cfg) {
   currentCfg = { ...currentCfg, ...cfg };
+  currentCfg.theme = validThemeId(currentCfg.theme);
   const el = document.documentElement;
-  el.dataset.m3Theme = currentCfg.theme || 'material-you';
+  // Material You core stays active for Expressive; the style profile is
+  // layered on top without touching any Material You rule.
+  el.dataset.m3Theme = isMaterialTheme(currentCfg) ? 'material-you' : currentCfg.theme;
+  el.dataset.m3Style = isExpressiveTheme(currentCfg.theme) ? 'expressive' : 'classic';
   el.dataset.m3Appearance = currentCfg.appearance === 'light' ? 'light' : 'dark';
   el.dataset.m3Amoled = String(Boolean(currentCfg.amoled));
   el.dataset.m3Motion = String(Boolean(currentCfg.reduceMotion));

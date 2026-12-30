@@ -194,7 +194,9 @@ async function main() {
       const st = document.getElementById('yt-mod-m3-style');
       return JSON.stringify({
         htmlTheme: document.documentElement.dataset.m3Theme || '',
+        htmlStyle: document.documentElement.dataset.m3Style || '',
         htmlAppearance: document.documentElement.dataset.m3Appearance || '',
+        themeOptions: d ? [...d.querySelectorAll('#m3-theme button')].map(b => b.dataset.value) : [],
         styleBytes: st ? st.textContent.length : 0,
         drawer: Boolean(d),
         pluginsDrawer: Boolean(p),
@@ -243,6 +245,7 @@ async function main() {
       assert.equal(state.toneSliders, true);
       assert.equal(state.snowSlider, true);
       assert.equal(state.newYearToggle, true);
+      assert.deepEqual(state.themeOptions, ['material-you', 'm3-expressive', 'default']);
       assert.ok(state.moreRows >= 5);
       assert.ok(state.drawer);
       assert.ok(state.pluginsDrawer);

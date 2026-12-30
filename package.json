@@ -1,6 +1,6 @@
 {
   "name": "yt-m3-desktop",
-  "version": "1.0.9",
+  "version": "1.1.0",
   "description": "YouTube wrapper with Material Design 3 settings, local plugins and anti-slop mod",
   "license": "Apache-2.0",
   "main": "main.js",
@@ -43,7 +43,9 @@
       "icon": "build/icon.ico",
       "signtoolOptions": {
         "certificateSubjectName": "YT Mod M3",
-        "signingHashAlgorithms": ["sha256"],
+        "signingHashAlgorithms": [
+          "sha256"
+        ],
         "rfc3161TimeStampServer": "http://timestamp.digicert.com",
         "sign": "scripts/sign-release.js"
       }

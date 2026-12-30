@@ -1,0 +1,64 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {
+  EXPRESSIVE_THEME_ID,
+  isExpressiveTheme,
+  isMaterialTheme,
+  validThemeId,
+  getExpressiveTokens,
+  buildExpressiveCss
+} = require('../lib/expressive.js');
+const { normalizeConfig } = require('../lib/config.js');
+const { getPaletteTokens } = require('../lib/pure.js');
+
+test('theme helpers classify Material You and Expressive as material themes', () => {
+  assert.equal(EXPRESSIVE_THEME_ID, 'm3-expressive');
+  assert.equal(isExpressiveTheme('m3-expressive'), true);
+  assert.equal(isExpressiveTheme('material-you'), false);
+  assert.equal(isMaterialTheme('material-you'), true);
+  assert.equal(isMaterialTheme({ theme: 'm3-expressive' }), true);
+  assert.equal(isMaterialTheme('default'), false);
+  assert.equal(validThemeId('m3-expressive'), 'm3-expressive');
+  assert.equal(validThemeId('bogus'), 'material-you');
+  assert.equal(validThemeId(undefined), 'material-you');
+});
+
+test('core palette keeps material tints for Expressive and exposes the flag', () => {
+  const expressive = getPaletteTokens({ theme: 'm3-expressive', appearance: 'dark', amoled: true, accent: '#a8c7fa' });
+  const classic = getPaletteTokens({ theme: 'material-you', appearance: 'dark', amoled: true, accent: '#a8c7fa' });
+  assert.equal(expressive.isMy, true);
+  assert.equal(expressive.isExpressive, true);
+  assert.equal(classic.isExpressive, false);
+  assert.equal(expressive.bgTint, classic.bgTint);
+});
+
+test('expressive tokens derive surfaces from the accent hue', () => {
+  const dark = getExpressiveTokens({ theme: 'm3-expressive', appearance: 'dark', amoled: false, accent: '#a8c7fa' });
+  const light = getExpressiveTokens({ theme: 'm3-expressive', appearance: 'light', amoled: false, accent: '#a8c7fa' });
+  assert.match(dark.surface, /^hsl\(/);
+  assert.match(light.surface, /^hsl\(/);
+  assert.notEqual(dark.surface, light.surface);
+  assert.match(dark.radii.card, /26px 10px/);
+  assert.match(dark.motion.spring, /cubic-bezier\(0\.34, 1\.56/);
+});
+
+test('expressive CSS is scoped to the style profile and respects reduced motion', () => {
+  const tokens = getExpressiveTokens({ theme: 'm3-expressive', appearance: 'dark', accent: '#a8c7fa' });
+  const css = buildExpressiveCss({
+    tokens,
+    ids: { drawerMod: 'yt-mod-m3-drawer', drawerPlug: 'yt-mod-m3-plugins-drawer', backdrop: 'yt-mod-m3-backdrop' }
+  });
+  assert.match(css, /data-m3-style="expressive"/);
+  assert.match(css, /#yt-mod-m3-drawer/);
+  assert.match(css, /--m3-spring:/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.doesNotMatch(css, /html\[data-m3-theme="m3-expressive"\]/);
+});
+
+test('config normalization accepts expressive and falls back on unknown themes', () => {
+  assert.equal(normalizeConfig({ theme: 'm3-expressive' }).theme, 'm3-expressive');
+  assert.equal(normalizeConfig({ theme: 'nope' }).theme, 'material-you');
+  assert.equal(normalizeConfig({}).theme, 'material-you');
+});

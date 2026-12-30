@@ -1739,7 +1739,8 @@ var require_pure = __commonJS({
       const { r, g, b } = hexToRgb2(validHex);
       const { h } = rgbToHsl2(r, g, b);
       const isLight = cfg.appearance === "light";
-      const isMy = cfg.theme === "material-you";
+      const isMy = cfg.theme === "material-you" || cfg.theme === "m3-expressive";
+      const isExpressive = cfg.theme === "m3-expressive";
       const bgTint = isLight ? isMy ? `hsl(${h}, 36%, 96%)` : "#f9f9f9" : cfg.amoled ? isMy ? `hsl(${h}, 32%, 3%)` : "#000000" : isMy ? `hsl(${h}, 28%, 9%)` : "#0f0f0f";
       const cardTint = isLight ? isMy ? `hsl(${h}, 42%, 90%)` : "#f1f1f1" : cfg.amoled ? isMy ? `hsl(${h}, 34%, 8%)` : "#141414" : isMy ? `hsl(${h}, 30%, 15%)` : "#1d1d1d";
       const cardHover = isLight ? isMy ? `hsl(${h}, 46%, 84%)` : "#e5e5e5" : isMy ? `hsl(${h}, 38%, 20%)` : "#272727";
@@ -1757,6 +1758,7 @@ var require_pure = __commonJS({
         bri,
         isLight,
         isMy,
+        isExpressive,
         bgTint: tone(bgTint),
         cardTint: tone(cardTint),
         cardHover: tone(cardHover),
@@ -1786,12 +1788,222 @@ var require_pure = __commonJS({
   }
 });
 
+// lib/expressive.js
+var require_expressive = __commonJS({
+  "lib/expressive.js"(exports2, module2) {
+    "use strict";
+    var { PALETTES: PALETTES2, hexToRgb: hexToRgb2, rgbToHsl: rgbToHsl2, getToneAdjustment, adjustTone } = require_pure();
+    var EXPRESSIVE_THEME_ID2 = "m3-expressive";
+    var MATERIAL_YOU_THEME_ID = "material-you";
+    var VALID_THEME_IDS = Object.freeze([MATERIAL_YOU_THEME_ID, EXPRESSIVE_THEME_ID2, "default"]);
+    function isExpressiveTheme2(theme) {
+      return theme === EXPRESSIVE_THEME_ID2;
+    }
+    function isMaterialTheme2(themeOrCfg) {
+      const theme = themeOrCfg && typeof themeOrCfg === "object" ? themeOrCfg.theme : themeOrCfg;
+      return theme === MATERIAL_YOU_THEME_ID || theme === EXPRESSIVE_THEME_ID2;
+    }
+    function validThemeId2(theme) {
+      return VALID_THEME_IDS.includes(theme) ? theme : MATERIAL_YOU_THEME_ID;
+    }
+    function getExpressiveTokens2(cfg = {}) {
+      const validHex = PALETTES2.some((p) => p.hex.toLowerCase() === (cfg.accent || "").toLowerCase()) ? cfg.accent : "#a8c7fa";
+      const { r, g, b } = hexToRgb2(validHex);
+      const { h } = rgbToHsl2(r, g, b);
+      const isLight = cfg.appearance === "light";
+      const { sat, bri } = getToneAdjustment(cfg);
+      const tone = (c) => adjustTone(c, sat, bri);
+      const hs = (hue, s, l, a) => tone(a == null ? `hsl(${hue}, ${s}%, ${l}%)` : `hsla(${hue}, ${s}%, ${l}%, ${a})`);
+      const h2 = (h + 195) % 360;
+      const h3 = (h + 42) % 360;
+      const surface = isLight ? hs(h, 42, 96) : cfg.amoled ? hs(h, 34, 4) : hs(h, 30, 11);
+      const surfaceLow = isLight ? hs(h, 45, 93) : cfg.amoled ? hs(h, 34, 7) : hs(h, 32, 14);
+      const surfaceContainer = isLight ? hs(h, 48, 89) : cfg.amoled ? hs(h, 36, 10) : hs(h, 34, 18);
+      const surfaceHigh = isLight ? hs(h, 52, 83) : cfg.amoled ? hs(h, 38, 14) : hs(h, 36, 22);
+      const onSurface = isLight ? hs(h, 55, 13) : hs(h, 95, 92);
+      const primaryContainer = isLight ? hs(h, 78, 45, 0.3) : hs(h, 78, 58, 0.4);
+      const secondaryContainer = isLight ? hs(h2, 80, 42, 0.34) : hs(h2, 82, 62, 0.46);
+      const tertiaryContainer = isLight ? hs(h3, 88, 44, 0.36) : hs(h3, 90, 64, 0.5);
+      return {
+        hue: h,
+        isLight,
+        surface,
+        surfaceLow,
+        surfaceContainer,
+        surfaceHigh,
+        onSurface,
+        primaryContainer,
+        secondaryContainer,
+        tertiaryContainer,
+        // Expressive shapes: asymmetric "cookie" corners instead of one radius.
+        radii: {
+          card: "26px 10px 26px 10px",
+          drawer: "30px 14px 30px 14px",
+          popup: "24px 10px 24px 10px",
+          control: "999px",
+          controlActive: "20px 7px 20px 7px",
+          thumb: "12px 4px 12px 4px"
+        },
+        // Spring-flavoured motion curves (CSS cubic-bezier approximations of
+        // spring responses: overshoot for tactile presses, soft-settle entry).
+        motion: {
+          spring: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+          springSoft: "cubic-bezier(0.22, 1.35, 0.36, 1)",
+          emphasized: "cubic-bezier(0.2, 0, 0, 1)",
+          standard: "cubic-bezier(0.2, 0, 0, 1)"
+        }
+      };
+    }
+    function buildExpressiveCss2({ tokens, ids = {} } = {}) {
+      if (!tokens) return "";
+      const S = 'html[data-m3-theme="material-you"][data-m3-style="expressive"]';
+      const drawerSel = [ids.drawerMod, ids.drawerPlug].filter(Boolean).map((id) => `#${id}`);
+      const drawer = drawerSel.length ? drawerSel.join(",") : "";
+      const backdrop = ids.backdrop ? `#${ids.backdrop}` : "";
+      const t2 = tokens.motion;
+      const r = tokens.radii;
+      const drawerRules = drawer ? `
+    ${S} ${drawer} {
+      border-radius: ${r.drawer} !important;
+      background: var(--m3-exp-surface) !important;
+      color: var(--m3-exp-on-surface) !important;
+      transition: transform 420ms ${t2.springSoft}, opacity 260ms ${t2.emphasized}, border-radius 420ms ${t2.springSoft} !important;
+    }` : "";
+      const backdropRules = backdrop ? `
+    ${S} ${backdrop} { transition: opacity 340ms ${t2.emphasized} !important; }` : "";
+      return `
+    /* ===== Material 3 Expressive layer (additive, scoped) ===== */
+    ${S} {
+      --m3-exp-surface: ${tokens.surface};
+      --m3-exp-surface-low: ${tokens.surfaceLow};
+      --m3-exp-container: ${tokens.surfaceContainer};
+      --m3-exp-high: ${tokens.surfaceHigh};
+      --m3-exp-on-surface: ${tokens.onSurface};
+      --m3-exp-primary-container: ${tokens.primaryContainer};
+      --m3-exp-secondary-container: ${tokens.secondaryContainer};
+      --m3-exp-tertiary-container: ${tokens.tertiaryContainer};
+      --m3-spring: ${t2.spring};
+      --m3-spring-soft: ${t2.springSoft};
+      --m3-emphasized: ${t2.emphasized};
+      --yt-spec-base-background: ${tokens.surface} !important;
+      --yt-spec-raised-background: ${tokens.surfaceContainer} !important;
+      --yt-spec-menu-background: ${tokens.surfaceLow} !important;
+      --yt-spec-text-primary: ${tokens.onSurface} !important;
+    }
+    ${backdropRules}
+    ${drawerRules}
+    /* Typography: stronger, tighter hierarchy */
+    ${S} .m3-title { font-size: 26px !important; font-weight: 700 !important; letter-spacing: -0.035em !important; line-height: 1.12 !important; }
+    ${S} .m3-row { font-size: 15px !important; }
+    ${S} .m3-tab { font-size: 14px !important; font-weight: 700 !important; letter-spacing: 0.01em !important; }
+    ${S} ytd-watch-metadata h1 { font-size: 24px !important; line-height: 1.18 !important; letter-spacing: -0.02em !important; font-weight: 700 !important; }
+    ${S} :is(a#video-title, .ytLockupMetadataViewModelTitle) yt-formatted-string { font-weight: 600 !important; letter-spacing: -0.01em !important; }
+    ${S} .ytChipShapeText { font-weight: 600 !important; }
+    /* Rows / segmented / tabs: container surfaces + shape morphing */
+    ${S} .m3-row {
+      border-radius: ${r.card} !important;
+      background: var(--m3-exp-container) !important;
+      padding: 16px 18px !important;
+      transition: transform 300ms ${t2.springSoft}, background-color 220ms ${t2.emphasized}, border-radius 320ms ${t2.springSoft} !important;
+    }
+    ${S} .m3-row:not(.m3-row-col):hover { background: var(--m3-exp-high) !important; transform: translateY(-1px) !important; }
+    ${S} .m3-row:not(.m3-row-col):active { transform: scale(0.985) !important; }
+    ${S} .m3-row-col:hover { background: var(--m3-exp-container) !important; }
+    ${S} .m3-seg { border-radius: 999px !important; background: var(--m3-exp-high) !important; padding: 4px !important; }
+    ${S} .m3-seg button {
+      border-radius: 999px !important;
+      font-weight: 700 !important;
+      transition: transform 280ms ${t2.spring}, background-color 200ms ${t2.emphasized}, color 200ms ${t2.emphasized}, border-radius 320ms ${t2.springSoft} !important;
+    }
+    ${S} .m3-seg button:hover { transform: translateY(-1px) scale(1.05) !important; border-radius: ${r.controlActive} !important; }
+    ${S} .m3-seg button.active { border-radius: ${r.controlActive} !important; transform: scale(1.03) !important; }
+    ${S} .m3-seg button:active { transform: scale(0.93) !important; }
+    ${S} .m3-tabs { border-radius: ${r.controlActive} !important; background: var(--m3-exp-high) !important; }
+    ${S} .m3-tab {
+      border-radius: 999px !important;
+      transition: transform 280ms ${t2.spring}, background-color 200ms ${t2.emphasized}, color 200ms ${t2.emphasized}, border-radius 320ms ${t2.springSoft} !important;
+    }
+    ${S} .m3-tab:hover { transform: translateY(-1px) !important; border-radius: ${r.controlActive} !important; }
+    ${S} .m3-tab[aria-selected="true"] { border-radius: ${r.controlActive} !important; transform: scale(1.02) !important; }
+    ${S} .m3-tab:active { transform: scale(0.94) !important; }
+    /* Buttons & chips: spring press, radius morph on hover/active */
+    ${S} button, ${S} a[role="button"] {
+      transition-property: background-color, color, opacity, transform, border-radius !important;
+      transition-duration: 280ms, 200ms, 200ms, 300ms, 340ms !important;
+      transition-timing-function: ${t2.spring}, ${t2.emphasized}, ${t2.emphasized}, ${t2.springSoft}, ${t2.springSoft} !important;
+    }
+    ${S} button:active, ${S} a[role="button"]:active { transform: scale(0.94) !important; }
+    ${S} .ytChipShapeChip {
+      border-radius: 999px !important;
+      transition: transform 300ms ${t2.spring}, background-color 200ms ${t2.emphasized}, color 200ms ${t2.emphasized}, border-radius 340ms ${t2.springSoft} !important;
+    }
+    ${S} .ytChipShapeChip:hover { transform: translateY(-1px) scale(1.04) !important; border-radius: ${r.controlActive} !important; }
+    ${S} .ytChipShapeChip.ytChipShapeActive { border-radius: ${r.controlActive} !important; transform: scale(1.02) !important; }
+    ${S} .ytChipShapeChip:active { transform: scale(0.94) !important; }
+    ${S} .m3-btn, ${S} .m3-menu-btn, ${S} .m3-swatch, ${S} .m3-shape-btn {
+      transition: transform 280ms ${t2.spring}, background-color 200ms ${t2.emphasized}, color 200ms ${t2.emphasized}, border-color 200ms ${t2.emphasized}, border-radius 320ms ${t2.springSoft} !important;
+    }
+    ${S} .m3-btn:hover, ${S} .m3-menu-btn:hover, ${S} .m3-swatch:hover, ${S} .m3-shape-btn:hover {
+      transform: translateY(-1px) scale(1.03) !important;
+      border-radius: ${r.controlActive} !important;
+    }
+    ${S} .m3-btn:active, ${S} .m3-menu-btn:active, ${S} .m3-swatch:active, ${S} .m3-shape-btn:active { transform: scale(0.94) !important; }
+    ${S} .m3-close { transition: transform 320ms ${t2.spring}, background-color 200ms ${t2.emphasized} !important; }
+    ${S} .m3-close:hover { transform: rotate(90deg) scale(1.08) !important; }
+    ${S} .m3-close:active { transform: rotate(90deg) scale(0.92) !important; }
+    /* Switch: thumb grows/morphs when on */
+    ${S} input[type="checkbox"] {
+      width: 54px !important; height: 30px !important; border-radius: 999px !important;
+      background: var(--m3-exp-high) !important;
+      transition: background-color 240ms ${t2.springSoft} !important;
+    }
+    ${S} input[type="checkbox"]::after {
+      width: 22px !important; height: 22px !important; top: 4px !important; left: 4px !important; border-radius: 50% !important;
+      transition: transform 340ms ${t2.spring}, width 240ms ${t2.springSoft}, height 240ms ${t2.springSoft}, border-radius 240ms ${t2.springSoft} !important;
+    }
+    ${S} input[type="checkbox"]:checked { background: var(--m3-accent) !important; }
+    ${S} input[type="checkbox"]:checked::after { transform: translateX(24px) !important; width: 28px !important; border-radius: 999px !important; }
+    ${S} input[type="checkbox"]:active::after { width: 18px !important; }
+    ${S} input[type="checkbox"]:checked:active::after { width: 32px !important; }
+    ${S} input[type="checkbox"]:focus-visible { outline: 3px solid var(--m3-accent) !important; outline-offset: 3px !important; }
+    /* Range: lively track scaling, disabled state tied to theme/motion */
+    ${S} .m3-range { transition: transform 260ms ${t2.springSoft}, opacity 200ms ${t2.emphasized} !important; }
+    ${S} .m3-range:hover { transform: scaleY(1.18) !important; }
+    ${S} .m3-range:active { transform: scaleY(1.35) !important; }
+    ${S} .m3-range:disabled { opacity: 0.45 !important; cursor: not-allowed !important; }
+    ${S} .m3-range-val { border-radius: ${r.controlActive} !important; font-weight: 700 !important; }
+    /* Popups/menus inherit the lifted surface */
+    ${S} .m3-menu-list { border-radius: ${r.popup} !important; background: var(--m3-exp-surface-low) !important; }
+    ${S} .m3-menu-item { transition: background-color 180ms ${t2.emphasized}, transform 240ms ${t2.springSoft} !important; }
+    ${S} .m3-menu-item:hover { transform: translateX(2px) !important; }
+    /* Player scrubber springs on hover/drag */
+    ${S} .html5-video-player .ytp-scrubber-button { transition: transform 320ms ${t2.spring} !important; }
+    ${S} .html5-video-player .ytp-progress-bar-container:hover:not([aria-disabled="true"]) .ytp-scrubber-button,
+    ${S} .html5-video-player.ytp-drag .ytp-scrubber-button { transform: scale(1.38) !important; }
+    @media (prefers-reduced-motion: reduce) {
+      ${S} *, ${S} *::before, ${S} *::after { animation: none !important; transition: none !important; }
+    }
+  `;
+    }
+    module2.exports = {
+      EXPRESSIVE_THEME_ID: EXPRESSIVE_THEME_ID2,
+      MATERIAL_YOU_THEME_ID,
+      VALID_THEME_IDS,
+      isExpressiveTheme: isExpressiveTheme2,
+      isMaterialTheme: isMaterialTheme2,
+      validThemeId: validThemeId2,
+      getExpressiveTokens: getExpressiveTokens2,
+      buildExpressiveCss: buildExpressiveCss2
+    };
+  }
+});
+
 // package.json
 var require_package = __commonJS({
   "package.json"(exports2, module2) {
     module2.exports = {
       name: "yt-m3-desktop",
-      version: "1.0.9",
+      version: "1.1.0",
       description: "YouTube wrapper with Material Design 3 settings, local plugins and anti-slop mod",
       license: "Apache-2.0",
       main: "main.js",
@@ -1834,7 +2046,9 @@ var require_package = __commonJS({
           icon: "build/icon.ico",
           signtoolOptions: {
             certificateSubjectName: "YT Mod M3",
-            signingHashAlgorithms: ["sha256"],
+            signingHashAlgorithms: [
+              "sha256"
+            ],
             rfc3161TimeStampServer: "http://timestamp.digicert.com",
             sign: "scripts/sign-release.js"
           }
@@ -1964,6 +2178,14 @@ var {
   rgbToHsl,
   getPaletteTokens
 } = require_pure();
+var {
+  EXPRESSIVE_THEME_ID,
+  isExpressiveTheme,
+  isMaterialTheme,
+  validThemeId,
+  getExpressiveTokens,
+  buildExpressiveCss
+} = require_expressive();
 var APP_VERSION = require_package().version;
 var VERSION_CHIP_ID = "yt-mod-m3-version";
 var UPDATE_SNACKBAR_ID = "yt-mod-m3-update";
@@ -1989,7 +2211,7 @@ function ensureGuideButtonFallback() {
     () => {
       const wasOpen = Boolean(drawer.opened || drawer.hasAttribute("opened"));
       setTimeout(() => {
-        if (currentCfg.theme !== "material-you") return;
+        if (!isMaterialTheme(currentCfg)) return;
         const nowOpen = Boolean(drawer.opened || drawer.hasAttribute("opened"));
         if (nowOpen === wasOpen) {
           if ("opened" in drawer) drawer.opened = !wasOpen;
@@ -2619,7 +2841,7 @@ function scheduleIconSync() {
   iconSyncRaf = requestAnimationFrame(() => {
     iconSyncRaf = 0;
     try {
-      if (currentCfg.theme === "material-you") {
+      if (isMaterialTheme(currentCfg)) {
         replaceYouTubeIconsWithM3();
         stampEmptyYtIcons();
       }
@@ -2682,7 +2904,7 @@ function detectMenuIconKey(item) {
   return detectButtonIconKey(item) || detectIconKey(item);
 }
 function replaceMenuIconsWithM3() {
-  if (currentCfg.theme !== "material-you" && currentCfg.theme !== "default") return;
+  if (!isMaterialTheme(currentCfg) && currentCfg.theme !== "default") return;
   const items = document.querySelectorAll("ytd-menu-service-item-renderer, ytd-menu-navigation-item-renderer");
   for (const item of items) {
     const key = detectMenuIconKey(item);
@@ -2699,7 +2921,7 @@ function replaceMenuIconsWithM3() {
   }
 }
 function ensureSecondaryBellChevron() {
-  if (currentCfg.theme !== "material-you") return;
+  if (!isMaterialTheme(currentCfg)) return;
   const slot = document.querySelector("#notification-preference-button .ytSpecButtonShapeNextSecondaryIcon");
   if (!slot) return;
   if (slot.closest("[invisible]")) return;
@@ -2716,7 +2938,7 @@ function ensureSecondaryBellChevron() {
 function replaceYouTubeIconsWithM3() {
   ensureSecondaryBellChevron();
   replaceMenuIconsWithM3();
-  if (currentCfg.theme !== "material-you") return;
+  if (!isMaterialTheme(currentCfg)) return;
   replaceButtonIconsWithM3();
   replaceSearchKeyboardIcon();
   replacePlayerIconsWithM3();
@@ -2771,7 +2993,7 @@ function ensureSheetObserver() {
   const container = document.querySelector("ytd-popup-container");
   if (!container) return;
   sheetObserver = new MutationObserver(() => {
-    if (currentCfg.theme !== "material-you") return;
+    if (!isMaterialTheme(currentCfg)) return;
     for (const dd of queryAll(container, "ironDropdown")) {
       dd.classList.remove("m3-sheet-closing");
     }
@@ -2817,7 +3039,7 @@ function syncLogoHat(svg, host) {
   svg.appendChild(hat);
 }
 function replaceYouTubeLogoWithM3() {
-  if (currentCfg.theme !== "material-you") return;
+  if (!isMaterialTheme(currentCfg)) return;
   const hosts = document.querySelectorAll("yt-icon#logo-icon");
   for (const host of hosts) {
     let existing = host.querySelector(":scope > svg.m3-logo");
@@ -2860,7 +3082,7 @@ function isWatchOrFullscreenRoute() {
 function syncFallbackRail() {
   const rail = document.getElementById(FALLBACK_RAIL_ID);
   const guideOpen = document.querySelector("tp-yt-app-drawer#guide")?.hasAttribute("opened") || document.querySelector("ytd-app")?.hasAttribute("guide-persistent-and-visible");
-  if (currentCfg.theme !== "material-you" || !document.body || isWatchOrFullscreenRoute() || guideOpen) {
+  if (!isMaterialTheme(currentCfg) || !document.body || isWatchOrFullscreenRoute() || guideOpen) {
     if (rail) rail.remove();
     document.documentElement.dataset.m3FallbackRail = "0";
     return;
@@ -2929,7 +3151,7 @@ function syncFallbackRail() {
   document.body.appendChild(nav);
 }
 function tintPopups() {
-  if (currentCfg.theme !== "material-you") return;
+  if (!isMaterialTheme(currentCfg)) return;
   const { cardTint, onSurface, h, isLight } = getPaletteTokens(currentCfg);
   const { rPopup } = getCornerRadii(currentCfg);
   const popups = document.querySelectorAll(
@@ -2956,7 +3178,7 @@ function ensureIconObserver() {
     scheduled = true;
     requestAnimationFrame(() => {
       scheduled = false;
-      if (currentCfg.theme === "material-you") {
+      if (isMaterialTheme(currentCfg)) {
         ensureAvatarClipDefs();
         replaceYouTubeIconsWithM3();
         stampEmptyYtIcons();
@@ -4980,6 +5202,10 @@ function buildCss(cfg) {
       scroll-behavior: auto !important;
     }
   ` : "";
+  const expressiveRules = isExpressiveTheme(cfg.theme) ? buildExpressiveCss({
+    tokens: getExpressiveTokens(cfg),
+    ids: { drawerMod: DRAWER_MOD_ID, drawerPlug: DRAWER_PLUG_ID, backdrop: BACKDROP_ID }
+  }) : "";
   return `
     /* YouTube brand tokens \u2192 mod accent: kills the native red page-load bar
        and red accents before first paint. */
@@ -5151,6 +5377,7 @@ function buildCss(cfg) {
     input[type="checkbox"]:checked{background:${accentSolid}}
     input[type="checkbox"]:checked::after{transform:translateX(22px)}
     .m3-close{border:0;background:${primaryContainer};color:${onSurface};width:34px;height:34px;border-radius:999px;font-size:18px;cursor:pointer}
+    ${expressiveRules}
     ${reducedMotionRules}
   `;
 }
@@ -5638,7 +5865,7 @@ function syncDiscordActivity() {
 function syncDrawerValues(cfg) {
   const d = document.getElementById(DRAWER_MOD_ID);
   if (!d) return;
-  const theme = cfg.theme === "default" ? "default" : "material-you";
+  const theme = validThemeId(cfg.theme);
   const appearance = cfg.appearance === "light" ? "light" : "dark";
   const accent = (cfg.accent || "#a8c7fa").toLowerCase();
   const shape = getValidAvatarShapeId(cfg.avatarShape);
@@ -5920,6 +6147,7 @@ function ensureModUi() {
       selectTab(activeDrawerTab);
       const themeRow = makeSegmentedRow("theme", "m3-theme", [
         ["material-you", "Material You"],
+        [EXPRESSIVE_THEME_ID, "Expressive"],
         ["default", "Default"]
       ]);
       const appearanceRow = makeSegmentedRow("mode", "m3-appearance", [
@@ -6113,8 +6341,10 @@ function ensureModUi() {
 }
 function applyCfg(cfg) {
   currentCfg = { ...currentCfg, ...cfg };
+  currentCfg.theme = validThemeId(currentCfg.theme);
   const el = document.documentElement;
-  el.dataset.m3Theme = currentCfg.theme || "material-you";
+  el.dataset.m3Theme = isMaterialTheme(currentCfg) ? "material-you" : currentCfg.theme;
+  el.dataset.m3Style = isExpressiveTheme(currentCfg.theme) ? "expressive" : "classic";
   el.dataset.m3Appearance = currentCfg.appearance === "light" ? "light" : "dark";
   el.dataset.m3Amoled = String(Boolean(currentCfg.amoled));
   el.dataset.m3Motion = String(Boolean(currentCfg.reduceMotion));

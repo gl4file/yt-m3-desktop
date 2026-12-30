@@ -43,6 +43,55 @@
       .row:active {
         transform: scale(0.985);
       }
+      /* Material 3 Expressive profile for this page (mirrors the in-app
+         layer in lib/expressive.js; Material You stays untouched). */
+      html[data-m3-style='expressive'] {
+        --ease: cubic-bezier(0.22, 1.35, 0.36, 1);
+        --dur: 320ms;
+      }
+      html[data-m3-style='expressive'] .row {
+        border-radius: 26px 10px 26px 10px;
+        padding: 16px 18px;
+        font-size: 15px;
+        font-weight: 600;
+        transition:
+          transform 320ms cubic-bezier(0.22, 1.35, 0.36, 1),
+          background-color 220ms cubic-bezier(0.2, 0, 0, 1),
+          border-radius 340ms cubic-bezier(0.22, 1.35, 0.36, 1);
+      }
+      html[data-m3-style='expressive'] .row:hover {
+        transform: translateY(-1px) scale(1.005);
+      }
+      html[data-m3-style='expressive'] .row:active {
+        transform: scale(0.985);
+      }
+      html[data-m3-style='expressive'] select,
+      html[data-m3-style='expressive'] input[type='text'] {
+        border-radius: 20px 7px 20px 7px;
+        font-weight: 600;
+        transition:
+          transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
+          border-radius 320ms cubic-bezier(0.22, 1.35, 0.36, 1);
+      }
+      html[data-m3-style='expressive'] input[type='range'] {
+        transition: transform 260ms cubic-bezier(0.22, 1.35, 0.36, 1);
+      }
+      html[data-m3-style='expressive'] input[type='range']:hover {
+        transform: scaleY(1.18);
+      }
+      html[data-m3-style='expressive'] input[type='range']:disabled,
+      html[data-m3-style='expressive'] select:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html[data-m3-style='expressive'] *,
+        html[data-m3-style='expressive'] *::before,
+        html[data-m3-style='expressive'] *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
       select,
       input[type='color'],
       input[type='text'] {
@@ -185,6 +234,7 @@
       <span data-i18n="theme">Тема</span>
       <select id="theme">
         <option value="material-you">Material You</option>
+        <option value="m3-expressive">Material 3 Expressive</option>
         <option value="default">Default</option>
       </select>
     </label>
@@ -393,6 +443,7 @@
           accent.value = c.accent;
         }
         theme.value = c.theme || 'material-you';
+        document.documentElement.dataset.m3Style = theme.value === 'm3-expressive' ? 'expressive' : 'classic';
         appearance.value = c.appearance === 'light' ? 'light' : 'dark';
         const pct = Number.isFinite(Number(c.cornerRadiusPct))
           ? Math.max(0, Math.min(100, Math.round(Number(c.cornerRadiusPct))))
@@ -438,6 +489,7 @@
         brightnessVal.textContent = bri + '%';
         snowIntensityVal.textContent = snowIntensity.value + '%';
         snowIntensity.disabled = !newYear.checked || motion.checked;
+        document.documentElement.dataset.m3Style = theme.value === 'm3-expressive' ? 'expressive' : 'classic';
         api.setCfg({
           theme: theme.value,
           appearance: appearance.value === 'light' ? 'light' : 'dark',

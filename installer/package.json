@@ -1,6 +1,6 @@
 {
   "name": "yt-mod-m3-setup",
-  "version": "1.0.9",
+  "version": "1.1.0",
   "description": "Material You installer for YT Mod M3",
   "license": "Apache-2.0",
   "main": "main.js",
@@ -21,7 +21,9 @@
       "icon": "../build/icon.ico",
       "signtoolOptions": {
         "certificateSubjectName": "YT Mod M3",
-        "signingHashAlgorithms": ["sha256"],
+        "signingHashAlgorithms": [
+          "sha256"
+        ],
         "rfc3161TimeStampServer": "http://timestamp.digicert.com",
         "sign": "sign-release.js"
       }
@@ -44,10 +46,26 @@
       "package.json"
     ],
     "extraResources": [
-      { "from": "../dist/win-unpacked", "to": "payload", "filter": ["**/*", "!LICENSES.chromium.html"] },
-      { "from": "../build/icon.ico", "to": "icon.ico" },
-      { "from": "../build/icon.ico", "to": "payload/icon.ico" },
-      { "from": "../LICENSE", "to": "payload/LICENSE" }
+      {
+        "from": "../dist/win-unpacked",
+        "to": "payload",
+        "filter": [
+          "**/*",
+          "!LICENSES.chromium.html"
+        ]
+      },
+      {
+        "from": "../build/icon.ico",
+        "to": "icon.ico"
+      },
+      {
+        "from": "../build/icon.ico",
+        "to": "payload/icon.ico"
+      },
+      {
+        "from": "../LICENSE",
+        "to": "payload/LICENSE"
+      }
     ]
   }
 }
