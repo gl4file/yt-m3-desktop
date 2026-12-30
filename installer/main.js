@@ -192,6 +192,21 @@ async function copyDir(src, dst, onProgress) {
   }
 }
 
+async function waitForExeUnlocked(exe, timeoutMs = 20000) {
+  if (!exe || !fs.existsSync(exe)) return true;
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    try {
+      const fd = fs.openSync(exe, 'r+');
+      fs.closeSync(fd);
+      return true;
+    } catch {
+      await new Promise((r) => setTimeout(r, 250));
+    }
+  }
+  return false;
+}
+
 async function doInstall(targetDir, mode, emit) {
   const payload = path.join(process.resourcesPath, 'payload');
   const iconSrc = path.join(process.resourcesPath, 'icon.ico');
@@ -199,6 +214,16 @@ async function doInstall(targetDir, mode, emit) {
     throw new Error('Не найдены файлы приложения в пакете установщика.');
   }
   emit('progress', { pct: 5, label: 'Подготовка папки…' });
+  // Never copy over a running app: wait for it to exit (update flow) or
+  // stop with a clear message (manual install). Copying over a live exe
+  // corrupts files and can discard the browser profile (logout).
+  const targetExe = path.join(targetDir, 'YT Mod M3.exe');
+  const unlocked = await waitForExeUnlocked(targetExe, UPDATE_DIR ? 20000 : 6000);
+  if (fs.existsSync(targetExe) && !unlocked) {
+    throw new Error(
+      'Приложение YT Mod M3 сейчас запущено. Закройте его и запустите установку снова — так ваш профиль и вход в аккаунт сохранятся.'
+    );
+  }
   await fsp.mkdir(targetDir, { recursive: true });
   emit('progress', { pct: 12, label: 'Копирование приложения…' });
   await copyDir(payload, targetDir, (done, total) => {
@@ -304,8 +329,9 @@ ipcMain.on('setup:close', () => {
 if (UPDATE_DIR) {
   app.whenReady().then(async () => {
     try {
-      // Give the quitting app time to release its executable lock.
-      await new Promise((r) => setTimeout(r, 1800));
+      // Wait until the quitting app releases its executable (and profile)
+      // instead of a fixed sleep, so the copy never races the old process.
+      await waitForExeUnlocked(path.join(UPDATE_DIR, 'YT Mod M3.exe'), 20000);
       await doInstall(UPDATE_DIR, 'user', () => {});
       const exe = path.join(UPDATE_DIR, 'YT Mod M3.exe');
       if (fs.existsSync(exe)) shell.openPath(exe);

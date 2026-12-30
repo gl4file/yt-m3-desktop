@@ -21,6 +21,21 @@ test('main.js is a thin bootstrap (≤300 lines) delegating to lib modules', () 
   assert.match(src, /require\('\.\/lib\/cdp-bridge\.js'\)/);
 });
 
+test('main.js pins userData so updates keep the login profile', () => {
+  const src = readMain();
+  assert.match(src, /setPath\('userData'/);
+  assert.match(src, /'yt-m3-desktop'/);
+  assert.match(src, /requestSingleInstanceLock/);
+  assert.match(src, /flushStore/);
+});
+
+test('updater launches the installer in silent --update mode', () => {
+  const updater = fs.readFileSync(path.join(__dirname, '..', 'lib', 'updater-main.js'), 'utf8');
+  assert.match(updater, /--update=\$\{updateDir\}/);
+  const installer = fs.readFileSync(path.join(__dirname, '..', 'installer', 'main.js'), 'utf8');
+  assert.match(installer, /waitForExeUnlocked/);
+});
+
 test('window module declares hardened webPreferences', () => {
   const libWindow = fs.readFileSync(path.join(__dirname, '..', 'lib', 'window.js'), 'utf8');
   assert.match(libWindow, /nodeIntegration: false/);
