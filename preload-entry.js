@@ -104,7 +104,8 @@ const {
   rgbToHsl,
   getPaletteTokens
 } = require('./lib/pure.js');
-const { EXP_ICONS, EXP_MENU_KEYS } = require('./lib/expressive-icons.js');
+const { EXP_ICONS, EXP_MENU_KEYS, EXP_GLYPH_NAMES } = require('./lib/expressive-icons.js');
+const { SYMBOLS_ROUNDED_400, SYMBOLS_ROUNDED_600 } = require('./lib/expressive-fonts.js');
 const { EXP_SHAPES } = require('./lib/expressive-shapes.js');
 const {
   EXPRESSIVE_THEME_ID,
@@ -446,23 +447,17 @@ const MENU_GLYPHS = {
 };
 
 function createMenuSvgIcon(key, size) {
-  // Expressive uses the filled from-scratch glyphs instead of stroke bells.
-  if (isExpressiveTheme(currentCfg.theme) && EXP_ICONS[key]) {
-    const svg = document.createElementNS(SVG_NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('width', String(size));
-    svg.setAttribute('height', String(size));
-    svg.setAttribute('aria-hidden', 'true');
-    svg.classList.add('m3-yt-icon');
-    svg.dataset.m3IconKey = key;
-    svg.dataset.m3IconSet = 'expressive';
-    const items = typeof EXP_ICONS[key] === 'string' ? [EXP_ICONS[key]] : EXP_ICONS[key];
-    for (const d of items) {
-      const path = document.createElementNS(SVG_NS, 'path');
-      path.setAttribute('d', d);
-      svg.appendChild(path);
-    }
-    return svg;
+  // Expressive menu rows use the same official font glyphs as buttons.
+  if (isExpressiveTheme(currentCfg.theme) && EXP_GLYPH_NAMES[key]) {
+    const glyph = document.createElement('span');
+    glyph.className = 'm3-yt-icon m3-exp-glyph';
+    glyph.dataset.m3IconKey = key;
+    glyph.dataset.m3IconSet = 'expressive';
+    glyph.dataset.expGlyph = key;
+    glyph.setAttribute('aria-hidden', 'true');
+    glyph.style.fontSize = `${size}px`;
+    glyph.textContent = EXP_GLYPH_NAMES[key];
+    return glyph;
   }
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
@@ -480,25 +475,27 @@ function createMenuSvgIcon(key, size) {
 }
 
 function createSvgIcon(name, size) {
-  // Expressive theme swaps in the from-scratch icon set (lib/expressive-icons.js);
+  // Expressive theme swaps in the official Material Symbols Rounded glyphs
+  // (lib/expressive-icons.js EXP_GLYPH_NAMES + bundled variable font);
   // every host is re-stamped by the observer when the theme changes.
-  const expDef = isExpressiveTheme(currentCfg.theme) ? EXP_ICONS[name] : null;
+  // Classic Material You always renders its original SVG paths below.
+  if (isExpressiveTheme(currentCfg.theme) && EXP_GLYPH_NAMES[name]) {
+    const glyph = document.createElement('span');
+    glyph.className = 'm3-yt-icon m3-exp-glyph';
+    glyph.dataset.m3IconSet = 'expressive';
+    glyph.dataset.expGlyph = name;
+    glyph.setAttribute('aria-hidden', 'true');
+    glyph.style.fontSize = `${size}px`;
+    glyph.textContent = EXP_GLYPH_NAMES[name];
+    return glyph;
+  }
+
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('width', String(size));
   svg.setAttribute('height', String(size));
   svg.setAttribute('aria-hidden', 'true');
   svg.classList.add('m3-yt-icon');
-  if (expDef) {
-    svg.dataset.m3IconSet = 'expressive';
-    const items = typeof expDef === 'string' ? [expDef] : expDef;
-    for (const d of items) {
-      const p = document.createElementNS(SVG_NS, 'path');
-      p.setAttribute('d', d);
-      svg.appendChild(p);
-    }
-    return svg;
-  }
 
   if (name === 'shorts') {
     const body = document.createElementNS(SVG_NS, 'path');
@@ -708,8 +705,9 @@ function iconNodesMatch(nodes, key) {
   if (nodes.length !== want) return false;
   for (let i = 0; i < nodes.length; i++) {
     const n = nodes[i];
-    if (!n.matches || !n.matches('svg.m3-yt-icon')) return false;
-    if (n.dataset.m3IconKey !== key) return false;
+    if (!n.matches || !n.matches(':is(svg,span).m3-yt-icon')) return false;
+    if (n.dataset.m3IconKey && n.dataset.m3IconKey !== key) return false;
+    if (!n.dataset.m3IconKey && n.dataset.expGlyph && n.dataset.expGlyph !== key) return false;
     // Re-stamp when the icon set changes (classic <-> expressive).
     const wantSet = isExpressiveTheme(currentCfg.theme) ? 'expressive' : '';
     if ((n.dataset.m3IconSet || '') !== wantSet) return false;
@@ -743,7 +741,7 @@ function replaceIconHost(host, key) {
 // Keep YouTube's animated/lottie node in place (its JS holds references to it)
 // but hide it with CSS and show our M3 glyph(s) instead.
 function overlayIconHost(host, key) {
-  const own = [...host.children].filter((el) => el.matches('svg.m3-yt-icon.m3-icon-overlay'));
+  const own = [...host.children].filter((el) => el.matches(':is(svg,span).m3-yt-icon.m3-icon-overlay'));
   if (host.dataset.m3IconKey === key && host.dataset.m3IconMode === 'overlay' && iconNodesMatch(own, key)) return;
   for (const el of own) el.remove();
   const nodes = buildIconNodes(key);
@@ -769,8 +767,8 @@ function pickButtonIconHost(btn) {
   // only the SVG itself is swapped, the item's text and click target stay.
   const nativeSvg =
     [...btn.querySelectorAll(':scope svg')].find(
-      (s) => !s.closest('.ytSpecButtonShapeNextSecondaryIcon') && !s.closest('svg.m3-yt-icon')
-    ) || [...btn.querySelectorAll('svg')].find((s) => !s.closest('svg.m3-yt-icon'));
+      (s) => !s.closest('.ytSpecButtonShapeNextSecondaryIcon') && !s.closest(':is(svg,span).m3-yt-icon')
+    ) || [...btn.querySelectorAll('svg')].find((s) => !s.closest(':is(svg,span).m3-yt-icon'));
   if (nativeSvg) return { host: nativeSvg.parentElement, mode: 'replace', replaceParent: true };
 
   const spec = btn.querySelector('.ytSpecButtonShapeNextIcon');
@@ -837,7 +835,7 @@ function replaceButtonIconsWithM3() {
     // Exception: the subscription bell's secondary slot IS the chevron we
     // install on purpose (ensureSecondaryBellChevron) — never strip it here.
     if (!btn.closest('#notification-preference-button')) {
-      for (const stale of btn.querySelectorAll('.ytSpecButtonShapeNextSecondaryIcon svg.m3-yt-icon')) {
+      for (const stale of btn.querySelectorAll('.ytSpecButtonShapeNextSecondaryIcon :is(svg,span).m3-yt-icon')) {
         stale.remove();
       }
     }
@@ -880,7 +878,7 @@ function replaceButtonIconsWithM3() {
       // wrapper) would hide/duplicate this fresh wrapper; clear it first.
       const spec = btn.querySelector('.ytSpecButtonShapeNextIcon[data-m3-icon-mode="overlay"]');
       if (spec && spec !== picked.host) {
-        for (const el of spec.querySelectorAll(':scope > svg.m3-yt-icon.m3-icon-overlay')) el.remove();
+        for (const el of spec.querySelectorAll(':scope > :is(svg,span).m3-yt-icon.m3-icon-overlay')) el.remove();
         spec.removeAttribute('data-m3-icon-key');
         spec.removeAttribute('data-m3-icon-mode');
       }
@@ -899,7 +897,7 @@ function replaceButtonIconsWithM3() {
 function replaceSearchKeyboardIcon() {
   const buttons = document.querySelectorAll('button.ytdTextInputAssistantButton');
   for (const btn of buttons) {
-    const own = btn.querySelector(':scope > svg.m3-yt-icon[data-m3-icon-key="keyboard"]');
+    const own = btn.querySelector(':scope > :is(svg,span).m3-yt-icon[data-m3-icon-key="keyboard"]');
     if (own && btn.children.length === 1) continue;
     const svg = createSvgIcon('keyboard', 20);
     svg.dataset.m3IconKey = 'keyboard';
@@ -973,7 +971,7 @@ function replacePlayerIconsWithM3() {
       if (!btn) continue;
       const sig = spec.kind === 'single' ? `s:${spec.icon}` : `t:${spec.icons.map((i) => i[0]).join(',')}`;
       const wantCount = spec.kind === 'single' ? 1 : spec.icons.length;
-      const own = [...btn.children].filter((el) => el.matches('svg.m3-player-icon'));
+      const own = [...btn.children].filter((el) => el.matches(':is(svg,span).m3-player-icon'));
       if (btn.dataset.m3PlayerIconSig !== sig || own.length !== wantCount) {
         for (const el of own) el.remove();
         if (spec.kind === 'single') {
@@ -1076,34 +1074,57 @@ function detectMenuIconKey(item) {
   if (/на основе предпочтений|personalized/.test(label)) return 'bellPersonalized';
   if (/уведомл|notification/.test(label)) return 'bellFilled';
   if (label === 'все' || label.startsWith('все ') || /^all\b/.test(label)) return 'bellFilled';
+  // Account sheet rows carry their labels in the item text; getActionLabel
+  // only reads aria/title, so check the plain text first for those rows.
+  if (/аккаунт google|google account/.test(label)) return 'googleAccount';
+  if (/сменить аккаунт|switch account/.test(label)) return 'switchAccount';
+  if (/семейный центр|family center/.test(label)) return 'family';
+  if (/^выйти|log out|sign out/.test(label)) return 'logout';
+  if (/творческая студия|youtube studio/.test(label)) return 'studio';
+  if (/покупки и платные подписки|purchases and subscriptions/.test(label)) return 'purchases';
+  if (/ваши данные на youtube|your data on youtube/.test(label)) return 'shieldCheck';
+  if (/быстрые клавиши|keyboard shortcuts/.test(label)) return 'keyboardFull';
+  if (/настройки|settings/.test(label) && !/уведомлен|notification/.test(label)) return 'settingsOutlined';
+  if (/справка|help/.test(label)) return 'help';
+  if (/отправить отзыв|send feedback/.test(label)) return 'feedback';
   return detectButtonIconKey(item) || detectIconKey(item);
 }
 
 function replaceMenuIconsWithM3() {
   if (!isMaterialTheme(currentCfg) && currentCfg.theme !== 'default') return;
-  const items = document.querySelectorAll('ytd-menu-service-item-renderer, ytd-menu-navigation-item-renderer');
+  const items = document.querySelectorAll(
+    'ytd-menu-service-item-renderer, ytd-menu-navigation-item-renderer, ytd-compact-link-renderer'
+  );
   for (const item of items) {
     const key = detectMenuIconKey(item);
     if (!key) continue;
-    const shape = item.querySelector('.yt-icon-shape > div');
-    if (!shape || shape.querySelector('img')) continue;
+    const shape =
+      item.querySelector('.yt-icon-shape > div') ||
+      item.querySelector('#content-icon yt-icon') ||
+      item.querySelector('#endpoint yt-icon');
+    if (!shape) continue;
+    // `<yt-icon>` hosts stamp the glyph into its inner div/span; replace there.
+    const shapeHost = shape.tagName && shape.tagName.toLowerCase() === 'yt-icon' ? (shape.querySelector(':scope > div') || shape.querySelector(':scope > span') || shape) : shape;
+    // Avatar rows use an <img> in #content-icon; only swap SVG/glyph hosts.
+    if (shapeHost.querySelector && shapeHost.querySelector('img') && !shapeHost.querySelector(':is(svg,span).m3-yt-icon')) continue;
     // Only the 4 notification-menu items use the redesigned M3 stroke glyphs;
     // all other menu items keep YouTube's native icons in the Default theme.
     // Expressive replaces every menu glyph with its from-scratch set.
     if (!MENU_GLYPHS[key] && !(isExpressiveTheme(currentCfg.theme) && EXP_MENU_KEYS.includes(key))) continue;
-    const own = [...shape.children];
+    const own = [...shapeHost.children];
     const wantSet = isExpressiveTheme(currentCfg.theme) ? 'expressive' : '';
     if (
-      shape.dataset.m3IconKey === key &&
-      shape.dataset.m3IconMode === 'menu-stroke' &&
+      shapeHost.dataset.m3IconKey === key &&
+      shapeHost.dataset.m3IconMode === 'menu-stroke' &&
       own.length === 1 &&
-      own[0].matches('svg.m3-yt-icon') &&
-      (own[0].dataset.m3IconSet || '') === wantSet
+      own[0].matches(':is(svg,span).m3-yt-icon') &&
+      (own[0].dataset.m3IconSet || '') === wantSet &&
+      (own[0].dataset.m3IconKey === key || own[0].dataset.expGlyph === key)
     )
       continue;
-    shape.replaceChildren(createMenuSvgIcon(key, 24));
-    shape.dataset.m3IconKey = key;
-    shape.dataset.m3IconMode = 'menu-stroke';
+    shapeHost.replaceChildren(createMenuSvgIcon(key, 24));
+    shapeHost.dataset.m3IconKey = key;
+    shapeHost.dataset.m3IconMode = 'menu-stroke';
   }
 }
 
@@ -1118,11 +1139,11 @@ function ensureSecondaryBellChevron() {
   // channels hide #notification-preference-button with the [invisible] attr).
   if (slot.closest('[invisible]')) return;
   // Replace any native (or duplicated) glyph with exactly one M3 chevron.
-  const has = slot.querySelector(':scope > svg.m3-yt-icon[data-m3-icon-key="arrowDropDown"]');
+  const has = slot.querySelector(':scope > :is(svg,span).m3-yt-icon[data-m3-icon-key="arrowDropDown"]');
   const count = slot.querySelectorAll('svg').length;
   if (has && count === 1) return;
   slot.replaceChildren(createSvgIcon('arrowDropDown', 18));
-  const svg = slot.querySelector('svg.m3-yt-icon');
+  const svg = slot.querySelector(':is(svg,span).m3-yt-icon');
   if (svg) {
     svg.dataset.m3IconKey = 'arrowDropDown';
     svg.style.display = 'block';
@@ -1152,17 +1173,14 @@ function replaceYouTubeIconsWithM3() {
       entry.querySelector('yt-icon.guide-icon') || entry.querySelector('#icon') || entry.querySelector('yt-icon');
     if (!host || host.hasAttribute('hidden') || host.querySelector('img')) continue;
 
-    const ownSvgs = host.querySelectorAll(':scope > svg.m3-yt-icon');
+    const ownSvgs = host.querySelectorAll(':scope > :is(svg,span).m3-yt-icon');
     const allSvgs = host.querySelectorAll('svg');
     const wantSet = isExpressiveTheme(currentCfg.theme) ? 'expressive' : '';
     const setOk = ownSvgs.length === 1 && (ownSvgs[0].dataset.m3IconSet || '') === wantSet;
-    if (
-      host.children.length === 1 &&
-      allSvgs.length === 1 &&
+    const keyOk =
       ownSvgs.length === 1 &&
-      ownSvgs[0].dataset.m3IconKey === key &&
-      setOk
-    ) {
+      (ownSvgs[0].dataset.m3IconKey === key || ownSvgs[0].dataset.expGlyph === key);
+    if (host.children.length === 1 && ownSvgs.length === 1 && keyOk && setOk) {
       continue;
     }
 
@@ -1179,8 +1197,8 @@ function replaceYouTubeIconsWithM3() {
     if (!key) continue;
     const shape = item.querySelector('.ytListItemViewModelImage span.yt-icon-shape > div');
     if (!shape) continue;
-    const own = shape.querySelector(':scope > svg.m3-yt-icon');
-    if (own && shape.children.length === 1 && own.dataset.m3IconKey === key) continue;
+    const own = shape.querySelector(':scope > :is(svg,span).m3-yt-icon');
+    if (own && shape.children.length === 1 && (own.dataset.m3IconKey === key || own.dataset.expGlyph === key)) continue;
     const freshSvg = createSvgIcon(key, 24);
     freshSvg.dataset.m3IconKey = key;
     shape.replaceChildren(freshSvg);
@@ -1350,7 +1368,7 @@ function syncFallbackRail() {
   }
   const renderedEntriesCount = entries.filter((e) => {
     const svg =
-      e.querySelector('yt-icon.guide-icon svg') || e.querySelector('svg.m3-yt-icon') || e.querySelector('svg');
+      e.querySelector('yt-icon.guide-icon svg') || e.querySelector(':is(svg,span).m3-yt-icon') || e.querySelector('svg');
     if (!svg) return false;
     const r = svg.getBoundingClientRect();
     return r.width >= 18 && r.height >= 18 && r.left >= 0 && r.left < 160;
@@ -1856,7 +1874,7 @@ function buildCss(cfg) {
     #${FALLBACK_RAIL_ID} .m3-rail-item:hover {
       background: ${primaryContainer};
     }
-    #${FALLBACK_RAIL_ID} .m3-rail-item svg.m3-yt-icon {
+    #${FALLBACK_RAIL_ID} .m3-rail-item :is(svg,span).m3-yt-icon {
       display: block;
       width: 22px;
       height: 22px;
@@ -2214,7 +2232,7 @@ function buildCss(cfg) {
         background: ${cardHover} !important;
         color: ${onSurface} !important;
       }
-      html[data-m3-theme="material-you"] .ytdTextInputAssistantButton > svg.m3-yt-icon {
+      html[data-m3-theme="material-you"] .ytdTextInputAssistantButton > :is(svg,span).m3-yt-icon {
         display: block !important;
         width: 20px !important;
         height: 20px !important;
@@ -2312,9 +2330,9 @@ function buildCss(cfg) {
       html[data-m3-theme="material-you"] ytd-guide-entry-renderer,
       html[data-m3-theme="material-you"] ytd-mini-guide-entry-renderer { color: ${onSurface} !important; }
       /* Guide icons in the mod accent (the blue Material glyphs), not white */
-      html[data-m3-theme="material-you"] ytd-guide-entry-renderer svg.m3-yt-icon,
-      html[data-m3-theme="material-you"] ytd-mini-guide-entry-renderer svg.m3-yt-icon,
-      html[data-m3-theme="material-you"] ytd-guide-collapsible-entry-renderer svg.m3-yt-icon {
+      html[data-m3-theme="material-you"] ytd-guide-entry-renderer :is(svg,span).m3-yt-icon,
+      html[data-m3-theme="material-you"] ytd-mini-guide-entry-renderer :is(svg,span).m3-yt-icon,
+      html[data-m3-theme="material-you"] ytd-guide-collapsible-entry-renderer :is(svg,span).m3-yt-icon {
         color: ${accentSolid} !important;
       }
       /* Collapsible section chevrons + the wide "Ещё/Развернуть" toggle pill */
@@ -2524,8 +2542,8 @@ function buildCss(cfg) {
         box-shadow: none !important;
         color: ${onSurface} !important;
       }
-      html[data-m3-theme="material-you"] ytd-reel-player-overlay-renderer .ytSpecButtonShapeNextHost svg.m3-yt-icon,
-      html[data-m3-theme="material-you"] ytd-shorts .ytSpecButtonShapeNextHost svg.m3-yt-icon {
+      html[data-m3-theme="material-you"] ytd-reel-player-overlay-renderer .ytSpecButtonShapeNextHost :is(svg,span).m3-yt-icon,
+      html[data-m3-theme="material-you"] ytd-shorts .ytSpecButtonShapeNextHost :is(svg,span).m3-yt-icon {
         fill: ${onSurface} !important;
         color: ${onSurface} !important;
         opacity: 1 !important;
@@ -2543,8 +2561,8 @@ function buildCss(cfg) {
         border: 0 !important;
         border-radius: 999px !important;
       }
-      html[data-m3-theme="material-you"] ytd-reel-video-renderer yt-subscribe-button-view-model button.ytSpecButtonShapeNextHost svg.m3-yt-icon,
-      html[data-m3-theme="material-you"] ytd-shorts yt-subscribe-button-view-model button.ytSpecButtonShapeNextHost svg.m3-yt-icon {
+      html[data-m3-theme="material-you"] ytd-reel-video-renderer yt-subscribe-button-view-model button.ytSpecButtonShapeNextHost :is(svg,span).m3-yt-icon,
+      html[data-m3-theme="material-you"] ytd-shorts yt-subscribe-button-view-model button.ytSpecButtonShapeNextHost :is(svg,span).m3-yt-icon {
         fill: ${onAccent} !important;
         color: ${onAccent} !important;
       }
@@ -2553,7 +2571,7 @@ function buildCss(cfg) {
         box-shadow: none !important;
       }
       /* Account menu leading icons: Material You accent glyphs */
-      html[data-m3-theme="material-you"] ytd-multi-page-menu-renderer ytd-compact-link-renderer #content-icon svg.m3-yt-icon {
+      html[data-m3-theme="material-you"] ytd-multi-page-menu-renderer ytd-compact-link-renderer #content-icon :is(svg,span).m3-yt-icon {
         color: ${accentSolid} !important;
         fill: currentColor !important;
         opacity: 1 !important;
@@ -2565,9 +2583,9 @@ function buildCss(cfg) {
       html[data-m3-theme="material-you"] yt-list-item-view-model {
         color: ${onSurface} !important;
       }
-      html[data-m3-theme="material-you"] ytd-menu-service-item-renderer svg.m3-yt-icon,
-      html[data-m3-theme="material-you"] ytd-menu-navigation-item-renderer svg.m3-yt-icon,
-      html[data-m3-theme="material-you"] yt-list-item-view-model svg.m3-yt-icon {
+      html[data-m3-theme="material-you"] ytd-menu-service-item-renderer :is(svg,span).m3-yt-icon,
+      html[data-m3-theme="material-you"] ytd-menu-navigation-item-renderer :is(svg,span).m3-yt-icon,
+      html[data-m3-theme="material-you"] yt-list-item-view-model :is(svg,span).m3-yt-icon {
         color: ${accentSolid} !important;
         fill: currentColor !important;
       }
@@ -2644,7 +2662,7 @@ function buildCss(cfg) {
         border-radius: 999px !important;
       }
       /* Masthead notification bell in the accent like the guide glyphs */
-      html[data-m3-theme="material-you"] ytd-notification-topbar-button-renderer svg.m3-yt-icon {
+      html[data-m3-theme="material-you"] ytd-notification-topbar-button-renderer :is(svg,span).m3-yt-icon {
         color: ${accentSolid} !important;
       }
       /* Unread notification badge: replace YouTube's #e1002d red circle with
@@ -2667,8 +2685,8 @@ function buildCss(cfg) {
         box-shadow: none !important;
       }
       /* Popup menu item icons in the accent (bell menu, tile menus, ...) */
-      html[data-m3-theme="material-you"] ytd-menu-service-item-renderer svg.m3-yt-icon,
-      html[data-m3-theme="material-you"] ytd-menu-navigation-item-renderer svg.m3-yt-icon {
+      html[data-m3-theme="material-you"] ytd-menu-service-item-renderer :is(svg,span).m3-yt-icon,
+      html[data-m3-theme="material-you"] ytd-menu-navigation-item-renderer :is(svg,span).m3-yt-icon {
         color: ${accentSolid} !important;
       }
       /* No grey strip behind the filter chips: bar sits on the page surface,
@@ -2759,7 +2777,7 @@ function buildCss(cfg) {
       html[data-m3-theme="material-you"] tp-yt-iron-dropdown,
       html[data-m3-theme="material-you"] tp-yt-iron-dropdown #contentWrapper,
       html[data-m3-theme="material-you"] ytd-multi-page-menu-renderer,
-      html[data-m3-theme="material-you"] yt-sheet-view-model svg.m3-yt-icon {
+      html[data-m3-theme="material-you"] yt-sheet-view-model :is(svg,span).m3-yt-icon {
         color: ${accentSolid} !important;
       }
       /* Light appearance: YouTube's dark-theme ink leaks into popup/sheet
@@ -3003,12 +3021,12 @@ function buildCss(cfg) {
         background: ${accentSolid} !important;
         color: ${onAccent} !important;
       }
-      html[data-m3-theme="material-you"] reel-action-bar-view-model button[aria-pressed="true"] svg.m3-yt-icon,
-      html[data-m3-theme="material-you"] ytd-reel-player-overlay-renderer #actions button[aria-pressed="true"] svg.m3-yt-icon {
+      html[data-m3-theme="material-you"] reel-action-bar-view-model button[aria-pressed="true"] :is(svg,span).m3-yt-icon,
+      html[data-m3-theme="material-you"] ytd-reel-player-overlay-renderer #actions button[aria-pressed="true"] :is(svg,span).m3-yt-icon {
         fill: ${onAccent} !important;
       }
-      html[data-m3-theme="material-you"] reel-action-bar-view-model button[aria-pressed="true"] svg.m3-yt-icon path,
-      html[data-m3-theme="material-you"] ytd-reel-player-overlay-renderer #actions button[aria-pressed="true"] svg.m3-yt-icon path {
+      html[data-m3-theme="material-you"] reel-action-bar-view-model button[aria-pressed="true"] :is(svg,span).m3-yt-icon path,
+      html[data-m3-theme="material-you"] ytd-reel-player-overlay-renderer #actions button[aria-pressed="true"] :is(svg,span).m3-yt-icon path {
         fill: ${onAccent} !important;
       }
       html[data-m3-theme="material-you"] reel-action-bar-view-model button[disabled],
@@ -3099,8 +3117,8 @@ function buildCss(cfg) {
         background-color: ${accentSolid} !important;
         color: ${onAccent} !important;
       }
-      html[data-m3-theme="material-you"] button.ytmMuteButtonButton svg.m3-yt-icon,
-      html[data-m3-theme="material-you"] button.ytmClosedCaptioningButtonButton svg.m3-yt-icon {
+      html[data-m3-theme="material-you"] button.ytmMuteButtonButton :is(svg,span).m3-yt-icon,
+      html[data-m3-theme="material-you"] button.ytmClosedCaptioningButtonButton :is(svg,span).m3-yt-icon {
         display: block !important;
         width: 24px !important;
         height: 24px !important;
@@ -3285,7 +3303,7 @@ function buildCss(cfg) {
         background-color: ${accentSolid} !important;
         color: ${onAccent} !important;
       }
-      html[data-m3-theme="material-you"] yt-player-quick-action-buttons button[aria-pressed="true"] svg.m3-yt-icon {
+      html[data-m3-theme="material-you"] yt-player-quick-action-buttons button[aria-pressed="true"] :is(svg,span).m3-yt-icon {
         fill: ${onAccent} !important;
         animation: m3-icon-swap 240ms cubic-bezier(0.05, 0.7, 0.1, 1) !important;
       }
@@ -3298,10 +3316,10 @@ function buildCss(cfg) {
       }
       /* Icon pop plays once per press; the attribute selector re-triggers the
          animation because un-pressing removes it. */
-      html[data-m3-theme="material-you"] yt-player-quick-action-buttons button svg.m3-yt-icon {
+      html[data-m3-theme="material-you"] yt-player-quick-action-buttons button :is(svg,span).m3-yt-icon {
         transition: transform 160ms cubic-bezier(0.2, 0, 0, 1) !important;
       }
-      html[data-m3-theme="material-you"] yt-player-quick-action-buttons button:active:not([disabled]) svg.m3-yt-icon {
+      html[data-m3-theme="material-you"] yt-player-quick-action-buttons button:active:not([disabled]) :is(svg,span).m3-yt-icon {
         transform: scale(0.82) !important;
       }
       /* Chapter / "В этом видео" chip: align to the same baseline as player
@@ -3336,12 +3354,12 @@ function buildCss(cfg) {
   // already replaced in the DOM never double up or turn black when the user
   // switches to the Default theme without reloading.
   const iconStructureRules = `
-    html[data-m3-theme] svg.m3-yt-icon {
+    html[data-m3-theme] :is(svg,span).m3-yt-icon {
       display: block;
       fill: currentColor !important;
       color: inherit;
     }
-    html[data-m3-theme] svg.m3-yt-icon.m3-icon-stroke {
+    html[data-m3-theme] :is(svg,span).m3-yt-icon.m3-icon-stroke {
       fill: none !important;
       stroke: currentColor !important;
       stroke-width: 1.8 !important;
@@ -3350,7 +3368,7 @@ function buildCss(cfg) {
     }
       transition: transform 180ms cubic-bezier(0.05, 0.7, 0.1, 1), fill 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1);
     }
-    html[data-m3-theme] .ytdTextInputAssistantButton > svg.m3-yt-icon {
+    html[data-m3-theme] .ytdTextInputAssistantButton > :is(svg,span).m3-yt-icon {
       display: block !important;
       width: 20px !important;
       height: 20px !important;
@@ -3358,18 +3376,18 @@ function buildCss(cfg) {
       color: inherit !important;
     }
     /* M3 icon states: outline (off) <-> filled (on), swapped by aria-pressed */
-    html[data-m3-theme] svg.m3-yt-icon.m3-icon-on { display: none !important; }
-    html[data-m3-theme] :is(button, a, [role="button"])[aria-pressed="true"] svg.m3-yt-icon.m3-icon-on {
+    html[data-m3-theme] :is(svg,span).m3-yt-icon.m3-icon-on { display: none !important; }
+    html[data-m3-theme] :is(button, a, [role="button"])[aria-pressed="true"] :is(svg,span).m3-yt-icon.m3-icon-on {
       display: block !important;
       animation: m3-icon-swap 220ms cubic-bezier(0.05, 0.7, 0.1, 1);
     }
-    html[data-m3-theme] :is(button, a, [role="button"])[aria-pressed="true"] svg.m3-yt-icon.m3-icon-off { display: none !important; }
-    html[data-m3-theme] .ytSpecButtonShapeNextIcon > svg.m3-yt-icon { display: block; width: 24px; height: 24px; flex: 0 0 auto; }
+    html[data-m3-theme] :is(button, a, [role="button"])[aria-pressed="true"] :is(svg,span).m3-yt-icon.m3-icon-off { display: none !important; }
+    html[data-m3-theme] .ytSpecButtonShapeNextIcon > :is(svg,span).m3-yt-icon { display: block; width: 24px; height: 24px; flex: 0 0 auto; }
     /* Masthead hamburger + accent search magnifier: never clipped, hidden or
        zero-sized by a late Polymer re-stamp or overlay rule. */
-    html[data-m3-theme] #guide-button button svg.m3-yt-icon,
-    html[data-m3-theme] .ytSearchboxComponentSearchButton svg.m3-yt-icon,
-    html[data-m3-theme] button.ytSearchboxComponentSearchButton svg.m3-yt-icon {
+    html[data-m3-theme] #guide-button button :is(svg,span).m3-yt-icon,
+    html[data-m3-theme] .ytSearchboxComponentSearchButton :is(svg,span).m3-yt-icon,
+    html[data-m3-theme] button.ytSearchboxComponentSearchButton :is(svg,span).m3-yt-icon {
       display: block !important;
       width: 24px !important;
       height: 24px !important;
@@ -3397,19 +3415,19 @@ function buildCss(cfg) {
       min-height: 24px !important;
       flex: 0 0 auto !important;
     }
-    html[data-m3-theme] .ytSpecButtonShapeNextIcon[data-m3-icon-mode="overlay"] > :not(svg.m3-yt-icon) { display: none !important; }
+    html[data-m3-theme] .ytSpecButtonShapeNextIcon[data-m3-icon-mode="overlay"] > :not(:is(svg,span).m3-yt-icon) { display: none !important; }
     /* The subscribe bell is a single glyph (no on/off pair): the generic
        ".m3-icon-on hidden" rule above would hide it when the button carries
        aria-pressed="false". Force single-glyph overlays visible. */
-    html[data-m3-theme] .ytSpecButtonShapeNextIcon[data-m3-icon-mode="overlay"] > svg.m3-yt-icon { visibility: visible !important; }
-    html[data-m3-theme] #notification-preference-button:not([invisible]) svg.m3-yt-icon { visibility: visible !important; }
+    html[data-m3-theme] .ytSpecButtonShapeNextIcon[data-m3-icon-mode="overlay"] > :is(svg,span).m3-yt-icon { visibility: visible !important; }
+    html[data-m3-theme] #notification-preference-button:not([invisible]) :is(svg,span).m3-yt-icon { visibility: visible !important; }
     html[data-m3-theme] #notification-preference-button[invisible] { display: none !important; }
-    html[data-m3-theme] .ytSpecButtonShapeNextIcon[data-m3-icon-mode="overlay"] > svg.m3-yt-icon.m3-icon-on { display: none !important; }
-    html[data-m3-theme] :is(button, a, [role="button"])[aria-pressed="true"] .ytSpecButtonShapeNextIcon[data-m3-icon-mode="overlay"] > svg.m3-yt-icon.m3-icon-on {
+    html[data-m3-theme] .ytSpecButtonShapeNextIcon[data-m3-icon-mode="overlay"] > :is(svg,span).m3-yt-icon.m3-icon-on { display: none !important; }
+    html[data-m3-theme] :is(button, a, [role="button"])[aria-pressed="true"] .ytSpecButtonShapeNextIcon[data-m3-icon-mode="overlay"] > :is(svg,span).m3-yt-icon.m3-icon-on {
       display: block !important;
       animation: m3-icon-swap 220ms cubic-bezier(0.05, 0.7, 0.1, 1);
     }
-    html[data-m3-theme] :is(button, a, [role="button"])[aria-pressed="true"] .ytSpecButtonShapeNextIcon[data-m3-icon-mode="overlay"] > svg.m3-yt-icon.m3-icon-off { display: none !important; }
+    html[data-m3-theme] :is(button, a, [role="button"])[aria-pressed="true"] .ytSpecButtonShapeNextIcon[data-m3-icon-mode="overlay"] > :is(svg,span).m3-yt-icon.m3-icon-off { display: none !important; }
 
     /* Our motion instead of YouTube's native button/icon animations */
     @keyframes m3-icon-swap {
@@ -3430,11 +3448,11 @@ function buildCss(cfg) {
        Scoped to .html5-video-player so the inline feed preview player gets
        the same overlays as the watch-page player. */
     html[data-m3-theme] .html5-video-player .ytp-button { position: relative !important; }
-    html[data-m3-theme] .html5-video-player .ytp-button:has(> svg.m3-player-icon) > svg:not(.m3-player-icon),
-    html[data-m3-theme] .html5-video-player .ytp-button:has(> svg.m3-player-icon) > .ytp-subtitles-button-icon > svg:not(.m3-player-icon) {
+    html[data-m3-theme] .html5-video-player .ytp-button:has(> :is(svg,span).m3-player-icon) > svg:not(.m3-player-icon),
+    html[data-m3-theme] .html5-video-player .ytp-button:has(> :is(svg,span).m3-player-icon) > .ytp-subtitles-button-icon > svg:not(.m3-player-icon) {
       opacity: 0 !important;
     }
-    html[data-m3-theme] .html5-video-player .ytp-button > svg.m3-player-icon {
+    html[data-m3-theme] .html5-video-player .ytp-button > :is(svg,span).m3-player-icon {
       position: absolute !important;
       inset: 0 !important;
       width: 24px !important;
@@ -3456,8 +3474,8 @@ function buildCss(cfg) {
       display: block !important;
       animation: m3-icon-swap 200ms cubic-bezier(0.05, 0.7, 0.1, 1);
     }
-    html[data-m3-theme] .html5-video-player .ytp-large-play-button > svg.m3-player-icon { width: 56px !important; height: 56px !important; }
-    html[data-m3-theme] .html5-video-player .ytp-button:active > svg.m3-player-icon { transform: scale(0.88); }
+    html[data-m3-theme] .html5-video-player .ytp-large-play-button > :is(svg,span).m3-player-icon { width: 56px !important; height: 56px !important; }
+    html[data-m3-theme] .html5-video-player .ytp-button:active > :is(svg,span).m3-player-icon { transform: scale(0.88); }
     /* The play/pause button box sits 4px below the rest of the control row
        (measured live: play center 535 vs volume/right row 531). Align the box
        itself (native delhi margin) so its accent circle lines up with the
@@ -3471,7 +3489,7 @@ function buildCss(cfg) {
        (dropdown chevron) is replaced by ensureSecondaryBellChevron in JS;
        the native bell stays hidden, our chevron stays visible. */
     html[data-m3-theme] #notification-preference-button svg:not(.m3-yt-icon) { display: none !important; }
-    html[data-m3-theme] #notification-preference-button .ytSpecButtonShapeNextSecondaryIcon svg.m3-yt-icon { display: block !important; width: 18px !important; height: 18px !important; }
+    html[data-m3-theme] #notification-preference-button .ytSpecButtonShapeNextSecondaryIcon :is(svg,span).m3-yt-icon { display: block !important; width: 18px !important; height: 18px !important; }
   `;
 
   // Smooth button state layers (M3): every mod-touched control eases its
@@ -3525,6 +3543,7 @@ function buildCss(cfg) {
     ? buildExpressiveCss({
         tokens: getExpressiveTokens(cfg),
         accentSolid,
+        fontUrls: { w400: SYMBOLS_ROUNDED_400, w600: SYMBOLS_ROUNDED_600 },
         ids: {
           drawerMod: DRAWER_MOD_ID,
           drawerPlug: DRAWER_PLUG_ID,

@@ -35,6 +35,7 @@
       "preload-entry.js",
       "settings.html",
       "lib/**/*",
+      "assets/**/*",
       "LICENSE",
       "package.json"
     ],
