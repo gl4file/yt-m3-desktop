@@ -604,6 +604,9 @@ function detectButtonIconKey(btn) {
   if (has(/безопасный режим|restricted mode/)) return 'restricted';
   if (has(/^страна:|^country:/)) return 'globe';
   if (has(/быстрые клавиши|keyboard shortcuts/)) return 'keyboardFull';
+  if (has(/скоро|скорости|playback speed/)) return 'play';
+  if (has(/качество|quality/)) return 'settingsOutlined';
+  if (has(/субтитр|subtitles/)) return 'subtitles';
   if (has(/настройки|settings/)) {
     // Avatar-menu «Настройки» is a real settings row; the subscribe bell's
     // descriptive label («…нажмите, чтобы изменить настройки») is not.
@@ -632,7 +635,8 @@ function detectButtonIconKey(btn) {
   if (has(/не рекомендовать видео с этого канала|don't recommend this channel|не рекомендовать канал/))
     return 'notInterested';
   if (has(/пожаловаться|\breport\b/)) return 'flag';
-  if (has(/поделиться|\bshare\b/)) return 'share';
+  if (has(/пожаловаться|\breport\b/)) return 'flag';
+  if (has(/поделиться|\bshare\b/)) return 'shareFilled';
   if (has(/задавайте вопросы|задать вопросы|спросить|ask/)) return 'sparkle';
   if (has(/спасибо|thanks|поддержать автора/)) return 'favorite';
   if (has(/смотреть позже|watch later|later/)) return 'later';
@@ -644,6 +648,14 @@ function detectButtonIconKey(btn) {
   if (has(/поделиться|\bshare\b/)) return 'share';
   if (has(/скачать|download/)) return 'download';
   if (has(/комментар|\bcomments?\b/)) return 'comment';
+  // Account sheet rows with plain labels (Expressive set covers them too)
+  if (has(/аккаунт google|google account/)) return 'googleAccount';
+  if (has(/семейный центр|family center/)) return 'family';
+  if (has(/^выйти|log out|sign out/)) return 'logout';
+  if (has(/творческая студия|youtube studio/)) return 'studio';
+  if (has(/покупки и платные подписки|purchases and subscriptions/)) return 'purchases';
+  if (has(/ваши данные на youtube|your data on youtube/)) return 'shieldCheck';
+  if (has(/быстрые клавиши|keyboard shortcuts/)) return 'keyboardFull';
   if (has(/^ещё|^еще|другие действия|дополнительн|\bmore\b/)) return 'moreVert';
   if (has(/не получаете уведомлен|отключ\p{L}* уведомлен|notifications off/iu)) return 'bellOff';
   if (has(/уведомлен|notification/)) {
@@ -1074,11 +1086,13 @@ function replaceMenuIconsWithM3() {
     // Expressive replaces every menu glyph with its from-scratch set.
     if (!MENU_GLYPHS[key] && !(isExpressiveTheme(currentCfg.theme) && EXP_MENU_KEYS.includes(key))) continue;
     const own = [...shape.children];
+    const wantSet = isExpressiveTheme(currentCfg.theme) ? 'expressive' : '';
     if (
       shape.dataset.m3IconKey === key &&
       shape.dataset.m3IconMode === 'menu-stroke' &&
       own.length === 1 &&
-      own[0].matches('svg.m3-yt-icon.m3-icon-stroke')
+      own[0].matches('svg.m3-yt-icon') &&
+      (own[0].dataset.m3IconSet || '') === wantSet
     )
       continue;
     shape.replaceChildren(createMenuSvgIcon(key, 24));
@@ -1134,11 +1148,14 @@ function replaceYouTubeIconsWithM3() {
 
     const ownSvgs = host.querySelectorAll(':scope > svg.m3-yt-icon');
     const allSvgs = host.querySelectorAll('svg');
+    const wantSet = isExpressiveTheme(currentCfg.theme) ? 'expressive' : '';
+    const setOk = ownSvgs.length === 1 && (ownSvgs[0].dataset.m3IconSet || '') === wantSet;
     if (
       host.children.length === 1 &&
       allSvgs.length === 1 &&
       ownSvgs.length === 1 &&
-      ownSvgs[0].dataset.m3IconKey === key
+      ownSvgs[0].dataset.m3IconKey === key &&
+      setOk
     ) {
       continue;
     }

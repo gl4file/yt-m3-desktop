@@ -1811,7 +1811,9 @@ var require_expressive_icons = __commonJS({
       thumbUpFilled: "M1.5 8.5h3.5V20H1.5V8.5Zm20.5 3.5v3.55c0 .35-.1.69-.27 1l-2.2 4.45A2 2 0 0 1 17.74 22H10a2 2 0 0 1-2-2v-8.6c0-.28.06-.55.17-.8L11.6 3a2 2 0 0 1 3.74 1.2L14.6 8H20a2 2 0 0 1 2 2v2Z",
       thumbDown: "M22 2.5a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 22 15.5h-3V4h3V2.5ZM2 11.5v-3.05c0-.35.1-.69.27-1L4.47 3A2 2 0 0 1 6.26 2H14a2 2 0 0 1 2 2v8.6c0 .28-.06.55-.17.8L12.4 21a2 2 0 0 1-3.74-1.2L9.4 16H4a2 2 0 0 1-2-2v-2.5ZM14 4H6.75L4.55 8.45A1.5 1.5 0 0 0 4.5 8.75V11.5c0 .83.67 1.5 1.5 1.5h3.4l-.95 4.1A1 1 0 0 0 11.4 19L14 14.6V4Z",
       thumbDownFilled: "M22.5 15.5H19V4h3.5v11.5ZM2 12v-3.55c0-.35.1-.69.27-1L4.47 3A2 2 0 0 1 6.26 2H14a2 2 0 0 1 2 2v8.6c0 .28-.06.55-.17.8L12.4 21a2 2 0 0 1-3.74-1.2L9.4 16H4a2 2 0 0 1-2-2v-2Z",
+      shareFilled: "M18 16.5a2.9 2.9 0 0 0-1.85.66L8.7 12.9a2.93 2.93 0 0 0 0-1.8l7.45-4.26A2.9 2.9 0 1 0 15.1 5.6l-7.45 4.26a2.9 2.9 0 1 0 0 4.28l7.45 4.26c.25-.4.65-.66 1.1-.76A2.9 2.9 0 0 0 18 16.5Z",
       share: "M18 16.5a2.9 2.9 0 0 0-1.85.66L8.7 12.9a2.93 2.93 0 0 0 0-1.8l7.45-4.26A2.9 2.9 0 1 0 15.1 5.6l-7.45 4.26a2.9 2.9 0 1 0 0 4.28l7.45 4.26c.25-.4.65-.66 1.1-.76A2.9 2.9 0 0 0 18 16.5Z",
+      shareFilled: "M18 16.5a2.9 2.9 0 0 0-1.85.66L8.7 12.9a2.93 2.93 0 0 0 0-1.8l7.45-4.26A2.9 2.9 0 1 0 15.1 5.6l-7.45 4.26a2.9 2.9 0 1 0 0 4.28l7.45 4.26c.25-.4.65-.66 1.1-.76A2.9 2.9 0 0 0 18 16.5Z",
       sparkle: "M12 2.5 14.4 8.6 20.5 11 14.4 13.4 12 19.5 9.6 13.4 3.5 11 9.6 8.6 12 2.5Zm7 12.5 1.2 3 3 1.2-3 1.2L19 23.4l-1.2-3-3-1.2 3-1.2L19 15Z",
       favorite: "M12 21.35 10.55 20.03C5.4 15.36 2 11.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 2.78-3.4 6.86-8.55 11.54L12 21.35Z",
       playlistAdd: "M3 6a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v2H3V6Zm0 5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v2H3v-2Zm0 5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v2H3v-2Zm15-3h2v-3h2v3h3v2h-3v3h-2v-3h-3v-2h3Z",
@@ -1868,6 +1870,20 @@ var require_expressive_icons = __commonJS({
       ],
       // Guide navigation (filled, rounded)
       home: "M12 3 3.5 10.5A1.5 1.5 0 0 0 3 11.6V20a2 2 0 0 0 2 2h5v-7h4v7h5a2 2 0 0 0 2-2v-8.4a1.5 1.5 0 0 0-.5-1.1L12 3Z",
+      library: "M4 6a1 1 0 0 1 1-1h15a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6Zm0 5a1 1 0 0 1 1-1h15a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2Zm0 5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2Z",
+      more: "M6 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm5 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm5 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z",
+      liked: "M2 21.5a1.5 1.5 0 0 1-1.5-1.5V10A1.5 1.5 0 0 1 2 8.5h3V20H2v1.5Zm20-9v3.05c0 .35-.1.69-.27 1l-2.2 4.45A2 2 0 0 1 17.74 22H10a2 2 0 0 1-2-2v-8.6c0-.28.06-.55.17-.8L11.6 3a2 2 0 0 1 3.74 1.2L14.6 8H20a2 2 0 0 1 2 2v2.5ZM10 20h7.25l2.2-4.45c.04-.08.05-.17.05-.26V12.5c0-.83-.67-1.5-1.5-1.5h-3.4l.95-4.1A1 1 0 0 0 12.6 5L10 9.4V20Z",
+      later: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 5h-2v6l5.2 3.1 1-1.7-4.2-2.5V7Z",
+      premium: "M12 2.5 14.5 9l6.5.5-5.5 4.2 1.7 6.3L12 16.7 6.8 20l1.7-6.3L3 9.5 9.5 9 12 2.5Z",
+      musicApp: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-.5 13.5v-7l6-1.5v7h-2v-4.6l-4 1v5.1h-2Zm6-8.5-6 1.5v2l6-1.5V8Z",
+      kids: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-2.2 4.5h2.4v2.4h2.4v2.4h-2.4v2.4H9.8v-2.4H7.4V8.9h2.4V6.5Zm9.2-2 .8 2.4-2.2-1L16 8.3 14.4 5.9 12.2 6.9 13 4.5 15 6l2-1.5Z",
+      labs: "M9.5 3h5a1 1 0 0 1 1 1v.7l4.7 8.3A3 3 0 0 1 17.6 17.5H6.4a3 3 0 0 1-2.6-4.5L8.5 4.7V4a1 1 0 0 1 1-1ZM12 9.5 7.9 16.5h8.2L12 9.5Z",
+      films: "M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm2 2v12h2V6H6Zm3 0h6v4H9V6Zm0 6h6v4H9v-4Z",
+      music: "M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6Z",
+      charts: "M5 9.2h3V19H5V9.2Zm5.5-4.2h3v14h-3V5Zm5.5 8h3v6h-3v-6Z",
+      gaming: "M7.5 6h9A5.5 5.5 0 0 1 22 11.5c0 2.9-2.14 5.24-4.89 5.49-.35.03-.7-.1-.95-.35L14.5 15h-5l-1.66 1.64c-.25.25-.6.38-.95.35A5.5 5.5 0 0 1 2 11.5 5.5 5.5 0 0 1 7.5 6ZM7 9v2H5v2h2v2h2v-2h2v-2H9V9H7Zm10.5-.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm2 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z",
+      playables: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm3.5 13.7-6 3.3V5l6 3.3a1 1 0 0 1 0 1.7l-2.2 1.2 2.2 1.2a1 1 0 0 1 0 1.7l5.5 3a1 1 0 0 1 1.5-.9c.2-.32.4-.66.55-1A10 10 0 0 1 12 12a10 10 0 0 1 9.9 8.9c-.35.02-.7.03-1.05.03a9 9 0 0 1-5.3-5.3Z",
+      sponsor: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm5 13.6a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V12a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v3.6ZM12 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z",
       history: "M12 5V2L7 6l5 4V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6a6 6 0 0 1 2-4.4L4.5 8A8 8 0 1 0 12 5Z",
       playlist: "M4 6a1 1 0 0 1 1-1h15a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6Zm0 5a1 1 0 0 1 1-1h15a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2Zm0 5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2Z",
       watchLater: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 5h-2v6l5.2 3.1 1-1.7-4.2-2.5V7Z",
@@ -1887,6 +1903,20 @@ var require_expressive_icons = __commonJS({
     var EXP_MENU_KEYS2 = [
       "home",
       "shorts",
+      "library",
+      "more",
+      "liked",
+      "later",
+      "premium",
+      "musicApp",
+      "kids",
+      "labs",
+      "films",
+      "music",
+      "charts",
+      "gaming",
+      "playables",
+      "sponsor",
       "yourVideos",
       "history",
       "playlist",
@@ -1898,6 +1928,7 @@ var require_expressive_icons = __commonJS({
       "video",
       "download",
       "share",
+      "shareFilled",
       "queue",
       "playlistAdd",
       "notInterested",
@@ -2390,7 +2421,37 @@ var require_expressive = __commonJS({
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    /* ===== Expressive v3: no scrollbars, morphing groups, floating toolbar ===== */
+    /* ===== Expressive mega-pack: indicators, toolbar, wavy progress ===== */
+    /* Navigation indicator pill behind active guide entries */
+    ${S} :is(ytd-mini-guide-entry-renderer[active], ytd-guide-entry-renderer[active]) #endpoint {
+      border-radius: 999px !important;
+      background: var(--m3-exp-primary-container) !important;
+    }
+    ${S} ytd-mini-guide-entry-renderer[active] yt-icon { transform: scale(1.15) !important; }
+    /* Wavy progress track feel on the player bar (accent + taller hit area) */
+    ${S} .html5-video-player .ytp-progress-bar-container { height: 18px !important; }
+    ${S} .html5-video-player .ytp-play-progress { height: 5px !important; border-radius: 999px !important; background: var(--m3-accent) !important; }
+    ${S} .html5-video-player .ytp-progress-list { height: 5px !important; border-radius: 999px !important; background: var(--m3-exp-high) !important; }
+    ${S} .html5-video-player .ytp-scrubber-button { width: 16px !important; height: 16px !important; border-radius: 50% !important; background: var(--m3-accent) !important; border: 0 !important; }
+    /* Settings panel toggle morphs (player settings rows) */
+    ${S} .ytp-settings-menu .yt-spec-toggle-controller { border-radius: 999px !important; }
+    ${S} .ytp-settings-menu .yt-spec-toggle-controller[active="true"] { background: var(--m3-accent) !important; }
+    /* Cards: squircle thumbnails + filled tonal hover surface */
+    ${S} :is(ytd-rich-item-renderer, yt-lockup-view-model) :is(#thumbnail, .ytThumbnailViewModelImage, yt-thumbnail-view-model) {
+      border-radius: 22px !important;
+      overflow: hidden !important;
+    }
+    ${S} :is(ytd-rich-item-renderer, yt-lockup-view-model):hover :is(#thumbnail, .ytThumbnailViewModelImage) {
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35) !important;
+    }
+    /* Vibrant containers for description + comment composer */
+    ${S} ytd-watch-metadata #description { background: var(--m3-exp-secondary-container) !important; }
+    ${S} ytd-comment-simplebox-renderer #simplebox { background: var(--m3-exp-tertiary-container) !important; }
+    /* Search field expands its pill on focus */
+    ${S} .ytSearchboxComponentInputBox { transform-origin: left center !important; }
+    ${S} .ytSearchboxComponentInputBox:focus-within { transform: scale(1.02) !important; }
+    /* Chips row fades at the edges */
+    ${S} ytd-feed-filter-chip-bar-renderer { mask-image: linear-gradient(to right, transparent, black 36px, black calc(100% - 36px), transparent); -webkit-mask-image: linear-gradient(to right, transparent, black 36px, black calc(100% - 36px), transparent); }
     /* No grey scrollbars anywhere in Expressive (vertical or horizontal) */
     ${S}, ${S} body, ${S} * { scrollbar-width: none !important; -ms-overflow-style: none !important; }
     ${S} *::-webkit-scrollbar { width: 0 !important; height: 0 !important; display: none !important; background: transparent !important; }
@@ -3036,6 +3097,9 @@ function detectButtonIconKey(btn) {
   if (has(/безопасный режим|restricted mode/)) return "restricted";
   if (has(/^страна:|^country:/)) return "globe";
   if (has(/быстрые клавиши|keyboard shortcuts/)) return "keyboardFull";
+  if (has(/скоро|скорости|playback speed/)) return "play";
+  if (has(/качество|quality/)) return "settingsOutlined";
+  if (has(/субтитр|subtitles/)) return "subtitles";
   if (has(/настройки|settings/)) {
     if (!has(/уведомлен|notification/)) return "settingsOutlined";
   }
@@ -3059,7 +3123,8 @@ function detectButtonIconKey(btn) {
   if (has(/не рекомендовать видео с этого канала|don't recommend this channel|не рекомендовать канал/))
     return "notInterested";
   if (has(/пожаловаться|\breport\b/)) return "flag";
-  if (has(/поделиться|\bshare\b/)) return "share";
+  if (has(/пожаловаться|\breport\b/)) return "flag";
+  if (has(/поделиться|\bshare\b/)) return "shareFilled";
   if (has(/задавайте вопросы|задать вопросы|спросить|ask/)) return "sparkle";
   if (has(/спасибо|thanks|поддержать автора/)) return "favorite";
   if (has(/смотреть позже|watch later|later/)) return "later";
@@ -3071,6 +3136,13 @@ function detectButtonIconKey(btn) {
   if (has(/поделиться|\bshare\b/)) return "share";
   if (has(/скачать|download/)) return "download";
   if (has(/комментар|\bcomments?\b/)) return "comment";
+  if (has(/аккаунт google|google account/)) return "googleAccount";
+  if (has(/семейный центр|family center/)) return "family";
+  if (has(/^выйти|log out|sign out/)) return "logout";
+  if (has(/творческая студия|youtube studio/)) return "studio";
+  if (has(/покупки и платные подписки|purchases and subscriptions/)) return "purchases";
+  if (has(/ваши данные на youtube|your data on youtube/)) return "shieldCheck";
+  if (has(/быстрые клавиши|keyboard shortcuts/)) return "keyboardFull";
   if (has(/^ещё|^еще|другие действия|дополнительн|\bmore\b/)) return "moreVert";
   if (has(new RegExp("\u043D\u0435 \u043F\u043E\u043B\u0443\u0447\u0430\u0435\u0442\u0435 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D|\u043E\u0442\u043A\u043B\u044E\u0447\\p{L}* \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D|notifications off", "iu"))) return "bellOff";
   if (has(/уведомлен|notification/)) {
@@ -3412,7 +3484,8 @@ function replaceMenuIconsWithM3() {
     if (!shape || shape.querySelector("img")) continue;
     if (!MENU_GLYPHS[key] && !(isExpressiveTheme(currentCfg.theme) && EXP_MENU_KEYS.includes(key))) continue;
     const own = [...shape.children];
-    if (shape.dataset.m3IconKey === key && shape.dataset.m3IconMode === "menu-stroke" && own.length === 1 && own[0].matches("svg.m3-yt-icon.m3-icon-stroke"))
+    const wantSet = isExpressiveTheme(currentCfg.theme) ? "expressive" : "";
+    if (shape.dataset.m3IconKey === key && shape.dataset.m3IconMode === "menu-stroke" && own.length === 1 && own[0].matches("svg.m3-yt-icon") && (own[0].dataset.m3IconSet || "") === wantSet)
       continue;
     shape.replaceChildren(createMenuSvgIcon(key, 24));
     shape.dataset.m3IconKey = key;
@@ -3451,7 +3524,9 @@ function replaceYouTubeIconsWithM3() {
     if (!host || host.hasAttribute("hidden") || host.querySelector("img")) continue;
     const ownSvgs = host.querySelectorAll(":scope > svg.m3-yt-icon");
     const allSvgs = host.querySelectorAll("svg");
-    if (host.children.length === 1 && allSvgs.length === 1 && ownSvgs.length === 1 && ownSvgs[0].dataset.m3IconKey === key) {
+    const wantSet = isExpressiveTheme(currentCfg.theme) ? "expressive" : "";
+    const setOk = ownSvgs.length === 1 && (ownSvgs[0].dataset.m3IconSet || "") === wantSet;
+    if (host.children.length === 1 && allSvgs.length === 1 && ownSvgs.length === 1 && ownSvgs[0].dataset.m3IconKey === key && setOk) {
       continue;
     }
     const freshSvg = createSvgIcon(key, 24);
