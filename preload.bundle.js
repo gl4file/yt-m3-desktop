@@ -2343,13 +2343,14 @@ var require_expressive = __commonJS({
       transition: background-color 240ms ${t2.springSoft} !important;
     }
     ${S} input[type="checkbox"]::after {
-      width: 22px !important; height: 22px !important; top: 4px !important; left: 4px !important; border-radius: 50% !important;
-      /* Width/radius morph together with the slide on ONE spring: separate
-         durations made the thumb a momentary rectangle mid-animation. */
-      transition: transform 320ms ${t2.spring}, width 320ms ${t2.spring}, border-radius 320ms ${t2.spring} !important;
+      width: 22px !important; height: 22px !important; top: 4px !important; left: 4px !important; border-radius: 999px !important;
+      /* Constant pill radius in both states (22x22 at 999px IS a circle).
+         Animating 50% -> 999px interpolates through negative radius values
+         mid-flight, which rendered as a square thumb for a few frames. */
+      transition: transform 320ms ${t2.spring}, width 320ms ${t2.spring} !important;
     }
     ${S} input[type="checkbox"]:checked { background: var(--m3-accent) !important; }
-    ${S} input[type="checkbox"]:checked::after { transform: translateX(24px) !important; width: 26px !important; border-radius: 999px !important; }
+    ${S} input[type="checkbox"]:checked::after { transform: translateX(24px) !important; width: 26px !important; }
     ${S} input[type="checkbox"]:active::after { width: 19px !important; }
     ${S} input[type="checkbox"]:checked:active::after { width: 28px !important; }
     ${S} input[type="checkbox"]:focus-visible { outline: 3px solid var(--m3-accent) !important; outline-offset: 3px !important; }
