@@ -1815,6 +1815,7 @@ var require_expressive_icons = __commonJS({
       share: "M18 16.5a2.9 2.9 0 0 0-1.85.66L8.7 12.9a2.93 2.93 0 0 0 0-1.8l7.45-4.26A2.9 2.9 0 1 0 15.1 5.6l-7.45 4.26a2.9 2.9 0 1 0 0 4.28l7.45 4.26c.25-.4.65-.66 1.1-.76A2.9 2.9 0 0 0 18 16.5Z",
       shareFilled: "M18 16.5a2.9 2.9 0 0 0-1.85.66L8.7 12.9a2.93 2.93 0 0 0 0-1.8l7.45-4.26A2.9 2.9 0 1 0 15.1 5.6l-7.45 4.26a2.9 2.9 0 1 0 0 4.28l7.45 4.26c.25-.4.65-.66 1.1-.76A2.9 2.9 0 0 0 18 16.5Z",
       sparkle: "M12 2.5 14.4 8.6 20.5 11 14.4 13.4 12 19.5 9.6 13.4 3.5 11 9.6 8.6 12 2.5Zm7 12.5 1.2 3 3 1.2-3 1.2L19 23.4l-1.2-3-3-1.2 3-1.2L19 15Z",
+      wand: "M5 20.5 16.5 9a1.5 1.5 0 0 1 2.12 0l.88.88a1.5 1.5 0 0 1 0 2.12L8 23.5a1.5 1.5 0 0 1-2.12 0L5 22.62a1.5 1.5 0 0 1 0-2.12Zm13.4-13.4 1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2 1.2-3Zm-9.9-3.4.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8.8-1.9Zm12 11 .5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5.5-1.3Z",
       favorite: "M12 21.35 10.55 20.03C5.4 15.36 2 11.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 2.78-3.4 6.86-8.55 11.54L12 21.35Z",
       playlistAdd: "M3 6a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v2H3V6Zm0 5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v2H3v-2Zm0 5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v2H3v-2Zm15-3h2v-3h2v3h3v2h-3v3h-2v-3h-3v-2h3Z",
       queue: "M3 6a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v2H3V6Zm0 5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v2H3v-2Zm0 5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v2H3v-2Zm11-3.5 6 3.5-6 3.5v-7Z",
@@ -2092,6 +2093,7 @@ var require_expressive = __commonJS({
       const accent = accentSolid || "var(--m3-accent)";
       const loaderSel = ids.expLoader ? `#${ids.expLoader}` : "";
       const toolbarSel = ids.expToolbar ? `#${ids.expToolbar}` : "";
+      const fabSel = ids.expFab ? `#${ids.expFab}` : "";
       const drawerSel = [ids.drawerMod, ids.drawerPlug].filter(Boolean).map((id) => `#${id}`);
       const drawer = drawerSel.length ? drawerSel.join(",") : "";
       const backdrop = ids.backdrop ? `#${ids.backdrop}` : "";
@@ -2583,6 +2585,42 @@ var require_expressive = __commonJS({
     ${S} :is(ytd-topbar-menu-button-renderer #avatar-btn yt-img-shadow, ytd-guide-entry-renderer yt-img-shadow, yt-img-shadow#avatar) { border-radius: 35% !important; }
     /* Wavy progress: taller bar + bigger knob on hover */
     ${S} .html5-video-player .ytp-progress-bar-container:hover .ytp-scrubber-button { transform: scale(1.5) !important; }
+    /* ===== Expressive mega-pack v2: FAB, badges, tooltips, snackbar ===== */
+    /* Extended FAB (primary action, squircle morph) */
+    ${fabSel ? `
+    ${fabSel} {
+      position: fixed; right: 22px; bottom: 22px; z-index: 99998;
+      height: 56px; padding: 0 20px; border: 0; border-radius: 16px;
+      background: var(--m3-accent); color: #0c1220;
+      display: inline-flex; align-items: center; gap: 10px;
+      font: 700 14px/1 Roboto, Arial, sans-serif; cursor: pointer;
+      box-shadow: 0 10px 26px rgba(0,0,0,.45);
+      transition: transform 300ms ${t2.spatialFast}, border-radius 360ms ${t2.springSoft}, box-shadow 240ms ${t2.emphasized} !important;
+    }
+    ${fabSel}:hover { transform: scale(1.06) !important; border-radius: 22px 10px 22px 10px !important; box-shadow: 0 16px 34px rgba(0,0,0,.5) !important; }
+    ${fabSel}:active { transform: scale(0.92) !important; border-radius: 14px 6px 14px 6px !important; }
+    ${fabSel}:focus-visible { outline: 3px solid var(--m3-accent) !important; outline-offset: 3px !important; }
+    ${fabSel} svg { width: 22px; height: 22px; display: block; flex: 0 0 auto; }` : ""}
+    /* Large badge (notifications) expressive shape */
+    ${S} .ytSpecIconBadgeShapeBadge {
+      border-radius: 12px 5px 12px 5px !important;
+      font-weight: 800 !important;
+      min-width: 18px !important; height: 18px !important; padding: 0 5px !important;
+    }
+    /* Tooltips: tonal pill with spring fade */
+    ${S} #tooltip.yt-tooltip, ${S} .ytp-tooltip { border-radius: 999px !important; background: var(--m3-exp-high) !important; color: var(--m3-exp-on-surface) !important; font-weight: 600 !important; }
+    /* Snackbar (update + greeting confirmations) expressive container */
+    ${S} :is(#yt-mod-m3-update, #yt-mod-m3-newyear-greeting) {
+      border-radius: 18px 8px 18px 8px !important;
+      background: var(--m3-exp-surface-low) !important;
+      border: 1px solid var(--m3-exp-high) !important;
+    }
+    /* Wavy progress feel: taller player bar, spring scrubber */
+    ${S} .html5-video-player .ytp-progress-bar-padding { height: 6px !important; }
+    ${S} .html5-video-player .ytp-play-progress { height: 6px !important; }
+    ${S} .html5-video-player .ytp-scrubber-button { transition: transform 340ms ${t2.spatialFast} !important; }
+    /* Floating toolbar retired: the extended FAB (below) is the single
+       primary action surface in Expressive. */
     @media (prefers-reduced-motion: reduce) {
       ${S} *, ${S} *::before, ${S} *::after { animation: none !important; transition: none !important; }
     }
@@ -2798,6 +2836,8 @@ var NEWYEAR_GREETING_ID = "yt-mod-m3-newyear-greeting";
 var NEWYEAR_ORNAMENT_CLASS = "m3-ny-ornament";
 var EXP_LOADER_ID = "yt-mod-m3-exp-loader";
 var EXP_TOOLBAR_ID = "yt-mod-m3-exp-toolbar";
+var EXP_FAB_ID = "yt-mod-m3-exp-fab";
+var EXP_TOOLBAR_ENABLED = false;
 var STYLE_ID = "yt-mod-m3-style";
 var BTN_MINI_MOD_ID = "yt-mod-m3-rail-btn";
 var BTN_FULL_MOD_ID = "yt-mod-m3-drawer-btn";
@@ -5861,7 +5901,8 @@ function buildCss(cfg) {
       drawerPlug: DRAWER_PLUG_ID,
       backdrop: BACKDROP_ID,
       expLoader: EXP_LOADER_ID,
-      expToolbar: EXP_TOOLBAR_ID
+      expToolbar: EXP_TOOLBAR_ID,
+      expFab: EXP_FAB_ID
     }
   }) : "";
   return `
@@ -6407,6 +6448,7 @@ ipcRenderer.on("mod:updateProgress", (_, info) => showUpdateSnackbar({ state: "d
 ipcRenderer.on("mod:updateError", (_, info) => showUpdateSnackbar({ state: "error", ...info || {} }));
 function showNewYearGreeting() {
   if (currentCfg.newYear === false || currentCfg.newYearGreeted) return;
+  if (location.pathname.startsWith("/watch") || location.pathname.startsWith("/shorts")) return;
   let box = document.getElementById(NEWYEAR_GREETING_ID);
   if (!box) {
     box = document.createElement("div");
@@ -6711,7 +6753,7 @@ function makeSnowflakeIcon(size = 22) {
   return svg;
 }
 function syncExpressiveToolbar() {
-  const want = isExpressiveTheme(currentCfg.theme) && Boolean(document.body) && !isWatchOrFullscreenRoute();
+  const want = Boolean(document.body) && !isWatchOrFullscreenRoute() && isExpressiveTheme(currentCfg.theme) && EXP_TOOLBAR_ENABLED;
   let bar = document.getElementById(EXP_TOOLBAR_ID);
   if (!want) {
     if (bar) bar.remove();
@@ -6778,6 +6820,26 @@ function setExpressiveLoaderVisible(visible) {
   const el = document.getElementById(EXP_LOADER_ID);
   if (el) el.dataset.visible = visible ? "1" : "0";
 }
+function syncExpressiveFab() {
+  const want = isExpressiveTheme(currentCfg.theme) && Boolean(document.body) && !isWatchOrFullscreenRoute();
+  let fab = document.getElementById(EXP_FAB_ID);
+  if (!want) {
+    if (fab) fab.remove();
+    return;
+  }
+  if (!fab) {
+    fab = document.createElement("button");
+    fab.id = EXP_FAB_ID;
+    fab.type = "button";
+    fab.setAttribute("aria-label", t(getValidLanguageId(currentCfg.language), "modSettings"));
+    fab.appendChild(createSvgIcon("wand", 22));
+    const lbl = document.createElement("span");
+    lbl.textContent = "Expressive";
+    fab.appendChild(lbl);
+    fab.onclick = () => openDrawer("mod");
+    document.body.appendChild(fab);
+  }
+}
 function ensureModUi() {
   try {
     if (!document.body) return;
@@ -6787,6 +6849,7 @@ function ensureModUi() {
     syncShortsOrnaments();
     syncExpressiveLoader();
     syncExpressiveToolbar();
+    syncExpressiveFab();
     syncDiscordActivity();
     const mini = document.querySelector("ytd-mini-guide-renderer #items") || document.querySelector("ytd-mini-guide-renderer");
     if (mini) {

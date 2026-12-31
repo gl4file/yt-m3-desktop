@@ -122,6 +122,10 @@ const NEWYEAR_GREETING_ID = 'yt-mod-m3-newyear-greeting';
 const NEWYEAR_ORNAMENT_CLASS = 'm3-ny-ornament';
 const EXP_LOADER_ID = 'yt-mod-m3-exp-loader';
 const EXP_TOOLBAR_ID = 'yt-mod-m3-exp-toolbar';
+const EXP_FAB_ID = 'yt-mod-m3-exp-fab';
+// Single primary-action surface: the extended FAB below. The older
+// floating toolbar stays disabled so home does not stack three bars.
+const EXP_TOOLBAR_ENABLED = false;
 const STYLE_ID = 'yt-mod-m3-style';
 const BTN_MINI_MOD_ID = 'yt-mod-m3-rail-btn';
 const BTN_FULL_MOD_ID = 'yt-mod-m3-drawer-btn';
@@ -3526,7 +3530,8 @@ function buildCss(cfg) {
           drawerPlug: DRAWER_PLUG_ID,
           backdrop: BACKDROP_ID,
           expLoader: EXP_LOADER_ID,
-          expToolbar: EXP_TOOLBAR_ID
+          expToolbar: EXP_TOOLBAR_ID,
+          expFab: EXP_FAB_ID
         }
       })
     : '';
@@ -4128,6 +4133,7 @@ ipcRenderer.on('mod:updateError', (_, info) => showUpdateSnackbar({ state: 'erro
 
 function showNewYearGreeting() {
   if (currentCfg.newYear === false || currentCfg.newYearGreeted) return;
+  if (location.pathname.startsWith('/watch') || location.pathname.startsWith('/shorts')) return;
   let box = document.getElementById(NEWYEAR_GREETING_ID);
   if (!box) {
     box = document.createElement('div');
@@ -4457,7 +4463,8 @@ function makeSnowflakeIcon(size = 22) {
 }
 
 function syncExpressiveToolbar() {
-  const want = isExpressiveTheme(currentCfg.theme) && Boolean(document.body) && !isWatchOrFullscreenRoute();
+  const want =
+    Boolean(document.body) && !isWatchOrFullscreenRoute() && isExpressiveTheme(currentCfg.theme) && EXP_TOOLBAR_ENABLED;
   let bar = document.getElementById(EXP_TOOLBAR_ID);
   if (!want) {
     if (bar) bar.remove();
@@ -4527,6 +4534,27 @@ function setExpressiveLoaderVisible(visible) {
   if (el) el.dataset.visible = visible ? '1' : '0';
 }
 
+function syncExpressiveFab() {
+  const want = isExpressiveTheme(currentCfg.theme) && Boolean(document.body) && !isWatchOrFullscreenRoute();
+  let fab = document.getElementById(EXP_FAB_ID);
+  if (!want) {
+    if (fab) fab.remove();
+    return;
+  }
+  if (!fab) {
+    fab = document.createElement('button');
+    fab.id = EXP_FAB_ID;
+    fab.type = 'button';
+    fab.setAttribute('aria-label', t(getValidLanguageId(currentCfg.language), 'modSettings'));
+    fab.appendChild(createSvgIcon('wand', 22));
+    const lbl = document.createElement('span');
+    lbl.textContent = 'Expressive';
+    fab.appendChild(lbl);
+    fab.onclick = () => openDrawer('mod');
+    document.body.appendChild(fab);
+  }
+}
+
 function ensureModUi() {
   try {
     if (!document.body) return;
@@ -4536,6 +4564,7 @@ function ensureModUi() {
     syncShortsOrnaments();
     syncExpressiveLoader();
     syncExpressiveToolbar();
+    syncExpressiveFab();
     syncDiscordActivity();
 
     const mini =

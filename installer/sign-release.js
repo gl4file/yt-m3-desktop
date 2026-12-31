@@ -49,10 +49,14 @@ function signWithSigntool(file) {
   const subject = process.env.SIGN_SUBJECT_NAME || process.env.CERTIFICATE_SUBJECT_NAME || 'YT Mod M3';
   const finalArgs = [
     'sign',
-    '/n', subject,
-    '/fd', 'SHA256',
-    '/tr', process.env.RFC3161_TIMESTAMP_SERVER || 'http://timestamp.digicert.com',
-    '/td', 'SHA256',
+    '/n',
+    subject,
+    '/fd',
+    'SHA256',
+    '/tr',
+    process.env.RFC3161_TIMESTAMP_SERVER || 'http://timestamp.digicert.com',
+    '/td',
+    'SHA256',
     file
   ];
   if (process.env.CERTIFICATE_SHA1) {

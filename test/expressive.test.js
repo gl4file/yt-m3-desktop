@@ -88,7 +88,8 @@ test('expressive CSS is scoped to the style profile and respects reduced motion'
       drawerPlug: 'yt-mod-m3-plugins-drawer',
       backdrop: 'yt-mod-m3-backdrop',
       expLoader: 'yt-mod-m3-exp-loader',
-      expToolbar: 'yt-mod-m3-exp-toolbar'
+      expToolbar: 'yt-mod-m3-exp-toolbar',
+      expFab: 'yt-mod-m3-exp-fab'
     }
   });
   assert.match(css, /data-m3-style="expressive"/);
