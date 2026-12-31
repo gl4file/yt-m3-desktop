@@ -105,24 +105,26 @@
         height: 22px;
         border-radius: 50%;
         background: #fff;
+        /* One spring for slide+width+radius: separate durations made the
+           thumb a momentary rectangle mid-animation. */
         transition:
-          transform 340ms cubic-bezier(0.34, 1.56, 0.64, 1),
-          width 240ms cubic-bezier(0.22, 1.35, 0.36, 1),
-          border-radius 240ms cubic-bezier(0.22, 1.35, 0.36, 1);
+          transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1),
+          width 320ms cubic-bezier(0.34, 1.56, 0.64, 1),
+          border-radius 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
       }
       html[data-m3-style='expressive'] input[type='checkbox']:checked {
         background: var(--acc);
       }
       html[data-m3-style='expressive'] input[type='checkbox']:checked::after {
         transform: translateX(22px);
-        width: 28px;
+        width: 26px;
         border-radius: 999px;
       }
       html[data-m3-style='expressive'] input[type='checkbox']:active::after {
-        width: 18px;
+        width: 19px;
       }
       html[data-m3-style='expressive'] input[type='checkbox']:checked:active::after {
-        width: 32px;
+        width: 28px;
       }
       /* Expressive slider: split track + bar thumb */
       html[data-m3-style='expressive'] * {
@@ -159,16 +161,14 @@
         border-radius: 999px;
         background: var(--acc);
         cursor: pointer;
-        transition:
-          transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
-          width 240ms cubic-bezier(0.22, 1.35, 0.36, 1);
+        /* Transform-only: width animation on thumbs flashes square. */
+        transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
       }
       html[data-m3-style='expressive'] input[type='range']:hover::-webkit-slider-thumb {
-        transform: scaleY(1.18);
+        transform: scale(1.35, 1.18);
       }
       html[data-m3-style='expressive'] input[type='range']:active::-webkit-slider-thumb {
-        width: 10px;
-        transform: scaleY(1.22);
+        transform: scale(1.7, 1.22);
       }
       html[data-m3-style='expressive'] input[type='range']::-moz-range-track {
         height: 6px;
