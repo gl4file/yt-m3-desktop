@@ -2310,13 +2310,14 @@ var require_expressive = __commonJS({
     ${S} .m3-tab:hover { border-radius: ${r.controlActive} !important; }
     ${S} .m3-tab[aria-selected="true"] { border-radius: ${r.controlActive} !important; transform: scale(1.02) !important; }
     ${S} .m3-tab:active { transform: scale(0.94) !important; }
-    /* Buttons & chips: spring press, radius morph on hover/active */
+    /* Buttons & chips: spring press. No global radius morph: square-off on
+       hover/active read as shape jumping. Only explicit components morph. */
     ${S} button, ${S} a[role="button"] {
-      transition-property: background-color, color, opacity, transform, border-radius !important;
-      transition-duration: 220ms, 200ms, 200ms, 280ms, 340ms !important;
-      transition-timing-function: ${t2.spatialFast}, ${t2.emphasized}, ${t2.emphasized}, ${t2.springSoft}, ${t2.springSoft} !important;
+      transition-property: background-color, color, opacity, transform !important;
+      transition-duration: 220ms, 200ms, 200ms, 280ms !important;
+      transition-timing-function: ${t2.spatialFast}, ${t2.emphasized}, ${t2.emphasized}, ${t2.springSoft} !important;
     }
-    ${S} button:active, ${S} a[role="button"]:active { transform: scale(0.93) !important; border-radius: 16px 6px 16px 6px !important; }
+    ${S} button:active, ${S} a[role="button"]:active { transform: scale(0.93) !important; }
     ${S} .ytChipShapeChip {
       border-radius: 999px !important;
       transition: transform 300ms ${t2.spring}, background-color 200ms ${t2.emphasized}, color 200ms ${t2.emphasized}, border-radius 340ms ${t2.springSoft} !important;
@@ -2425,7 +2426,7 @@ var require_expressive = __commonJS({
     }
     ${S} .ytSearchboxComponentInput { font-size: 16px !important; font-weight: 500 !important; }
     ${S} ytd-masthead .ytSpecButtonShapeNextHost { border-radius: 999px !important; font-weight: 700 !important; }
-    ${S} ytd-masthead .ytSpecButtonShapeNextHost:hover { border-radius: ${r.controlActive} !important; transform: scale(1.04) !important; }
+    ${S} ytd-masthead .ytSpecButtonShapeNextHost:hover { transform: scale(1.04) !important; }
     ${S} .sbsb_a { border-radius: ${r.popup} !important; background: var(--m3-exp-surface-low) !important; overflow: hidden !important; }
     /* Feed cards: expressive thumbnails + hierarchy */
     ${S} :is(ytd-rich-item-renderer, yt-lockup-view-model, ytd-video-renderer, ytd-compact-video-renderer, ytd-grid-video-renderer) :is(#thumbnail, .ytThumbnailViewModelImage, yt-thumbnail-view-model) {
@@ -2485,9 +2486,12 @@ var require_expressive = __commonJS({
     }
     ${S} ytd-comment-view-model #content-text { font-size: 14.5px !important; line-height: 1.45 !important; }
     ${S} ytd-comments-header-renderer #sort-menu button { border-radius: ${r.controlActive} !important; font-weight: 700 !important; }
-    /* Player fill + controls bar */
-    ${S} .html5-video-player .ytp-progress-bar-padding { height: 5px !important; border-radius: 999px !important; }
-    ${S} :is(.ytp-chrome-bottom, .ytp-chrome-top) button { transition: transform 280ms ${t2.spatialFast}, border-radius 320ms ${t2.springSoft} !important; }
+    /* Player fill + controls bar: Native delhi progress geometry is exact
+       (11px hit strip, 3px track scaleY, 12px knob). Only color/rounding of
+       the played fill changes; heights/positions stay native so the knob
+       sits centered on the track instead of offset. */
+    ${S} .html5-video-player .ytp-progress-bar-padding { border-radius: 999px !important; }
+    ${S} :is(.ytp-chrome-bottom, .ytp-chrome-top) button { transition: transform 280ms ${t2.spatialFast} !important; }
     ${S} :is(.ytp-chrome-bottom, .ytp-chrome-top) button:active { transform: scale(0.9) !important; border-radius: 14px 6px 14px 6px !important; }
     /* Guide text sizes */
     ${S} ytd-guide-entry-renderer yt-formatted-string.title { font-size: 14.5px !important; font-weight: 600 !important; }
@@ -2497,8 +2501,10 @@ var require_expressive = __commonJS({
       background: var(--m3-exp-surface-low) !important;
       border-radius: ${r.card} !important;
     }
-    ${S} ytd-comment-engagement-bar button { transition: transform 280ms ${t2.spring}, background-color 200ms ${t2.emphasized}, border-radius 320ms ${t2.springSoft} !important; }
-    ${S} ytd-comment-engagement-bar button:hover { border-radius: ${r.controlActive} !important; transform: scale(1.05) !important; }
+    ${S} ytd-comment-engagement-bar button { border-radius: 999px !important; transition: transform 280ms ${t2.spring}, background-color 200ms ${t2.emphasized} !important; }
+    /* No radius morph on these small round targets: animating the corner
+       radius on hover read as a square-to-round jump. Tone only. */
+    ${S} ytd-comment-engagement-bar button:hover { background: var(--m3-exp-high) !important; transform: scale(1.05) !important; }
     /* Menus, popups, dialogs, account menu */
     ${S} :is(ytd-menu-popup-renderer, tp-yt-paper-dialog) {
       border-radius: ${r.popup} !important;
@@ -2527,8 +2533,9 @@ var require_expressive = __commonJS({
       overflow: hidden !important;
       background: var(--m3-exp-surface-low) !important;
     }
-    /* Buttons square off slightly when pressed (M3 Expressive shape morph) */
-    ${S} .ytSpecButtonShapeNextHost:active, ${S} .ytChipShapeChip:active, ${S} .m3-btn:active { border-radius: 16px 6px 16px 6px !important; }
+    /* Pressed shape morph stays on big pill actions only (subscribe/chips),
+       never on small round icon targets. */
+    ${S} .ytSpecButtonShapeNextHost:active, ${S} .ytChipShapeChip:active, ${S} .m3-btn:active { border-radius: 20px 8px 20px 8px !important; }
     /* Watch actions: subscribe is the expressive hero action (size + shape) */
     ${S} #subscribe-button .ytSpecButtonShapeNextHost { min-height: 40px !important; padding: 0 20px !important; font-size: 15px !important; }
     /* Navigation indicators */
@@ -2598,10 +2605,10 @@ var require_expressive = __commonJS({
     }
     /* Account avatar + notification icon get expressive containers */
     ${S} #avatar-btn { border-radius: ${r.squircle} !important; transition: transform 300ms ${t2.spatialFast}, border-radius 340ms ${t2.springSoft} !important; }
-    ${S} #avatar-btn:hover { transform: scale(1.06) !important; border-radius: 26px 12px 26px 12px !important; }
+    ${S} #avatar-btn:hover { transform: scale(1.06) !important; }
     ${S} #avatar-btn:active { transform: scale(0.92) !important; }
     ${S} ytd-notification-topbar-button-renderer button { transition: transform 300ms ${t2.spatialFast}, border-radius 340ms ${t2.springSoft} !important; }
-    ${S} ytd-notification-topbar-button-renderer button:hover { transform: scale(1.08) !important; border-radius: ${r.controlActive} !important; }
+    ${S} ytd-notification-topbar-button-renderer button:hover { transform: scale(1.08) !important; }
     /* Description expand/collapse springs open */
     ${S} ytd-watch-metadata #description { transition: background-color 240ms ${t2.emphasized} !important; }
     ${S} ytd-watch-metadata #description[collapsed] { overflow: hidden !important; }
@@ -2622,10 +2629,10 @@ var require_expressive = __commonJS({
     }
     ${S} ytd-mini-guide-entry-renderer[active] yt-icon { transform: scale(1.15) !important; }
     /* Wavy progress track feel on the player bar (accent + taller hit area) */
-    ${S} .html5-video-player .ytp-progress-bar-container { height: 18px !important; }
-    ${S} .html5-video-player .ytp-play-progress { height: 5px !important; border-radius: 999px !important; background: var(--m3-accent) !important; }
-    ${S} .html5-video-player .ytp-progress-list { height: 5px !important; border-radius: 999px !important; background: var(--m3-exp-high) !important; }
-    ${S} .html5-video-player .ytp-scrubber-button { width: 16px !important; height: 16px !important; border-radius: 50% !important; background: var(--m3-accent) !important; border: 0 !important; }
+    /* Progress track keeps native delhi geometry; only colors change. */
+    ${S} .html5-video-player .ytp-play-progress { border-radius: 999px !important; background: var(--m3-accent) !important; }
+    ${S} .html5-video-player .ytp-progress-list { border-radius: 999px !important; background: var(--m3-exp-high) !important; }
+    ${S} .html5-video-player .ytp-scrubber-button { border-radius: 50% !important; background: var(--m3-accent) !important; }
     /* Settings panel toggle morphs (player settings rows) */
     ${S} .ytp-settings-menu .yt-spec-toggle-controller { border-radius: 999px !important; }
     ${S} .ytp-settings-menu .yt-spec-toggle-controller[active="true"] { background: var(--m3-accent) !important; }
@@ -2652,7 +2659,7 @@ var require_expressive = __commonJS({
     ${S} segmented-like-dislike-button-view-model {
       transition: transform 340ms ${t2.spring}, background-color 240ms ${t2.emphasized}, border-radius 360ms ${t2.springSoft} !important;
     }
-    ${S} segmented-like-dislike-button-view-model:hover { transform: scale(1.04) !important; border-radius: 24px 14px 24px 14px !important; }
+    ${S} segmented-like-dislike-button-view-model:hover { transform: scale(1.04) !important; }
     ${S} segmented-like-dislike-button-view-model:active { transform: scale(0.97) !important; }
     ${S} segmented-like-dislike-button-view-model:has(button[aria-pressed="true"]) { background: var(--m3-exp-primary-container) !important; }
     ${S} segmented-like-dislike-button-view-model button { transition: transform 280ms ${t2.spatialFast}, background-color 200ms ${t2.emphasized}, border-radius 320ms ${t2.springSoft} !important; }
@@ -2738,7 +2745,7 @@ var require_expressive = __commonJS({
     /* Expressive avatars use squircle crop */
     ${S} :is(ytd-topbar-menu-button-renderer #avatar-btn yt-img-shadow, ytd-guide-entry-renderer yt-img-shadow, yt-img-shadow#avatar) { border-radius: 35% !important; }
     /* Wavy progress: taller bar + bigger knob on hover */
-    ${S} .html5-video-player .ytp-progress-bar-container:hover .ytp-scrubber-button { transform: scale(1.5) !important; }
+    ${S} .html5-video-player .ytp-progress-bar-container:hover .ytp-scrubber-button { transform: scale(1.38) !important; }
     /* ===== Expressive mega-pack v2: FAB, badges, tooltips, snackbar ===== */
     /* Extended FAB (primary action, squircle morph) */
     ${fabSel ? `
@@ -2769,7 +2776,18 @@ var require_expressive = __commonJS({
       background: var(--m3-exp-surface-low) !important;
       border: 1px solid var(--m3-exp-high) !important;
     }
-    /* Watch like/dislike: real tonal hover + visible pressed glyph */
+    /* Shorts pressed glyph: dark ink on the light accent pill (this wins
+       over the classic onSurface fill rule by coming later in the sheet). */
+    ${S} :is(reel-action-bar-view-model, ytd-reel-player-overlay-renderer, ytd-shorts) button[aria-pressed="true"] .m3-exp-glyph {
+      color: var(--m3-on-accent) !important;
+      fill: var(--m3-on-accent) !important;
+    }
+    ${S} :is(reel-action-bar-view-model, ytd-reel-player-overlay-renderer, ytd-shorts) button[aria-pressed="true"]:hover .m3-exp-glyph {
+      color: var(--m3-on-accent) !important;
+    }
+    /* Watch like/dislike: real tonal hover + visible pressed glyph.
+       Radius is fixed so hover never morphs the shape mid-gesture. */
+    ${S} segmented-like-dislike-button-view-model button { border-radius: 999px !important; }
     ${S} segmented-like-dislike-button-view-model button:hover { background: var(--m3-exp-high) !important; }
     ${S} segmented-like-dislike-button-view-model button[aria-pressed="true"] { color: var(--m3-on-accent, inherit) !important; }
     ${S} segmented-like-dislike-button-view-model button[aria-pressed="true"] .m3-exp-glyph { color: inherit !important; }
@@ -2794,9 +2812,8 @@ var require_expressive = __commonJS({
     ${S} #yt-mod-m3-drawer:not(.open), ${S} #yt-mod-m3-plugins-drawer:not(.open) {
       transition: transform 260ms ${t2.emphasized}, opacity 200ms ${t2.emphasized} !important;
     }
-    /* Wavy progress feel: taller player bar, spring scrubber */
-    ${S} .html5-video-player .ytp-progress-bar-padding { height: 6px !important; }
-    ${S} .html5-video-player .ytp-play-progress { height: 6px !important; }
+    /* Player progress: keep native track/knob geometry (see above); only
+       the scrubber transition curve is expressive. */
     ${S} .html5-video-player .ytp-scrubber-button { transition: transform 340ms ${t2.spatialFast} !important; }
     /* Floating toolbar retired: the extended FAB (below) is the single
        primary action surface in Expressive. */
@@ -3505,6 +3522,15 @@ function overlayIconHost(host, key) {
   const own = [...host.children].filter((el) => el.matches(":is(svg,span).m3-yt-icon.m3-icon-overlay"));
   if (host.dataset.m3IconKey === key && host.dataset.m3IconMode === "overlay" && iconNodesMatch(own, key)) return;
   for (const el of own) el.remove();
+  const btn = host.closest('button, a[role="button"]');
+  if (btn && btn !== host) {
+    for (const staleHost of btn.querySelectorAll('[data-m3-icon-mode="overlay"]')) {
+      if (staleHost === host) continue;
+      for (const el of staleHost.querySelectorAll(":scope > :is(svg,span).m3-yt-icon.m3-icon-overlay")) el.remove();
+      staleHost.removeAttribute("data-m3-icon-key");
+      staleHost.removeAttribute("data-m3-icon-mode");
+    }
+  }
   const nodes = buildIconNodes(key);
   for (const n of nodes) n.classList.add("m3-icon-overlay");
   host.append(...nodes);
@@ -3543,6 +3569,7 @@ var BUTTON_ICON_SELECTOR = [
   "ytd-shorts button",
   "ytd-reel-player-overlay-renderer button",
   "ytd-comment-engagement-bar button",
+  "ytd-comment-engagement-bar-view-model button",
   "ytd-comment-action-buttons-renderer button",
   "ytd-comment-thread-renderer button",
   "ytd-comment-renderer button",
@@ -3570,10 +3597,7 @@ function replacePriorityIcons() {
     "ytd-watch-metadata #actions",
     "segmented-like-dislike-button-view-model",
     "reel-action-bar-view-model",
-    "ytd-reel-player-overlay-renderer",
-    "ytd-comment-engagement-bar",
-    "ytd-comments ytd-comment-thread-renderer",
-    "ytd-item-section-renderer"
+    "ytd-reel-player-overlay-renderer"
   ];
   const seen = /* @__PURE__ */ new Set();
   for (const rootSel of roots) {
@@ -3627,6 +3651,11 @@ function replaceButtonIconsWithM3() {
         share: "shareFilled"
       };
       key = filled[key] || key;
+    }
+    if (btn.closest("ytd-comment-engagement-bar") || btn.closest("ytd-comment-engagement-bar-view-model") || btn.closest("comment-engagement-bar-view-model")) {
+      const pickedC = pickButtonIconHost(btn);
+      if (pickedC) overlayIconHost(pickedC.host, key);
+      continue;
     }
     const picked = pickButtonIconHost(btn);
     if (!picked) continue;
@@ -5732,15 +5761,17 @@ function buildCss(cfg) {
         color: ${onSurface} !important;
       }
 
-      /* Watch: player chrome */
+      /* Watch: player chrome. delhi keeps glyph-only controls on the video;
+         painting every button with a card/accent fill broke the bar (solid
+         slabs, invisible glyphs). Only the progress fill + knob + hover
+         state-layer tint are themed; geometry stays native. */
       html[data-m3-theme="material-you"] .ytp-play-progress { background-color: ${accentSolid} !important; background-image: none !important; }
       html[data-m3-theme="material-you"] .ytp-scrubber-button { background-color: ${accentSolid} !important; }
-      html[data-m3-theme="material-you"] .ytp-play-button { background-color: ${accentSolid} !important; color: ${onAccent} !important; border-radius: ${rCtrl}px !important; }
-      html[data-m3-theme="material-you"] .ytp-play-button svg path { fill: ${onAccent} !important; }
-      html[data-m3-theme="material-you"] .ytp-button:not(.ytp-play-button) { background-color: ${cardHover} !important; background-image: none !important; color: ${onSurface} !important; border-radius: ${rCtrl}px !important; }
-      html[data-m3-theme="material-you"] .ytp-button:not(.ytp-play-button) svg path { fill: ${onSurface} !important; }
-      html[data-m3-theme="material-you"] .ytp-button:not(.ytp-play-button):hover { background-color: ${accentSolid} !important; color: ${onAccent} !important; }
-      html[data-m3-theme="material-you"] .ytp-button:not(.ytp-play-button):hover svg path { fill: ${onAccent} !important; }
+      html[data-m3-theme="material-you"] .ytp-button:not(.ytp-play-button) { background-color: transparent !important; background-image: none !important; color: ${onSurface} !important; border-radius: 999px !important; }
+      html[data-m3-theme="material-you"] .ytp-button:not(.ytp-play-button) svg path { fill: currentColor !important; }
+      html[data-m3-theme="material-you"] .ytp-button:not(.ytp-play-button):hover { background-color: ${primaryContainer} !important; }
+      html[data-m3-theme="material-you"] .ytp-button:not(.ytp-play-button):hover svg path { fill: currentColor !important; }
+      html[data-m3-theme="material-you"] .ytp-button:not(.ytp-play-button):hover :is(svg,span).m3-player-icon { color: ${onSurface} !important; }
       /* Inline hover preview: never paint hidden/background player buttons
          with the watch-page surface (that was the grey halo on previews). */
       html[data-m3-theme="material-you"] #inline-preview-player .ytp-button:not(.ytp-play-button),
@@ -5773,6 +5804,16 @@ function buildCss(cfg) {
       }
       html[data-m3-theme="material-you"] .ytp-left-controls {
         align-items: center !important;
+      }
+      html[data-m3-theme="material-you"] .ytp-play-button {
+        background: transparent !important;
+        background-color: transparent !important;
+        background-image: none !important;
+        color: ${onSurface} !important;
+        border-radius: 999px !important;
+      }
+      html[data-m3-theme="material-you"] .ytp-play-button:hover {
+        background-color: ${primaryContainer} !important;
       }
       html[data-m3-theme="material-you"] .ytp-time-display {
         display: inline-flex !important;
@@ -6053,14 +6094,24 @@ function buildCss(cfg) {
     /* Expressive pressed glyphs take the button ink: font glyphs paint
        with the color property, so a fill-only pressed rule left
        light-on-light thumbs. Scoped to Shorts/reel bars whose pressed
-       background is the light accent (onAccent ink must win). */
+       background is the light accent (onAccent ink must win). The
+       Expressive sheet (appended last) carries the winning rule. */
     html[data-m3-theme][data-m3-style="expressive"] :is(reel-action-bar-view-model, ytd-reel-player-overlay-renderer) button[aria-pressed="true"] :is(svg,span).m3-yt-icon {
-      color: inherit !important;
+      color: var(--m3-on-accent) !important;
     }
     /* Comment engagement icons sit in 18px hosts; keep glyphs at that size
        and put the count text on the shared mod font stack + surface ink. */
     html[data-m3-theme] ytd-comment-engagement-bar span.m3-exp-glyph { font-size: 18px !important; line-height: 18px !important; }
     html[data-m3-theme] ytd-comment-engagement-bar svg.m3-yt-icon { width: 18px !important; height: 18px !important; }
+    /* Shorts comment sheet uses the view-model engagement bar tag. */
+    html[data-m3-theme] comment-engagement-bar-view-model span.m3-exp-glyph,
+    html[data-m3-theme] ytd-comment-engagement-bar-view-model span.m3-exp-glyph { font-size: 18px !important; line-height: 18px !important; }
+    html[data-m3-theme] comment-engagement-bar-view-model svg.m3-yt-icon,
+    html[data-m3-theme] ytd-comment-engagement-bar-view-model svg.m3-yt-icon { width: 18px !important; height: 18px !important; }
+    /* Round targets never morph radius on hover (square jump bug). */
+    html[data-m3-theme] ytd-comment-engagement-bar button,
+    html[data-m3-theme] comment-engagement-bar-view-model button,
+    html[data-m3-theme] ytd-comment-engagement-bar-view-model button { border-radius: 999px !important; }
     /* The subscribe bell is a single glyph (no on/off pair): the generic
        ".m3-icon-on hidden" rule above would hide it when the button carries
        aria-pressed="false". Force single-glyph overlays visible. */
@@ -6114,12 +6165,12 @@ function buildCss(cfg) {
       pointer-events: none !important;
       z-index: 1;
     }
-    html[data-m3-theme] .html5-video-player .ytp-button[data-m3-player-state="a"] > svg.m3-pi-a,
-    html[data-m3-theme] .html5-video-player .ytp-button[data-m3-player-state="b"] > svg.m3-pi-b,
-    html[data-m3-theme] .html5-video-player .ytp-button[data-m3-player-state="play"] > svg.m3-pi-play,
-    html[data-m3-theme] .html5-video-player .ytp-button[data-m3-player-state="pause"] > svg.m3-pi-pause,
-    html[data-m3-theme] .html5-video-player .ytp-button[data-m3-player-state="replay"] > svg.m3-pi-replay,
-    html[data-m3-theme] .html5-video-player .ytp-button > svg.m3-pi-single {
+    html[data-m3-theme] .html5-video-player .ytp-button[data-m3-player-state="a"] > :is(svg,span).m3-pi-a,
+    html[data-m3-theme] .html5-video-player .ytp-button[data-m3-player-state="b"] > :is(svg,span).m3-pi-b,
+    html[data-m3-theme] .html5-video-player .ytp-button[data-m3-player-state="play"] > :is(svg,span).m3-pi-play,
+    html[data-m3-theme] .html5-video-player .ytp-button[data-m3-player-state="pause"] > :is(svg,span).m3-pi-pause,
+    html[data-m3-theme] .html5-video-player .ytp-button[data-m3-player-state="replay"] > :is(svg,span).m3-pi-replay,
+    html[data-m3-theme] .html5-video-player .ytp-button > :is(svg,span).m3-pi-single {
       display: block !important;
       animation: m3-icon-swap 200ms cubic-bezier(0.05, 0.7, 0.1, 1);
     }

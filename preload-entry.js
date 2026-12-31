@@ -744,6 +744,18 @@ function overlayIconHost(host, key) {
   const own = [...host.children].filter((el) => el.matches(':is(svg,span).m3-yt-icon.m3-icon-overlay'));
   if (host.dataset.m3IconKey === key && host.dataset.m3IconMode === 'overlay' && iconNodesMatch(own, key)) return;
   for (const el of own) el.remove();
+  // Polymer wraps may contain a second identical host (nested spec slots);
+  // drop any stale overlay pair elsewhere in the same button so exactly one
+  // pair survives (double pairs read as bold/flickery glyphs).
+  const btn = host.closest('button, a[role="button"]');
+  if (btn && btn !== host) {
+    for (const staleHost of btn.querySelectorAll('[data-m3-icon-mode="overlay"]')) {
+      if (staleHost === host) continue;
+      for (const el of staleHost.querySelectorAll(':scope > :is(svg,span).m3-yt-icon.m3-icon-overlay')) el.remove();
+      staleHost.removeAttribute('data-m3-icon-key');
+      staleHost.removeAttribute('data-m3-icon-mode');
+    }
+  }
   const nodes = buildIconNodes(key);
   for (const n of nodes) n.classList.add('m3-icon-overlay');
   host.append(...nodes);
@@ -806,6 +818,7 @@ const BUTTON_ICON_SELECTOR = [
   'ytd-shorts button',
   'ytd-reel-player-overlay-renderer button',
   'ytd-comment-engagement-bar button',
+  'ytd-comment-engagement-bar-view-model button',
   'ytd-comment-action-buttons-renderer button',
   'ytd-comment-thread-renderer button',
   'ytd-comment-renderer button',
@@ -829,18 +842,16 @@ const BUTTON_ICON_SELECTOR = [
   '.ytInlinePlayerControlsTopRightControls button'
 ].join(', ');
 
-// Fast path for the controls users touch first: watch/Shorts/comment
-// like+dislike and the Shorts comment button. Runs before the full sweep
-// so a freshly opened sheet never shows native icons while we stamp.
+// Fast path for the controls users touch first: watch/Shorts like+dislike
+// and the Shorts comment button. Comment engagement buttons are stamped by
+// the full sweep only — running both paths double-stamped them (replace +
+// overlay pairs competing, glyph flicker and dead-feeling clicks).
 function replacePriorityIcons() {
   const roots = [
     'ytd-watch-metadata #actions',
     'segmented-like-dislike-button-view-model',
     'reel-action-bar-view-model',
-    'ytd-reel-player-overlay-renderer',
-    'ytd-comment-engagement-bar',
-    'ytd-comments ytd-comment-thread-renderer',
-    'ytd-item-section-renderer'
+    'ytd-reel-player-overlay-renderer'
   ];
   const seen = new Set();
   for (const rootSel of roots) {
@@ -910,6 +921,18 @@ function replaceButtonIconsWithM3() {
         share: 'shareFilled'
       };
       key = filled[key] || key;
+    }
+    // Comment engagement buttons (watch + Shorts sheets): their native
+    // svg sits in a 100% div Polymer re-stamps on state changes. Overlay
+    // mode keeps that node alive and guarantees exactly one glyph pair.
+    if (
+      btn.closest('ytd-comment-engagement-bar') ||
+      btn.closest('ytd-comment-engagement-bar-view-model') ||
+      btn.closest('comment-engagement-bar-view-model')
+    ) {
+      const pickedC = pickButtonIconHost(btn);
+      if (pickedC) overlayIconHost(pickedC.host, key);
+      continue;
     }
     const picked = pickButtonIconHost(btn);
     if (!picked) continue;
@@ -3173,15 +3196,17 @@ function buildCss(cfg) {
         color: ${onSurface} !important;
       }
 
-      /* Watch: player chrome */
+      /* Watch: player chrome. delhi keeps glyph-only controls on the video;
+         painting every button with a card/accent fill broke the bar (solid
+         slabs, invisible glyphs). Only the progress fill + knob + hover
+         state-layer tint are themed; geometry stays native. */
       html[data-m3-theme="material-you"] .ytp-play-progress { background-color: ${accentSolid} !important; background-image: none !important; }
       html[data-m3-theme="material-you"] .ytp-scrubber-button { background-color: ${accentSolid} !important; }
-      html[data-m3-theme="material-you"] .ytp-play-button { background-color: ${accentSolid} !important; color: ${onAccent} !important; border-radius: ${rCtrl}px !important; }
-      html[data-m3-theme="material-you"] .ytp-play-button svg path { fill: ${onAccent} !important; }
-      html[data-m3-theme="material-you"] .ytp-button:not(.ytp-play-button) { background-color: ${cardHover} !important; background-image: none !important; color: ${onSurface} !important; border-radius: ${rCtrl}px !important; }
-      html[data-m3-theme="material-you"] .ytp-button:not(.ytp-play-button) svg path { fill: ${onSurface} !important; }
-      html[data-m3-theme="material-you"] .ytp-button:not(.ytp-play-button):hover { background-color: ${accentSolid} !important; color: ${onAccent} !important; }
-      html[data-m3-theme="material-you"] .ytp-button:not(.ytp-play-button):hover svg path { fill: ${onAccent} !important; }
+      html[data-m3-theme="material-you"] .ytp-button:not(.ytp-play-button) { background-color: transparent !important; background-image: none !important; color: ${onSurface} !important; border-radius: 999px !important; }
+      html[data-m3-theme="material-you"] .ytp-button:not(.ytp-play-button) svg path { fill: currentColor !important; }
+      html[data-m3-theme="material-you"] .ytp-button:not(.ytp-play-button):hover { background-color: ${primaryContainer} !important; }
+      html[data-m3-theme="material-you"] .ytp-button:not(.ytp-play-button):hover svg path { fill: currentColor !important; }
+      html[data-m3-theme="material-you"] .ytp-button:not(.ytp-play-button):hover :is(svg,span).m3-player-icon { color: ${onSurface} !important; }
       /* Inline hover preview: never paint hidden/background player buttons
          with the watch-page surface (that was the grey halo on previews). */
       html[data-m3-theme="material-you"] #inline-preview-player .ytp-button:not(.ytp-play-button),
@@ -3214,6 +3239,16 @@ function buildCss(cfg) {
       }
       html[data-m3-theme="material-you"] .ytp-left-controls {
         align-items: center !important;
+      }
+      html[data-m3-theme="material-you"] .ytp-play-button {
+        background: transparent !important;
+        background-color: transparent !important;
+        background-image: none !important;
+        color: ${onSurface} !important;
+        border-radius: 999px !important;
+      }
+      html[data-m3-theme="material-you"] .ytp-play-button:hover {
+        background-color: ${primaryContainer} !important;
       }
       html[data-m3-theme="material-you"] .ytp-time-display {
         display: inline-flex !important;
@@ -3511,14 +3546,24 @@ function buildCss(cfg) {
     /* Expressive pressed glyphs take the button ink: font glyphs paint
        with the color property, so a fill-only pressed rule left
        light-on-light thumbs. Scoped to Shorts/reel bars whose pressed
-       background is the light accent (onAccent ink must win). */
+       background is the light accent (onAccent ink must win). The
+       Expressive sheet (appended last) carries the winning rule. */
     html[data-m3-theme][data-m3-style="expressive"] :is(reel-action-bar-view-model, ytd-reel-player-overlay-renderer) button[aria-pressed="true"] :is(svg,span).m3-yt-icon {
-      color: inherit !important;
+      color: var(--m3-on-accent) !important;
     }
     /* Comment engagement icons sit in 18px hosts; keep glyphs at that size
        and put the count text on the shared mod font stack + surface ink. */
     html[data-m3-theme] ytd-comment-engagement-bar span.m3-exp-glyph { font-size: 18px !important; line-height: 18px !important; }
     html[data-m3-theme] ytd-comment-engagement-bar svg.m3-yt-icon { width: 18px !important; height: 18px !important; }
+    /* Shorts comment sheet uses the view-model engagement bar tag. */
+    html[data-m3-theme] comment-engagement-bar-view-model span.m3-exp-glyph,
+    html[data-m3-theme] ytd-comment-engagement-bar-view-model span.m3-exp-glyph { font-size: 18px !important; line-height: 18px !important; }
+    html[data-m3-theme] comment-engagement-bar-view-model svg.m3-yt-icon,
+    html[data-m3-theme] ytd-comment-engagement-bar-view-model svg.m3-yt-icon { width: 18px !important; height: 18px !important; }
+    /* Round targets never morph radius on hover (square jump bug). */
+    html[data-m3-theme] ytd-comment-engagement-bar button,
+    html[data-m3-theme] comment-engagement-bar-view-model button,
+    html[data-m3-theme] ytd-comment-engagement-bar-view-model button { border-radius: 999px !important; }
     /* The subscribe bell is a single glyph (no on/off pair): the generic
        ".m3-icon-on hidden" rule above would hide it when the button carries
        aria-pressed="false". Force single-glyph overlays visible. */
@@ -3572,12 +3617,12 @@ function buildCss(cfg) {
       pointer-events: none !important;
       z-index: 1;
     }
-    html[data-m3-theme] .html5-video-player .ytp-button[data-m3-player-state="a"] > svg.m3-pi-a,
-    html[data-m3-theme] .html5-video-player .ytp-button[data-m3-player-state="b"] > svg.m3-pi-b,
-    html[data-m3-theme] .html5-video-player .ytp-button[data-m3-player-state="play"] > svg.m3-pi-play,
-    html[data-m3-theme] .html5-video-player .ytp-button[data-m3-player-state="pause"] > svg.m3-pi-pause,
-    html[data-m3-theme] .html5-video-player .ytp-button[data-m3-player-state="replay"] > svg.m3-pi-replay,
-    html[data-m3-theme] .html5-video-player .ytp-button > svg.m3-pi-single {
+    html[data-m3-theme] .html5-video-player .ytp-button[data-m3-player-state="a"] > :is(svg,span).m3-pi-a,
+    html[data-m3-theme] .html5-video-player .ytp-button[data-m3-player-state="b"] > :is(svg,span).m3-pi-b,
+    html[data-m3-theme] .html5-video-player .ytp-button[data-m3-player-state="play"] > :is(svg,span).m3-pi-play,
+    html[data-m3-theme] .html5-video-player .ytp-button[data-m3-player-state="pause"] > :is(svg,span).m3-pi-pause,
+    html[data-m3-theme] .html5-video-player .ytp-button[data-m3-player-state="replay"] > :is(svg,span).m3-pi-replay,
+    html[data-m3-theme] .html5-video-player .ytp-button > :is(svg,span).m3-pi-single {
       display: block !important;
       animation: m3-icon-swap 200ms cubic-bezier(0.05, 0.7, 0.1, 1);
     }
