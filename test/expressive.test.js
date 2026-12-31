@@ -107,6 +107,9 @@ test('expressive CSS is scoped to the style profile and respects reduced motion'
   assert.match(css, /data-m3-icon-set="expressive"/);
   assert.doesNotMatch(css, /m3ExpCardIn/);
   assert.doesNotMatch(css, /m3ExpMenuIn|m3ExpDialogIn|m3ExpPageIn/);
+  // Mod dropdown animation is allowed only on our own body-level list.
+  assert.match(css, /@keyframes m3ExpDropIn/);
+  assert.match(css, /body > \.m3-menu-list/);
   assert.match(css, /@keyframes m3ExpMorph/);
   assert.match(css, /#yt-mod-m3-exp-loader/);
   assert.match(css, /segmented-like-dislike-button-view-model/);

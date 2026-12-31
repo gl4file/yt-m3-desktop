@@ -1813,7 +1813,6 @@ var require_expressive_icons = __commonJS({
       thumbDownFilled: "M22.5 15.5H19V4h3.5v11.5ZM2 12v-3.55c0-.35.1-.69.27-1L4.47 3A2 2 0 0 1 6.26 2H14a2 2 0 0 1 2 2v8.6c0 .28-.06.55-.17.8L12.4 21a2 2 0 0 1-3.74-1.2L9.4 16H4a2 2 0 0 1-2-2v-2Z",
       shareFilled: "M18 16.5a2.9 2.9 0 0 0-1.85.66L8.7 12.9a2.93 2.93 0 0 0 0-1.8l7.45-4.26A2.9 2.9 0 1 0 15.1 5.6l-7.45 4.26a2.9 2.9 0 1 0 0 4.28l7.45 4.26c.25-.4.65-.66 1.1-.76A2.9 2.9 0 0 0 18 16.5Z",
       share: "M18 16.5a2.9 2.9 0 0 0-1.85.66L8.7 12.9a2.93 2.93 0 0 0 0-1.8l7.45-4.26A2.9 2.9 0 1 0 15.1 5.6l-7.45 4.26a2.9 2.9 0 1 0 0 4.28l7.45 4.26c.25-.4.65-.66 1.1-.76A2.9 2.9 0 0 0 18 16.5Z",
-      shareFilled: "M18 16.5a2.9 2.9 0 0 0-1.85.66L8.7 12.9a2.93 2.93 0 0 0 0-1.8l7.45-4.26A2.9 2.9 0 1 0 15.1 5.6l-7.45 4.26a2.9 2.9 0 1 0 0 4.28l7.45 4.26c.25-.4.65-.66 1.1-.76A2.9 2.9 0 0 0 18 16.5Z",
       sparkle: "M12 2.5 14.4 8.6 20.5 11 14.4 13.4 12 19.5 9.6 13.4 3.5 11 9.6 8.6 12 2.5Zm7 12.5 1.2 3 3 1.2-3 1.2L19 23.4l-1.2-3-3-1.2 3-1.2L19 15Z",
       wand: "M5 20.5 16.5 9a1.5 1.5 0 0 1 2.12 0l.88.88a1.5 1.5 0 0 1 0 2.12L8 23.5a1.5 1.5 0 0 1-2.12 0L5 22.62a1.5 1.5 0 0 1 0-2.12Zm13.4-13.4 1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2 1.2-3Zm-9.9-3.4.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8.8-1.9Zm12 11 .5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5.5-1.3Z",
       favorite: "M12 21.35 10.55 20.03C5.4 15.36 2 11.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 2.78-3.4 6.86-8.55 11.54L12 21.35Z",
@@ -1890,7 +1889,6 @@ var require_expressive_icons = __commonJS({
       watchLater: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 5h-2v6l5.2 3.1 1-1.7-4.2-2.5V7Z",
       subscriptions: "M10 18v-6l5 3-5 3Zm7-15H7a2 2 0 0 0-2 2v1h12V5a2 2 0 0 0 0-2ZM4 8h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z",
       shorts: "M13.4 2.5c-.5-.07-1 .24-1.13.71L8.9 13.4a1 1 0 0 0 1.66.99l2.9-2.72 1.1 3.33a1 1 0 0 0 1.77-.85L14.5 8.2l.01-.01 3.1-2.67a1 1 0 0 0-.5-1.75l-4.7-1.27Zm-1.7 3.3 2.6.7-2.2 1.9-.4-2.6Z",
-      shorts: "movie",
       yourVideos: "M21 4H3a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm0 14H3V6h18v12Zm-4.5-6L10 8.5v7l6.5-3.5Z",
       expandMore: "M12 15.5 4.7 8.2a1 1 0 0 1 1.4-1.4L12 12.7l5.9-5.9a1 1 0 0 1 1.4 1.4L12 15.5Z",
       expandLess: "M12 8.5 4.7 15.8a1 1 0 0 0 1.4 1.4L12 11.3l5.9 5.9a1 1 0 0 0 1.4-1.4L12 8.5Z",
@@ -2255,6 +2253,8 @@ var require_expressive = __commonJS({
       font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24;
     }
     ${S} {
+      --m3-exp-primary: ${accent};
+      --m3-exp-on-primary: var(--m3-on-accent, #0c1220);
       --m3-exp-surface: ${tokens.surface};
       --m3-exp-surface-low: ${tokens.surfaceLow};
       --m3-exp-container: ${tokens.surfaceContainer};
@@ -2657,6 +2657,16 @@ var require_expressive = __commonJS({
     ${S} segmented-like-dislike-button-view-model:has(button[aria-pressed="true"]) { background: var(--m3-exp-primary-container) !important; }
     ${S} segmented-like-dislike-button-view-model button { transition: transform 280ms ${t2.spatialFast}, background-color 200ms ${t2.emphasized}, border-radius 320ms ${t2.springSoft} !important; }
     ${S} segmented-like-dislike-button-view-model button:active { transform: scale(0.88) !important; border-radius: 18px 8px 18px 8px !important; }
+    /* Comment engagement count: shared mod font + tonal ink (no system grey) */
+    ${S} ytd-comment-engagement-bar span.style-scope {
+      font-family: var(--m3-font, Roboto, Arial, sans-serif) !important;
+      color: var(--m3-exp-on-surface) !important;
+      font-size: 12.5px !important;
+      font-weight: 600 !important;
+      letter-spacing: 0.01em !important;
+    }
+    ${S} ytd-comment-engagement-bar button[aria-pressed="true"] span.style-scope { color: var(--m3-on-accent, inherit) !important; }
+    ${S} ytd-comment-engagement-bar button:hover span.style-scope { color: var(--m3-exp-on-surface) !important; }
     /* Menu items: tonal hover instead of a square focus outline */
     ${S} :is(ytd-menu-service-item-renderer, ytd-menu-navigation-item-renderer, ytd-compact-link-renderer) #endpoint:focus,
     ${S} :is(ytd-menu-service-item-renderer, ytd-menu-navigation-item-renderer, ytd-compact-link-renderer) #endpoint:focus-visible {
@@ -2705,12 +2715,12 @@ var require_expressive = __commonJS({
     /* Morphing loading indicator: seven-shape sequence (official pattern) */
     ${loaderSel ? `
     ${loaderSel} {
-      position: fixed; top: 78px; right: 26px; width: 36px; height: 36px; z-index: 100021;
+      position: fixed; left: 50%; top: 50%; margin: -28px 0 0 -28px; width: 56px; height: 56px; z-index: 100021;
       pointer-events: none; background: ${accent};
-      opacity: 0; transform: scale(0.6);
-      transition: opacity 180ms ${t2.emphasized}, transform 340ms ${t2.spring} !important;
+      opacity: 0; transform: scale(0.5);
+      transition: opacity 160ms ${t2.emphasized}, transform 300ms ${t2.spring} !important;
     }
-    ${loaderSel}[data-visible="1"] { opacity: 1; transform: scale(1); animation: m3ExpMorph 1.6s ${t2.emphasized} infinite; }
+    ${loaderSel}[data-visible="1"] { opacity: 1; animation: m3ExpMorph 1.4s ${t2.emphasized} infinite; }
     @keyframes m3ExpMorph {
       0% { border-radius: 50%; transform: rotate(0deg) scale(0.8); }
       16% { border-radius: 30% 70% 60% 40% / 50% 40% 60% 50%; transform: rotate(51deg) scale(1); }
@@ -2759,14 +2769,43 @@ var require_expressive = __commonJS({
       background: var(--m3-exp-surface-low) !important;
       border: 1px solid var(--m3-exp-high) !important;
     }
+    /* Watch like/dislike: real tonal hover + visible pressed glyph */
+    ${S} segmented-like-dislike-button-view-model button:hover { background: var(--m3-exp-high) !important; }
+    ${S} segmented-like-dislike-button-view-model button[aria-pressed="true"] { color: var(--m3-on-accent, inherit) !important; }
+    ${S} segmented-like-dislike-button-view-model button[aria-pressed="true"] .m3-exp-glyph { color: inherit !important; }
+    ${S} segmented-like-dislike-button-view-model button:hover .m3-exp-glyph { color: var(--m3-exp-on-surface) !important; }
+    ${S} segmented-like-dislike-button-view-model button[aria-pressed="true"]:hover .m3-exp-glyph { color: var(--m3-on-accent, inherit) !important; }
+    ${S} segmented-like-dislike-button-view-model button[aria-pressed="true"]:hover { background: var(--m3-accent) !important; }
+    /* Mod settings dropdowns (language/font/region): spring in/out.
+       The list is a fixed body-level child of our own UI \u2014 never a Polymer
+       popup, whose positioning transforms would break. */
+    ${S} body > .m3-menu-list { animation: m3ExpDropIn 240ms ${t2.springSoft} backwards !important; transform-origin: 50% 0 !important; }
+    ${S} body > .m3-menu-list.m3-menu-closing { animation: m3ExpDropOut 150ms ${t2.emphasized} forwards !important; }
+    @keyframes m3ExpDropIn {
+      from { opacity: 0; transform: translateY(-8px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes m3ExpDropOut {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to { opacity: 0; transform: translateY(-6px) scale(0.97); }
+    }
+    ${S} .m3-menu-btn[aria-expanded="true"] { background: var(--m3-exp-primary-container) !important; border-radius: ${r.controlActive} !important; }
+    /* Drawer exit mirrors entry (class removed by controller/JS below) */
+    ${S} #yt-mod-m3-drawer:not(.open), ${S} #yt-mod-m3-plugins-drawer:not(.open) {
+      transition: transform 260ms ${t2.emphasized}, opacity 200ms ${t2.emphasized} !important;
+    }
     /* Wavy progress feel: taller player bar, spring scrubber */
     ${S} .html5-video-player .ytp-progress-bar-padding { height: 6px !important; }
     ${S} .html5-video-player .ytp-play-progress { height: 6px !important; }
     ${S} .html5-video-player .ytp-scrubber-button { transition: transform 340ms ${t2.spatialFast} !important; }
     /* Floating toolbar retired: the extended FAB (below) is the single
        primary action surface in Expressive. */
+    /* Interactive targets keep the 48px M3 minimum where YouTube allows */
+    ${S} .m3-menu-btn, ${S} .m3-menu-item, ${S} .m3-btn, ${S} .m3-swatch { min-height: 48px !important; }
+    ${S} .m3-seg button, ${S} .m3-tab { min-height: 40px !important; }
     @media (prefers-reduced-motion: reduce) {
       ${S} *, ${S} *::before, ${S} *::after { animation: none !important; transition: none !important; }
+      ${loaderSel} { animation: none !important; opacity: 0 !important; }
     }
   `;
     }
@@ -3476,11 +3515,10 @@ function pickButtonIconHost(btn) {
   const divs = [...btn.querySelectorAll(".yt-icon-shape > div")].filter(
     (d) => !d.closest(".ytSpecButtonShapeNextSecondaryIcon") && !d.querySelector("img, yt-img-shadow")
   );
-  if (divs.length) return { host: divs[0], mode: "replace" };
-  const nativeSvg = [...btn.querySelectorAll(":scope svg")].find(
-    (s) => !s.closest(".ytSpecButtonShapeNextSecondaryIcon") && !s.closest(":is(svg,span).m3-yt-icon")
-  ) || [...btn.querySelectorAll("svg")].find((s) => !s.closest(":is(svg,span).m3-yt-icon"));
-  if (nativeSvg) return { host: nativeSvg.parentElement, mode: "replace", replaceParent: true };
+  if (divs.length) {
+    const animated = divs[0].closest("yt-animated-icon");
+    return { host: divs[0], mode: animated ? "overlay" : "replace" };
+  }
   const spec = btn.querySelector(".ytSpecButtonShapeNextIcon");
   if (spec) return { host: spec, mode: "overlay" };
   const imageDiv = btn.querySelector(".ytListItemViewModelImage span.yt-icon-shape > div");
@@ -3527,6 +3565,39 @@ var BUTTON_ICON_SELECTOR = [
   ".ytdVolumeControlsMuteIconButton",
   ".ytInlinePlayerControlsTopRightControls button"
 ].join(", ");
+function replacePriorityIcons() {
+  const roots = [
+    "ytd-watch-metadata #actions",
+    "segmented-like-dislike-button-view-model",
+    "reel-action-bar-view-model",
+    "ytd-reel-player-overlay-renderer",
+    "ytd-comment-engagement-bar",
+    "ytd-comments ytd-comment-thread-renderer",
+    "ytd-item-section-renderer"
+  ];
+  const seen = /* @__PURE__ */ new Set();
+  for (const rootSel of roots) {
+    for (const root of document.querySelectorAll(rootSel)) {
+      for (const btn of root.querySelectorAll('button, a[role="button"]')) {
+        if (seen.has(btn)) continue;
+        seen.add(btn);
+        const label = getActionLabel(btn);
+        if (!label) continue;
+        const quick = /нравит|like|dislike|коммент|comment|подели|share|подпис|subscribe/i.test(label);
+        if (!quick) continue;
+        let key = null;
+        if (btn.closest("like-button-view-model")) key = "thumbUpPair";
+        else if (btn.closest("dislike-button-view-model")) key = "thumbDownPair";
+        else key = detectButtonIconKey(btn);
+        if (!key) continue;
+        const picked = pickButtonIconHost(btn);
+        if (!picked) continue;
+        if (picked.mode === "replace") replaceIconHost(picked.host, key);
+        else overlayIconHost(picked.host, key);
+      }
+    }
+  }
+}
 function replaceButtonIconsWithM3() {
   const buttons = document.querySelectorAll(BUTTON_ICON_SELECTOR);
   for (const btn of buttons) {
@@ -3664,20 +3735,34 @@ function replacePlayerIconsWithM3() {
 }
 var iconSyncRaf = 0;
 var iconListenersBound = false;
+var iconPassScheduled = false;
+var iconPassTimer = 0;
 function scheduleIconSync() {
-  if (iconSyncRaf) return;
-  iconSyncRaf = requestAnimationFrame(() => {
-    iconSyncRaf = 0;
+  if (iconPassScheduled) return;
+  iconPassScheduled = true;
+  let done = false;
+  const fire = () => {
+    if (done) return;
+    done = true;
+    iconPassScheduled = false;
+    clearTimeout(iconPassTimer);
     try {
       if (isMaterialTheme(currentCfg)) {
+        ensureAvatarClipDefs();
+        replacePriorityIcons();
         replaceYouTubeIconsWithM3();
         stampEmptyYtIcons();
+        replaceYouTubeLogoWithM3();
+        syncFallbackRail();
+        tintPopups();
       }
       syncShortsOrnaments();
       cleanVideoAds();
     } catch {
     }
-  });
+  };
+  iconSyncRaf = requestAnimationFrame(fire);
+  iconPassTimer = setTimeout(fire, 60);
 }
 function closeStalePopupsOnTileMenu(ev) {
   const target = ev.target instanceof Element ? ev.target : null;
@@ -3835,15 +3920,40 @@ function stampEmptyYtIcons() {
   }
 }
 var sheetObserver = null;
+var sheetCloseTimers = /* @__PURE__ */ new WeakMap();
+function markSheetClosing(dd) {
+  if (dd.classList.contains("m3-sheet-closing")) return;
+  dd.classList.add("m3-sheet-closing");
+  const prev = sheetCloseTimers.get(dd);
+  if (prev) clearTimeout(prev);
+  sheetCloseTimers.set(
+    dd,
+    setTimeout(() => {
+      dd.classList.remove("m3-sheet-closing");
+      sheetCloseTimers.delete(dd);
+    }, 170)
+  );
+}
 function ensureSheetObserver() {
   if (sheetObserver) return;
   const container = document.querySelector("ytd-popup-container");
   if (!container) return;
-  sheetObserver = new MutationObserver(() => {
+  sheetObserver = new MutationObserver((mutations) => {
     if (!isMaterialTheme(currentCfg)) return;
     for (const dd of queryAll(container, "ironDropdown")) {
-      dd.classList.remove("m3-sheet-closing");
+      const hidden = dd.getAttribute("aria-hidden") === "true";
+      if (hidden && isExpressiveTheme(currentCfg.theme) && !currentCfg.reduceMotion) {
+        markSheetClosing(dd);
+      } else if (!hidden) {
+        dd.classList.remove("m3-sheet-closing");
+        const t2 = sheetCloseTimers.get(dd);
+        if (t2) {
+          clearTimeout(t2);
+          sheetCloseTimers.delete(dd);
+        }
+      }
     }
+    void mutations;
   });
   sheetObserver.observe(container, { attributes: true, subtree: true, attributeFilter: ["aria-hidden"] });
 }
@@ -4006,6 +4116,9 @@ function tintPopups() {
   );
   for (const el of popups) {
     if (!(el instanceof HTMLElement)) continue;
+    const sig = `${cardTint}|${onSurface}|${rPopup}|${h}`;
+    if (el.dataset.m3TintSig === sig && el.style.getPropertyValue("background-color")) continue;
+    el.dataset.m3TintSig = sig;
     el.style.setProperty("background-color", cardTint, "important");
     el.style.setProperty("color", onSurface, "important");
     el.style.setProperty("border-radius", `${rPopup}px`, "important");
@@ -4019,22 +4132,8 @@ function tintPopups() {
 function ensureIconObserver() {
   ensureIconListeners();
   if (iconObserver || !document.body) return;
-  let scheduled = false;
   iconObserver = new MutationObserver(() => {
-    if (scheduled) return;
-    scheduled = true;
-    requestAnimationFrame(() => {
-      scheduled = false;
-      if (isMaterialTheme(currentCfg)) {
-        ensureAvatarClipDefs();
-        replaceYouTubeIconsWithM3();
-        stampEmptyYtIcons();
-        replaceYouTubeLogoWithM3();
-        syncFallbackRail();
-        syncShortsOrnaments();
-        tintPopups();
-      }
-    });
+    scheduleIconSync();
   });
   iconObserver.observe(document.body, { childList: true, subtree: true });
 }
@@ -4125,6 +4224,8 @@ function buildCss(cfg) {
     html[data-m3-theme] {
       color-scheme: ${isLight ? "light" : "dark"};
       --m3-accent: ${validHex};
+      --m3-on-accent: ${onAccent};
+      --m3-font: ${getFontStack(cfg.fontStyle)};
       --m3-radius-pct: ${pct}%;
       --m3-r-thumb: ${rThumb}px;
       --m3-r-player: ${rPlayer}px;
@@ -5366,8 +5467,7 @@ function buildCss(cfg) {
       @keyframes m3-sheet-in { from { opacity: 0; transform: translateX(-14px) scale(.98); } to { opacity: 1; transform: translateX(0) scale(1); } }
       @keyframes m3-sheet-out { from { opacity: 1; transform: translateX(0) scale(1); } to { opacity: 0; transform: translateX(-14px) scale(.98); } }
       html[data-m3-theme="material-you"] tp-yt-iron-dropdown:not([aria-hidden="true"]) > #contentWrapper { animation: m3-sheet-in 160ms cubic-bezier(.05,.7,.1,1); transform-origin: 0 50%; }
-      html[data-m3-theme="material-you"] tp-yt-iron-dropdown.m3-sheet-closing { display: block !important; }
-      html[data-m3-theme="material-you"] tp-yt-iron-dropdown.m3-sheet-closing > #contentWrapper { animation: m3-sheet-out 140ms cubic-bezier(.2,0,0,1) forwards; transform-origin: 0 50%; }
+      html[data-m3-theme="material-you"][data-m3-style="expressive"] tp-yt-iron-dropdown.m3-sheet-closing > #contentWrapper { animation: m3-sheet-out 150ms cubic-bezier(.2,0,0,1) forwards; transform-origin: 0 50%; }
       html[data-m3-theme="material-you"] ytd-guide-entry-renderer .guide-entry-badge,
       html[data-m3-theme="material-you"] #newness-dot { background: ${accentSolid} !important; }
       html[data-m3-theme="material-you"] ytd-rich-grid-media { background: ${cardTint} !important; border-radius: ${rCard}px !important; padding: 10px !important; border: 1px solid ${isLight ? "rgba(0,0,0,.06)" : `hsla(${h}, 50%, 60%, 0.16)`}; }
@@ -5565,10 +5665,16 @@ function buildCss(cfg) {
       html[data-m3-theme="material-you"] reel-action-bar-view-model button[aria-pressed="true"] :is(svg,span).m3-yt-icon,
       html[data-m3-theme="material-you"] ytd-reel-player-overlay-renderer #actions button[aria-pressed="true"] :is(svg,span).m3-yt-icon {
         fill: ${onAccent} !important;
+        color: ${onAccent} !important;
       }
       html[data-m3-theme="material-you"] reel-action-bar-view-model button[aria-pressed="true"] :is(svg,span).m3-yt-icon path,
       html[data-m3-theme="material-you"] ytd-reel-player-overlay-renderer #actions button[aria-pressed="true"] :is(svg,span).m3-yt-icon path {
         fill: ${onAccent} !important;
+      }
+      /* Pressed glyph stays visible on hover too (hover paints accent bg) */
+      html[data-m3-theme="material-you"] reel-action-bar-view-model button[aria-pressed="true"]:hover :is(svg,span).m3-yt-icon,
+      html[data-m3-theme="material-you"] ytd-reel-player-overlay-renderer #actions button[aria-pressed="true"]:hover :is(svg,span).m3-yt-icon {
+        color: ${onAccent} !important;
       }
       html[data-m3-theme="material-you"] reel-action-bar-view-model button[disabled],
       html[data-m3-theme="material-you"] reel-action-bar-view-model button.ytSpecButtonShapeNextDisabled,
@@ -5940,10 +6046,29 @@ function buildCss(cfg) {
       flex: 0 0 auto !important;
     }
     html[data-m3-theme] .ytSpecButtonShapeNextIcon[data-m3-icon-mode="overlay"] > :not(:is(svg,span).m3-yt-icon) { display: none !important; }
+    /* Overlay glyphs never intercept clicks: real pointer events must reach
+       the native button (Shorts comment likes felt dead when the 24px glyph
+       overhung the 18px host over the touch-feedback layer). */
+    html[data-m3-theme] :is(svg,span).m3-yt-icon { pointer-events: none !important; }
+    /* Expressive pressed glyphs take the button ink: font glyphs paint
+       with the color property, so a fill-only pressed rule left
+       light-on-light thumbs. Scoped to Shorts/reel bars whose pressed
+       background is the light accent (onAccent ink must win). */
+    html[data-m3-theme][data-m3-style="expressive"] :is(reel-action-bar-view-model, ytd-reel-player-overlay-renderer) button[aria-pressed="true"] :is(svg,span).m3-yt-icon {
+      color: inherit !important;
+    }
+    /* Comment engagement icons sit in 18px hosts; keep glyphs at that size
+       and put the count text on the shared mod font stack + surface ink. */
+    html[data-m3-theme] ytd-comment-engagement-bar span.m3-exp-glyph { font-size: 18px !important; line-height: 18px !important; }
+    html[data-m3-theme] ytd-comment-engagement-bar svg.m3-yt-icon { width: 18px !important; height: 18px !important; }
     /* The subscribe bell is a single glyph (no on/off pair): the generic
        ".m3-icon-on hidden" rule above would hide it when the button carries
        aria-pressed="false". Force single-glyph overlays visible. */
     html[data-m3-theme] .ytSpecButtonShapeNextIcon[data-m3-icon-mode="overlay"] > :is(svg,span).m3-yt-icon { visibility: visible !important; }
+    /* Overlay hosts (animated/lottie icons): our glyph is the only visible
+       node, so it must never be size-clipped or display:none'd by the
+       on/off pair rules that apply to replace-mode hosts. */
+    html[data-m3-theme] .ytSpecButtonShapeNextIcon[data-m3-icon-mode="overlay"] > :is(svg,span).m3-yt-icon:not(.m3-icon-on) { display: block !important; }
     html[data-m3-theme] #notification-preference-button:not([invisible]) :is(svg,span).m3-yt-icon { visibility: visible !important; }
     html[data-m3-theme] #notification-preference-button[invisible] { display: none !important; }
     html[data-m3-theme] .ytSpecButtonShapeNextIcon[data-m3-icon-mode="overlay"] > :is(svg,span).m3-yt-icon.m3-icon-on { display: none !important; }
@@ -6432,23 +6557,32 @@ function createPlainSvg(pathData, cls) {
   svg.appendChild(p);
   return svg;
 }
-function closeM3Menu() {
+function closeM3Menu(returnFocusToBtn) {
   if (openM3MenuCleanup) {
     openM3MenuCleanup();
     openM3MenuCleanup = null;
   }
-  if (openM3MenuEl) {
-    openM3MenuEl.remove();
-    openM3MenuEl = null;
-  }
+  const el = openM3MenuEl;
+  openM3MenuEl = null;
   for (const btn of document.querySelectorAll(".m3-menu-btn")) {
     btn.setAttribute("aria-expanded", "false");
+  }
+  const ownerBtn = el?.dataset.m3OwnerBtn ? document.getElementById(el.dataset.m3OwnerBtn) : null;
+  if (returnFocusToBtn && ownerBtn) ownerBtn.focus();
+  if (!el) return;
+  const finish = () => el.remove();
+  if (isExpressiveTheme(currentCfg.theme) && !currentCfg.reduceMotion && el.isConnected) {
+    el.classList.add("m3-menu-closing");
+    setTimeout(finish, 150);
+  } else {
+    finish();
   }
 }
 function openM3Menu(btn, options, currentValue, onSelect) {
   closeM3Menu();
   const list = document.createElement("div");
   list.className = "m3-menu-list";
+  if (btn.id) list.dataset.m3OwnerBtn = btn.id;
   list.setAttribute("role", "listbox");
   const items = [];
   for (const [val, labelText] of options) {
@@ -6471,13 +6605,13 @@ function openM3Menu(btn, options, currentValue, onSelect) {
   openM3MenuEl = list;
   btn.setAttribute("aria-expanded", "true");
   const rect = btn.getBoundingClientRect();
-  const width = list.getBoundingClientRect().width || rect.width;
+  const width = list.offsetWidth || rect.width;
   const belowSpace = window.innerHeight - rect.bottom - 12;
   const aboveSpace = rect.top - 12;
   const placeBelow = belowSpace >= aboveSpace;
   const maxH = Math.max(120, Math.min(300, placeBelow ? belowSpace : aboveSpace));
   list.style.maxHeight = `${Math.round(maxH)}px`;
-  const height = list.getBoundingClientRect().height;
+  const height = list.offsetHeight || list.getBoundingClientRect().height;
   const left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8));
   const top = placeBelow ? rect.bottom + 6 : rect.top - height - 6;
   list.style.left = `${Math.round(left)}px`;
@@ -6485,7 +6619,8 @@ function openM3Menu(btn, options, currentValue, onSelect) {
   const onKey = (e) => {
     if (e.key === "Escape") {
       e.preventDefault();
-      closeM3Menu();
+      closeM3Menu(false);
+      btn.focus();
       return;
     }
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -6528,10 +6663,17 @@ function makeMenuRow(labelKey, id, getOptions, getValue, onSelect) {
     val.textContent = found ? found[1] : options[0]?.[1] || "";
     btn.setAttribute("aria-label", `${t(getValidLanguageId(currentCfg.language), labelKey)}: ${val.textContent}`);
   };
-  btn.onclick = () => openM3Menu(btn, getOptions(), getValue(), (v) => {
-    onSelect(v);
-    refresh();
-  });
+  btn.onclick = () => {
+    if (btn.getAttribute("aria-expanded") === "true") {
+      closeM3Menu(true);
+      return;
+    }
+    openM3Menu(btn, getOptions(), getValue(), (v) => {
+      onSelect(v);
+      refresh();
+      btn.focus();
+    });
+  };
   row.append(span, btn);
   const ref = { row, control: btn, refresh };
   m3MenuRefs.set(id, ref);
@@ -6973,9 +7115,19 @@ function syncExpressiveLoader() {
     document.body.appendChild(loader);
   }
 }
+var expLoaderTimer = 0;
 function setExpressiveLoaderVisible(visible) {
   const el = document.getElementById(EXP_LOADER_ID);
-  if (el) el.dataset.visible = visible ? "1" : "0";
+  if (!el || !isExpressiveTheme(currentCfg.theme)) return;
+  clearTimeout(expLoaderTimer);
+  if (visible) {
+    el.dataset.visible = "1";
+    expLoaderTimer = setTimeout(() => {
+      if (el.isConnected) el.dataset.visible = "0";
+    }, 900);
+  } else {
+    el.dataset.visible = "0";
+  }
 }
 function syncExpressiveFab() {
   const want = isExpressiveTheme(currentCfg.theme) && Boolean(document.body) && !isWatchOrFullscreenRoute();
@@ -7382,7 +7534,9 @@ window.addEventListener("yt-navigate-finish", () => {
 window.addEventListener("popstate", () => {
   setExpressiveLoaderVisible(true);
   ensureModUi();
+  setTimeout(() => setExpressiveLoaderVisible(false), 650);
 });
+window.addEventListener("yt-navigate-finish", () => setExpressiveLoaderVisible(false));
 contextBridge.exposeInMainWorld("ytModApi", {
   getCfg: () => ipcRenderer.invoke("mod:getCfg"),
   setCfg: (patch) => ipcRenderer.send("mod:setCfg", patch),

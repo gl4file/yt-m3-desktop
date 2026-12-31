@@ -760,17 +760,20 @@ function pickButtonIconHost(btn) {
   const divs = [...btn.querySelectorAll('.yt-icon-shape > div')].filter(
     (d) => !d.closest('.ytSpecButtonShapeNextSecondaryIcon') && !d.querySelector('img, yt-img-shadow')
   );
-  if (divs.length) return { host: divs[0], mode: 'replace' };
+  if (divs.length) {
+    // Watch-page like/dislike render through yt-animated-icon (lottie): its
+    // JS re-stamps the svg and fights a replace-mode host, which is exactly
+    // why pressed likes looked like a bare accent circle. Overlay keeps the
+    // native node alive-but-hidden and our glyph paints on top.
+    const animated = divs[0].closest('yt-animated-icon');
+    return { host: divs[0], mode: animated ? 'overlay' : 'replace' };
+  }
 
   // Newer view-models stamp a bare leading <svg> next to the label (home tile
-  // menus, avatar sheet, Shorts sheet). Replace that native glyph in place;
-  // only the SVG itself is swapped, the item's text and click target stay.
-  const nativeSvg =
-    [...btn.querySelectorAll(':scope svg')].find(
-      (s) => !s.closest('.ytSpecButtonShapeNextSecondaryIcon') && !s.closest(':is(svg,span).m3-yt-icon')
-    ) || [...btn.querySelectorAll('svg')].find((s) => !s.closest(':is(svg,span).m3-yt-icon'));
-  if (nativeSvg) return { host: nativeSvg.parentElement, mode: 'replace', replaceParent: true };
-
+  // menus, avatar sheet, Shorts sheet). That svg can be the visible output of
+  // a lottie/animated host: replacing its parent destroys the node Polymer
+  // animates and it repaints over us. Overlay the spec icon slot instead so
+  // the native graph stays intact under our glyph.
   const spec = btn.querySelector('.ytSpecButtonShapeNextIcon');
   if (spec) return { host: spec, mode: 'overlay' };
 
@@ -825,6 +828,43 @@ const BUTTON_ICON_SELECTOR = [
   '.ytdVolumeControlsMuteIconButton',
   '.ytInlinePlayerControlsTopRightControls button'
 ].join(', ');
+
+// Fast path for the controls users touch first: watch/Shorts/comment
+// like+dislike and the Shorts comment button. Runs before the full sweep
+// so a freshly opened sheet never shows native icons while we stamp.
+function replacePriorityIcons() {
+  const roots = [
+    'ytd-watch-metadata #actions',
+    'segmented-like-dislike-button-view-model',
+    'reel-action-bar-view-model',
+    'ytd-reel-player-overlay-renderer',
+    'ytd-comment-engagement-bar',
+    'ytd-comments ytd-comment-thread-renderer',
+    'ytd-item-section-renderer'
+  ];
+  const seen = new Set();
+  for (const rootSel of roots) {
+    for (const root of document.querySelectorAll(rootSel)) {
+      for (const btn of root.querySelectorAll('button, a[role="button"]')) {
+        if (seen.has(btn)) continue;
+        seen.add(btn);
+        const label = getActionLabel(btn);
+        if (!label) continue;
+        const quick = /нравит|like|dislike|коммент|comment|подели|share|подпис|subscribe/i.test(label);
+        if (!quick) continue;
+        let key = null;
+        if (btn.closest('like-button-view-model')) key = 'thumbUpPair';
+        else if (btn.closest('dislike-button-view-model')) key = 'thumbDownPair';
+        else key = detectButtonIconKey(btn);
+        if (!key) continue;
+        const picked = pickButtonIconHost(btn);
+        if (!picked) continue;
+        if (picked.mode === 'replace') replaceIconHost(picked.host, key);
+        else overlayIconHost(picked.host, key);
+      }
+    }
+  }
+}
 
 function replaceButtonIconsWithM3() {
   const buttons = document.querySelectorAll(BUTTON_ICON_SELECTOR);
@@ -997,21 +1037,41 @@ function replacePlayerIconsWithM3() {
 
 let iconSyncRaf = 0;
 let iconListenersBound = false;
+let iconPassScheduled = false;
+let iconPassTimer = 0;
+// One coalesced icon pass. rAF alone starves while the window is occluded
+// (document.hidden) — likes/dislikes then sit un-stamped for seconds — so a
+// 60ms timeout races the frame and guarantees the pass runs either way.
 function scheduleIconSync() {
-  if (iconSyncRaf) return;
-  iconSyncRaf = requestAnimationFrame(() => {
-    iconSyncRaf = 0;
+  if (iconPassScheduled) return;
+  iconPassScheduled = true;
+  let done = false;
+  const fire = () => {
+    if (done) return;
+    done = true;
+    iconPassScheduled = false;
+    clearTimeout(iconPassTimer);
     try {
       if (isMaterialTheme(currentCfg)) {
+        ensureAvatarClipDefs();
+        // Priority pass first (likes/comments/Shorts), then the full sweep.
+        // A fresh comments sheet stamps ~100 buttons; doing the whole page
+        // first delayed visible icons by hundreds of ms.
+        replacePriorityIcons();
         replaceYouTubeIconsWithM3();
         stampEmptyYtIcons();
+        replaceYouTubeLogoWithM3();
+        syncFallbackRail();
+        tintPopups();
       }
       syncShortsOrnaments();
       cleanVideoAds();
     } catch {
       // The ensure pass on navigation retries.
     }
-  });
+  };
+  iconSyncRaf = requestAnimationFrame(fire);
+  iconPassTimer = setTimeout(fire, 60);
 }
 
 // Clicking a video tile's "⋮" must never leave the notifications dropdown
@@ -1232,16 +1292,45 @@ function stampEmptyYtIcons() {
 // kept a ghost panel visible over the page after close, so Polymer closes
 // instantly as before.
 let sheetObserver = null;
+const sheetCloseTimers = new WeakMap();
+
+function markSheetClosing(dd) {
+  if (dd.classList.contains('m3-sheet-closing')) return;
+  dd.classList.add('m3-sheet-closing');
+  const prev = sheetCloseTimers.get(dd);
+  if (prev) clearTimeout(prev);
+  sheetCloseTimers.set(
+    dd,
+    setTimeout(() => {
+      dd.classList.remove('m3-sheet-closing');
+      sheetCloseTimers.delete(dd);
+    }, 170)
+  );
+}
 
 function ensureSheetObserver() {
   if (sheetObserver) return;
   const container = document.querySelector('ytd-popup-container');
   if (!container) return;
-  sheetObserver = new MutationObserver(() => {
+  sheetObserver = new MutationObserver((mutations) => {
     if (!isMaterialTheme(currentCfg)) return;
+    // Enter: clear any stale closing state. Exit: play the Expressive
+    // collapse briefly, then let Polymer hide the panel (no ghost panel:
+    // the timer removes the class and Polymer sets aria-hidden itself).
     for (const dd of queryAll(container, 'ironDropdown')) {
-      dd.classList.remove('m3-sheet-closing');
+      const hidden = dd.getAttribute('aria-hidden') === 'true';
+      if (hidden && isExpressiveTheme(currentCfg.theme) && !currentCfg.reduceMotion) {
+        markSheetClosing(dd);
+      } else if (!hidden) {
+        dd.classList.remove('m3-sheet-closing');
+        const t = sheetCloseTimers.get(dd);
+        if (t) {
+          clearTimeout(t);
+          sheetCloseTimers.delete(dd);
+        }
+      }
     }
+    void mutations;
   });
   sheetObserver.observe(container, { attributes: true, subtree: true, attributeFilter: ['aria-hidden'] });
 }
@@ -1442,6 +1531,12 @@ function tintPopups() {
   );
   for (const el of popups) {
     if (!(el instanceof HTMLElement)) continue;
+    // Skip the style writes when already tinted with the current values:
+    // this runs on mutation bursts and redundant writes force style recalc
+    // on every Polymer frame (visible as laggy sheets/comments opening).
+    const sig = `${cardTint}|${onSurface}|${rPopup}|${h}`;
+    if (el.dataset.m3TintSig === sig && el.style.getPropertyValue('background-color')) continue;
+    el.dataset.m3TintSig = sig;
     el.style.setProperty('background-color', cardTint, 'important');
     el.style.setProperty('color', onSurface, 'important');
     el.style.setProperty('border-radius', `${rPopup}px`, 'important');
@@ -1458,23 +1553,9 @@ function ensureIconObserver() {
   if (iconObserver || !document.body) return;
   // Coalesce bursts: Polymer pages mutate hundreds of times per second while
   // playing; running a full icon pass per mutation block froze the renderer.
-  // Schedule at most one pass per animation frame.
-  let scheduled = false;
+  // scheduleIconSync keeps at most one pass in flight (rAF or 60ms timeout).
   iconObserver = new MutationObserver(() => {
-    if (scheduled) return;
-    scheduled = true;
-    requestAnimationFrame(() => {
-      scheduled = false;
-      if (isMaterialTheme(currentCfg)) {
-        ensureAvatarClipDefs();
-        replaceYouTubeIconsWithM3();
-        stampEmptyYtIcons();
-        replaceYouTubeLogoWithM3();
-        syncFallbackRail();
-        syncShortsOrnaments();
-        tintPopups();
-      }
-    });
+    scheduleIconSync();
   });
   iconObserver.observe(document.body, { childList: true, subtree: true });
 }
@@ -1582,6 +1663,8 @@ function buildCss(cfg) {
     html[data-m3-theme] {
       color-scheme: ${isLight ? 'light' : 'dark'};
       --m3-accent: ${validHex};
+      --m3-on-accent: ${onAccent};
+      --m3-font: ${getFontStack(cfg.fontStyle)};
       --m3-radius-pct: ${pct}%;
       --m3-r-thumb: ${rThumb}px;
       --m3-r-player: ${rPlayer}px;
@@ -2825,8 +2908,7 @@ function buildCss(cfg) {
       @keyframes m3-sheet-in { from { opacity: 0; transform: translateX(-14px) scale(.98); } to { opacity: 1; transform: translateX(0) scale(1); } }
       @keyframes m3-sheet-out { from { opacity: 1; transform: translateX(0) scale(1); } to { opacity: 0; transform: translateX(-14px) scale(.98); } }
       html[data-m3-theme="material-you"] tp-yt-iron-dropdown:not([aria-hidden="true"]) > #contentWrapper { animation: m3-sheet-in 160ms cubic-bezier(.05,.7,.1,1); transform-origin: 0 50%; }
-      html[data-m3-theme="material-you"] tp-yt-iron-dropdown.m3-sheet-closing { display: block !important; }
-      html[data-m3-theme="material-you"] tp-yt-iron-dropdown.m3-sheet-closing > #contentWrapper { animation: m3-sheet-out 140ms cubic-bezier(.2,0,0,1) forwards; transform-origin: 0 50%; }
+      html[data-m3-theme="material-you"][data-m3-style="expressive"] tp-yt-iron-dropdown.m3-sheet-closing > #contentWrapper { animation: m3-sheet-out 150ms cubic-bezier(.2,0,0,1) forwards; transform-origin: 0 50%; }
       html[data-m3-theme="material-you"] ytd-guide-entry-renderer .guide-entry-badge,
       html[data-m3-theme="material-you"] #newness-dot { background: ${accentSolid} !important; }
       html[data-m3-theme="material-you"] ytd-rich-grid-media { background: ${cardTint} !important; border-radius: ${rCard}px !important; padding: 10px !important; border: 1px solid ${isLight ? 'rgba(0,0,0,.06)' : `hsla(${h}, 50%, 60%, 0.16)`}; }
@@ -3024,10 +3106,16 @@ function buildCss(cfg) {
       html[data-m3-theme="material-you"] reel-action-bar-view-model button[aria-pressed="true"] :is(svg,span).m3-yt-icon,
       html[data-m3-theme="material-you"] ytd-reel-player-overlay-renderer #actions button[aria-pressed="true"] :is(svg,span).m3-yt-icon {
         fill: ${onAccent} !important;
+        color: ${onAccent} !important;
       }
       html[data-m3-theme="material-you"] reel-action-bar-view-model button[aria-pressed="true"] :is(svg,span).m3-yt-icon path,
       html[data-m3-theme="material-you"] ytd-reel-player-overlay-renderer #actions button[aria-pressed="true"] :is(svg,span).m3-yt-icon path {
         fill: ${onAccent} !important;
+      }
+      /* Pressed glyph stays visible on hover too (hover paints accent bg) */
+      html[data-m3-theme="material-you"] reel-action-bar-view-model button[aria-pressed="true"]:hover :is(svg,span).m3-yt-icon,
+      html[data-m3-theme="material-you"] ytd-reel-player-overlay-renderer #actions button[aria-pressed="true"]:hover :is(svg,span).m3-yt-icon {
+        color: ${onAccent} !important;
       }
       html[data-m3-theme="material-you"] reel-action-bar-view-model button[disabled],
       html[data-m3-theme="material-you"] reel-action-bar-view-model button.ytSpecButtonShapeNextDisabled,
@@ -3416,10 +3504,29 @@ function buildCss(cfg) {
       flex: 0 0 auto !important;
     }
     html[data-m3-theme] .ytSpecButtonShapeNextIcon[data-m3-icon-mode="overlay"] > :not(:is(svg,span).m3-yt-icon) { display: none !important; }
+    /* Overlay glyphs never intercept clicks: real pointer events must reach
+       the native button (Shorts comment likes felt dead when the 24px glyph
+       overhung the 18px host over the touch-feedback layer). */
+    html[data-m3-theme] :is(svg,span).m3-yt-icon { pointer-events: none !important; }
+    /* Expressive pressed glyphs take the button ink: font glyphs paint
+       with the color property, so a fill-only pressed rule left
+       light-on-light thumbs. Scoped to Shorts/reel bars whose pressed
+       background is the light accent (onAccent ink must win). */
+    html[data-m3-theme][data-m3-style="expressive"] :is(reel-action-bar-view-model, ytd-reel-player-overlay-renderer) button[aria-pressed="true"] :is(svg,span).m3-yt-icon {
+      color: inherit !important;
+    }
+    /* Comment engagement icons sit in 18px hosts; keep glyphs at that size
+       and put the count text on the shared mod font stack + surface ink. */
+    html[data-m3-theme] ytd-comment-engagement-bar span.m3-exp-glyph { font-size: 18px !important; line-height: 18px !important; }
+    html[data-m3-theme] ytd-comment-engagement-bar svg.m3-yt-icon { width: 18px !important; height: 18px !important; }
     /* The subscribe bell is a single glyph (no on/off pair): the generic
        ".m3-icon-on hidden" rule above would hide it when the button carries
        aria-pressed="false". Force single-glyph overlays visible. */
     html[data-m3-theme] .ytSpecButtonShapeNextIcon[data-m3-icon-mode="overlay"] > :is(svg,span).m3-yt-icon { visibility: visible !important; }
+    /* Overlay hosts (animated/lottie icons): our glyph is the only visible
+       node, so it must never be size-clipped or display:none'd by the
+       on/off pair rules that apply to replace-mode hosts. */
+    html[data-m3-theme] .ytSpecButtonShapeNextIcon[data-m3-icon-mode="overlay"] > :is(svg,span).m3-yt-icon:not(.m3-icon-on) { display: block !important; }
     html[data-m3-theme] #notification-preference-button:not([invisible]) :is(svg,span).m3-yt-icon { visibility: visible !important; }
     html[data-m3-theme] #notification-preference-button[invisible] { display: none !important; }
     html[data-m3-theme] .ytSpecButtonShapeNextIcon[data-m3-icon-mode="overlay"] > :is(svg,span).m3-yt-icon.m3-icon-on { display: none !important; }
@@ -3963,17 +4070,25 @@ function createPlainSvg(pathData, cls) {
   return svg;
 }
 
-function closeM3Menu() {
+function closeM3Menu(returnFocusToBtn) {
   if (openM3MenuCleanup) {
     openM3MenuCleanup();
     openM3MenuCleanup = null;
   }
-  if (openM3MenuEl) {
-    openM3MenuEl.remove();
-    openM3MenuEl = null;
-  }
+  const el = openM3MenuEl;
+  openM3MenuEl = null;
   for (const btn of document.querySelectorAll('.m3-menu-btn')) {
     btn.setAttribute('aria-expanded', 'false');
+  }
+  const ownerBtn = el?.dataset.m3OwnerBtn ? document.getElementById(el.dataset.m3OwnerBtn) : null;
+  if (returnFocusToBtn && ownerBtn) ownerBtn.focus();
+  if (!el) return;
+  const finish = () => el.remove();
+  if (isExpressiveTheme(currentCfg.theme) && !currentCfg.reduceMotion && el.isConnected) {
+    el.classList.add('m3-menu-closing');
+    setTimeout(finish, 150);
+  } else {
+    finish();
   }
 }
 
@@ -3981,6 +4096,7 @@ function openM3Menu(btn, options, currentValue, onSelect) {
   closeM3Menu();
   const list = document.createElement('div');
   list.className = 'm3-menu-list';
+  if (btn.id) list.dataset.m3OwnerBtn = btn.id;
   list.setAttribute('role', 'listbox');
   const items = [];
   for (const [val, labelText] of options) {
@@ -4004,13 +4120,14 @@ function openM3Menu(btn, options, currentValue, onSelect) {
   btn.setAttribute('aria-expanded', 'true');
 
   const rect = btn.getBoundingClientRect();
-  const width = list.getBoundingClientRect().width || rect.width;
+  // offsetWidth ignores the entrance transform, so placement stays exact.
+  const width = list.offsetWidth || rect.width;
   const belowSpace = window.innerHeight - rect.bottom - 12;
   const aboveSpace = rect.top - 12;
   const placeBelow = belowSpace >= aboveSpace;
   const maxH = Math.max(120, Math.min(300, placeBelow ? belowSpace : aboveSpace));
   list.style.maxHeight = `${Math.round(maxH)}px`;
-  const height = list.getBoundingClientRect().height;
+  const height = list.offsetHeight || list.getBoundingClientRect().height;
   const left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8));
   const top = placeBelow ? rect.bottom + 6 : rect.top - height - 6;
   list.style.left = `${Math.round(left)}px`;
@@ -4019,7 +4136,8 @@ function openM3Menu(btn, options, currentValue, onSelect) {
   const onKey = (e) => {
     if (e.key === 'Escape') {
       e.preventDefault();
-      closeM3Menu();
+      closeM3Menu(false);
+      btn.focus();
       return;
     }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -4063,11 +4181,18 @@ function makeMenuRow(labelKey, id, getOptions, getValue, onSelect) {
     val.textContent = found ? found[1] : options[0]?.[1] || '';
     btn.setAttribute('aria-label', `${t(getValidLanguageId(currentCfg.language), labelKey)}: ${val.textContent}`);
   };
-  btn.onclick = () =>
+  btn.onclick = () => {
+    // Toggle: a second click on the expanded button closes with exit anim.
+    if (btn.getAttribute('aria-expanded') === 'true') {
+      closeM3Menu(true);
+      return;
+    }
     openM3Menu(btn, getOptions(), getValue(), (v) => {
       onSelect(v);
       refresh();
+      btn.focus();
     });
+  };
   row.append(span, btn);
   const ref = { row, control: btn, refresh };
   m3MenuRefs.set(id, ref);
@@ -4548,9 +4673,21 @@ function syncExpressiveLoader() {
   }
 }
 
+let expLoaderTimer = 0;
 function setExpressiveLoaderVisible(visible) {
   const el = document.getElementById(EXP_LOADER_ID);
-  if (el) el.dataset.visible = visible ? '1' : '0';
+  if (!el || !isExpressiveTheme(currentCfg.theme)) return;
+  clearTimeout(expLoaderTimer);
+  if (visible) {
+    // Show at once on SPA navigation; hide after a short minimum so fast
+    // cached transitions don't flash, and always hide on finish below.
+    el.dataset.visible = '1';
+    expLoaderTimer = setTimeout(() => {
+      if (el.isConnected) el.dataset.visible = '0';
+    }, 900);
+  } else {
+    el.dataset.visible = '0';
+  }
 }
 
 function syncExpressiveFab() {
@@ -5009,7 +5146,10 @@ window.addEventListener('yt-navigate-finish', () => {
 window.addEventListener('popstate', () => {
   setExpressiveLoaderVisible(true);
   ensureModUi();
+  // popstate has no finish event: hide shortly after the new page settles.
+  setTimeout(() => setExpressiveLoaderVisible(false), 650);
 });
+window.addEventListener('yt-navigate-finish', () => setExpressiveLoaderVisible(false));
 
 contextBridge.exposeInMainWorld('ytModApi', {
   getCfg: () => ipcRenderer.invoke('mod:getCfg'),

@@ -188,6 +188,162 @@
         background: var(--acc);
         cursor: pointer;
       }
+      /* Expressive exposed dropdowns replace the native <select> popup,
+         which cannot animate or close smoothly. The native select stays in
+         the DOM (hidden) so all existing value/change logic keeps working. */
+      html[data-m3-style='expressive'] select.m3-native-hidden {
+        position: absolute !important;
+        width: 1px !important;
+        height: 1px !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+      }
+      .m3-menu-btn {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-width: 168px;
+        max-width: 220px;
+        padding: 10px 14px;
+        border: 1px solid rgba(168, 199, 250, 0.28);
+        border-radius: 20px 7px 20px 7px;
+        background: #252833;
+        color: var(--fg);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        text-align: left;
+        transition:
+          transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
+          background-color 200ms cubic-bezier(0.2, 0, 0, 1),
+          border-radius 320ms cubic-bezier(0.22, 1.35, 0.36, 1);
+      }
+      html[data-m3-style='expressive'] .m3-menu-btn {
+        display: flex;
+      }
+      .m3-menu-btn:hover {
+        background: #2b2d37;
+        transform: scale(1.02);
+        border-radius: 16px 6px 16px 6px;
+      }
+      .m3-menu-btn:active {
+        transform: scale(0.97);
+      }
+      .m3-menu-btn:focus-visible {
+        outline: 2px solid var(--acc);
+        outline-offset: 2px;
+      }
+      .m3-menu-btn .m3-menu-value {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .m3-menu-btn .m3-menu-icon {
+        width: 18px;
+        height: 18px;
+        flex: 0 0 auto;
+        fill: currentColor;
+        transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .m3-menu-btn[aria-expanded='true'] .m3-menu-icon {
+        transform: rotate(180deg);
+      }
+      .m3-menu-list {
+        position: fixed;
+        z-index: 100001;
+        min-width: 220px;
+        max-width: 300px;
+        max-height: 320px;
+        overflow: auto;
+        margin: 0;
+        padding: 6px;
+        border: 0;
+        border-radius: 24px 10px 24px 10px;
+        background: #252833;
+        color: var(--fg);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+        scrollbar-width: none;
+      }
+      .m3-menu-list::-webkit-scrollbar {
+        width: 0;
+        height: 0;
+        display: none;
+      }
+      html[data-m3-style='expressive'] .m3-menu-list {
+        animation: m3MenuIn 240ms cubic-bezier(0.22, 1.35, 0.36, 1) backwards;
+        transform-origin: 50% 0;
+      }
+      html[data-m3-style='expressive'] .m3-menu-list.m3-menu-closing {
+        animation: m3MenuOut 150ms cubic-bezier(0.2, 0, 0, 1) forwards;
+      }
+      @keyframes m3MenuIn {
+        from {
+          opacity: 0;
+          transform: translateY(-8px) scale(0.96);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      @keyframes m3MenuOut {
+        from {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+        to {
+          opacity: 0;
+          transform: translateY(-6px) scale(0.97);
+        }
+      }
+      .m3-menu-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+        padding: 10px 14px;
+        border: 0;
+        border-radius: 14px 6px 14px 6px;
+        background: transparent;
+        color: var(--fg);
+        font: inherit;
+        font-size: 13px;
+        text-align: left;
+        cursor: pointer;
+        transition:
+          background-color 180ms cubic-bezier(0.2, 0, 0, 1),
+          transform 240ms cubic-bezier(0.22, 1.35, 0.36, 1);
+      }
+      .m3-menu-item > span {
+        flex: 1 1 auto;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .m3-menu-item:hover,
+      .m3-menu-item:focus-visible {
+        background: #2b2d37;
+        outline: none;
+      }
+      .m3-menu-item[aria-selected='true'] {
+        color: var(--acc);
+        font-weight: 600;
+      }
+      .m3-menu-check {
+        width: 18px;
+        height: 18px;
+        flex: 0 0 auto;
+        fill: currentColor;
+        display: block;
+        visibility: hidden;
+      }
+      .m3-menu-item[aria-selected='true'] .m3-menu-check {
+        visibility: visible;
+      }
       @media (prefers-reduced-motion: reduce) {
         html[data-m3-style='expressive'] *,
         html[data-m3-style='expressive'] *::before,
@@ -403,15 +559,24 @@
     </label>
     <label class="row">
       <span data-i18n="language">Язык мода</span>
-      <select id="language"></select>
+      <select id="language" class="m3-native-select"></select>
+      <button type="button" class="m3-menu-btn" id="languageBtn" aria-haspopup="listbox" aria-expanded="false">
+        <span class="m3-menu-value"></span>
+      </button>
     </label>
     <label class="row">
       <span data-i18n="fontStyle">Шрифт мода</span>
-      <select id="fontStyle"></select>
+      <select id="fontStyle" class="m3-native-select"></select>
+      <button type="button" class="m3-menu-btn" id="fontStyleBtn" aria-haspopup="listbox" aria-expanded="false">
+        <span class="m3-menu-value"></span>
+      </button>
     </label>
     <label class="row">
       <span data-i18n="region">Регион YouTube</span>
-      <select id="region"></select>
+      <select id="region" class="m3-native-select"></select>
+      <button type="button" class="m3-menu-btn" id="regionBtn" aria-haspopup="listbox" aria-expanded="false">
+        <span class="m3-menu-value"></span>
+      </button>
     </label>
     <div class="row row-col">
       <span class="hint" data-i18n="regionHint"
@@ -533,6 +698,139 @@
         });
       }
 
+      // Expressive exposed dropdowns: custom button + listbox mirrors the
+      // hidden native select (single source of truth for value/change).
+      const CHECK_PATH = 'M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z';
+      const EXPAND_PATH = 'M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z';
+      function makeSvg(path, cls) {
+        const svg = document.createElementNS(svgNs, 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('aria-hidden', 'true');
+        if (cls) svg.setAttribute('class', cls);
+        const p = document.createElementNS(svgNs, 'path');
+        p.setAttribute('d', path);
+        svg.appendChild(p);
+        return svg;
+      }
+      let openMenuEl = null;
+      let openMenuBtn = null;
+      let openMenuClean = null;
+      function closeMenu(returnFocus) {
+        if (openMenuClean) {
+          openMenuClean();
+          openMenuClean = null;
+        }
+        const btns = document.querySelectorAll('.m3-menu-btn');
+        for (const b of btns) b.setAttribute('aria-expanded', 'false');
+        const el = openMenuEl;
+        const owner = openMenuBtn;
+        openMenuEl = null;
+        openMenuBtn = null;
+        if (returnFocus && owner) owner.focus();
+        if (!el) return;
+        const finish = () => el.remove();
+        if (document.documentElement.dataset.m3Style === 'expressive' && !document.documentElement.dataset.m3Motion) {
+          el.classList.add('m3-menu-closing');
+          setTimeout(finish, 150);
+        } else {
+          finish();
+        }
+      }
+      function openMenu(btn, select) {
+        closeMenu(false);
+        const list = document.createElement('div');
+        list.className = 'm3-menu-list';
+        list.setAttribute('role', 'listbox');
+        const items = [];
+        for (const opt of select.options) {
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'm3-menu-item';
+          item.setAttribute('role', 'option');
+          item.setAttribute('aria-selected', String(opt.value === select.value));
+          const lbl = document.createElement('span');
+          lbl.textContent = opt.textContent;
+          item.appendChild(lbl);
+          item.appendChild(makeSvg(CHECK_PATH, 'm3-menu-check'));
+          item.onclick = () => {
+            const was = select.value;
+            select.value = opt.value;
+            closeMenu(false);
+            btn.focus();
+            if (select.value !== was) select.dispatchEvent(new Event('change', { bubbles: true }));
+            syncMenuValues();
+          };
+          list.appendChild(item);
+          items.push(item);
+        }
+        document.body.appendChild(list);
+        openMenuEl = list;
+        openMenuBtn = btn;
+        btn.setAttribute('aria-expanded', 'true');
+        const rect = btn.getBoundingClientRect();
+        const width = list.offsetWidth || rect.width;
+        const below = window.innerHeight - rect.bottom - 12;
+        const above = rect.top - 12;
+        const placeBelow = below >= above;
+        const maxH = Math.max(120, Math.min(320, placeBelow ? below : above));
+        list.style.maxHeight = maxH + 'px';
+        const height = list.offsetHeight || list.getBoundingClientRect().height;
+        const left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8));
+        const top = placeBelow ? rect.bottom + 6 : rect.top - height - 6;
+        list.style.left = Math.round(left) + 'px';
+        list.style.top = Math.round(Math.max(8, Math.min(top, window.innerHeight - height - 8))) + 'px';
+        const onKey = (e) => {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            closeMenu(true);
+          } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            const idx = items.indexOf(document.activeElement);
+            const next = e.key === 'ArrowDown' ? (idx + 1) % items.length : (idx - 1 + items.length) % items.length;
+            if (items[next]) items[next].focus();
+          }
+        };
+        const onOutside = (e) => {
+          if (!list.contains(e.target) && !btn.contains(e.target)) closeMenu(false);
+        };
+        document.addEventListener('keydown', onKey, true);
+        document.addEventListener('pointerdown', onOutside, true);
+        openMenuClean = () => {
+          document.removeEventListener('keydown', onKey, true);
+          document.removeEventListener('pointerdown', onOutside, true);
+        };
+        const sel = items.find((i) => i.getAttribute('aria-selected') === 'true') || items[0];
+        if (sel) sel.focus();
+      }
+      const menuPairs = [
+        [el('languageBtn'), language],
+        [el('fontStyleBtn'), fontStyle],
+        [el('regionBtn'), region]
+      ].filter(([b, s]) => b && s);
+      function syncMenuValues() {
+        for (const [btn, select] of menuPairs) {
+          const opt = select.options[select.selectedIndex];
+          const val = btn.querySelector('.m3-menu-value');
+          if (val) val.textContent = opt ? opt.textContent : '';
+          btn.setAttribute('aria-label', (opt ? opt.textContent : '') || '');
+        }
+      }
+      for (const [btn, select] of menuPairs) {
+        btn.appendChild(makeSvg(EXPAND_PATH, 'm3-menu-icon'));
+        btn.onclick = () => {
+          if (btn.getAttribute('aria-expanded') === 'true') {
+            closeMenu(true);
+            return;
+          }
+          openMenu(btn, select);
+        };
+        select.classList.add('m3-native-select');
+      }
+      function syncNativeSelectVisibility() {
+        const exp = document.documentElement.dataset.m3Style === 'expressive';
+        for (const [, select] of menuPairs) select.classList.toggle('m3-native-hidden', exp);
+      }
+
       function fontStack(id) {
         const f = (i18n.fonts || []).find((x) => x.id === id);
         return f ? f.stack : 'system-ui, -apple-system, sans-serif';
@@ -577,6 +875,8 @@
         language.value = c.language || 'ru';
         fontStyle.value = c.fontStyle || 'sans';
         region.value = c.region || '';
+        syncMenuValues();
+        syncNativeSelectVisibility();
         discordRpc.checked = Boolean(c.discordRpc);
         discordClientId.value = String(c.discordClientId || '');
         document.documentElement.style.setProperty('--font', fontStack(fontStyle.value));
@@ -611,6 +911,7 @@
         setRangeFill(snowIntensity);
         snowIntensity.disabled = !newYear.checked || motion.checked;
         document.documentElement.dataset.m3Style = theme.value === 'm3-expressive' ? 'expressive' : 'classic';
+        syncNativeSelectVisibility();
         api.setCfg({
           theme: theme.value,
           appearance: appearance.value === 'light' ? 'light' : 'dark',
@@ -646,15 +947,22 @@
           send;
       language.onchange = () => {
         applyI18n();
+        syncMenuValues();
         send();
       };
       fontStyle.onchange = () => {
         document.documentElement.style.setProperty('--font', fontStack(fontStyle.value));
+        syncMenuValues();
         send();
       };
-      region.onchange = send;
+      region.onchange = () => {
+        syncMenuValues();
+        send();
+      };
       discordRpc.onchange = discordClientId.onchange = send;
       applyI18n();
+      syncMenuValues();
+      syncNativeSelectVisibility();
     </script>
   </body>
 </html>
