@@ -71,6 +71,13 @@ test('expressive icon set covers the main controls with filled selected states',
   assert.notEqual(EXP_ICONS.thumbUp, EXP_ICONS.thumbUpFilled);
 });
 
+test('expressive shape library has 35 shapes and a loader sequence', () => {
+  const { EXP_SHAPES, EXP_LOADER_SEQUENCE } = require('../lib/expressive-shapes.js');
+  assert.equal(Object.keys(EXP_SHAPES).length, 35);
+  assert.equal(EXP_LOADER_SEQUENCE.length, 7);
+  for (const name of EXP_LOADER_SEQUENCE) assert.ok(EXP_SHAPES[name], 'missing shape ' + name);
+});
+
 test('expressive CSS is scoped to the style profile and respects reduced motion', () => {
   const tokens = getExpressiveTokens({ theme: 'm3-expressive', appearance: 'dark', accent: '#a8c7fa' });
   const css = buildExpressiveCss({
@@ -80,6 +87,7 @@ test('expressive CSS is scoped to the style profile and respects reduced motion'
       drawerMod: 'yt-mod-m3-drawer',
       drawerPlug: 'yt-mod-m3-plugins-drawer',
       backdrop: 'yt-mod-m3-backdrop',
+      expLoader: 'yt-mod-m3-exp-loader',
       expToolbar: 'yt-mod-m3-exp-toolbar'
     }
   });
@@ -97,7 +105,9 @@ test('expressive CSS is scoped to the style profile and respects reduced motion'
   assert.match(css, /stroke-width: 2\.2/);
   assert.match(css, /data-m3-icon-set="expressive"/);
   assert.doesNotMatch(css, /m3ExpCardIn/);
-  assert.doesNotMatch(css, /m3ExpMenuIn|m3ExpDialogIn|m3ExpPageIn|m3ExpMorph/);
+  assert.doesNotMatch(css, /m3ExpMenuIn|m3ExpDialogIn|m3ExpPageIn/);
+  assert.match(css, /@keyframes m3ExpMorph/);
+  assert.match(css, /#yt-mod-m3-exp-loader/);
   assert.match(css, /segmented-like-dislike-button-view-model/);
   assert.match(css, /scrollbar-width: none/);
   assert.match(css, /#yt-mod-m3-exp-toolbar/);

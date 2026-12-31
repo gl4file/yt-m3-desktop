@@ -1968,6 +1968,52 @@ var require_expressive_icons = __commonJS({
   }
 });
 
+// lib/expressive-shapes.js
+var require_expressive_shapes = __commonJS({
+  "lib/expressive-shapes.js"(exports2, module2) {
+    "use strict";
+    var EXP_SHAPES2 = {
+      circle: "M50 2a48 48 0 1 0 0 96 48 48 0 0 0 0-96Z",
+      square: "M14 2h72a12 12 0 0 1 12 12v72a12 12 0 0 1-12 12H14A12 12 0 0 1 2 86V14A12 12 0 0 1 14 2Z",
+      pill: "M30 2h40a28 28 0 0 1 28 28v40a28 28 0 0 1-28 28H30A28 28 0 0 1 2 70V30A28 28 0 0 1 30 2Z",
+      oval: "M50 4c22 0 40 20.6 40 46s-18 46-40 46-40-20.6-40-46S28 4 50 4Z",
+      slantedSquare: "M22 4h56l18 18v56l-18 18H22L4 78V22L22 4Z",
+      arch: "M50 2a48 48 0 0 1 48 48v48H2V50A48 48 0 0 1 50 2Z",
+      fan: "M50 98 6 34a48 48 0 0 1 88 0L50 98Z",
+      arrow: "M50 2 84 40h-20v58H36V40H16L50 2Z",
+      semiCircle: "M2 50a48 48 0 0 1 96 0v48H2V50Z",
+      triangle: "M50 6 94 90H6L50 6Z",
+      diamond: "M50 2 98 50 50 98 2 50 50 2Z",
+      penta: "M50 4 96 38 78 92H22L4 38 50 4Z",
+      gem: "M30 6h40l24 26L50 94 6 32 30-26Z",
+      clamShell: "M2 62a48 48 0 0 1 96 0 48 48 0 0 1-96 0Z",
+      sunny: "M50 8a42 42 0 1 1 0 84 42 42 0 0 1 0-84Zm0 6a36 36 0 1 1 0 72 36 36 0 0 1 0-72Z",
+      verySunny: "M50 4a46 46 0 1 1 0 92 46 46 0 0 1 0-92Zm0 8a38 38 0 1 1 0 76 38 38 0 0 1 0-76Z",
+      cookie4: "M50 8c12 0 14 8 26 8s12 6 12 18 8 14 8 26-6 12-8 26v4H12v-4c-2-14-8-14-8-26s6-12 8-26V8h38Z",
+      cookie6: "M50 4c10 0 12 6 22 6s16 4 18 14 6 12 6 22-4 16-6 22-8 14-18 14-12 6-22 6-12-6-22-6-16-4-18-14-6-12-6-22 4-16 6-22 8-14 18-14 12-6 22-6Z",
+      cookie7: "M50 3c9 0 11 5 20 5s15 5 17 14 5 11 5 20-5 15-7 20-8 15-17 15-11 5-20 5-15-5-17-15-5-11-5-20 5-15 7-20 8-15 17-15 11-5 20-5Z",
+      cookie9: "M50 3c8 0 10 4 17 4s13 5 15 12 4 10 4 17-4 13-5 17-7 10-15 12-10 4-17 4-13-4-17-5-10-7-12-15-4-10-4-17 4-13 5-17 7-10 15-12 10-4 17-4Z",
+      cookie12: "M50 3c7 0 9 3 15 3s11 4 13 10 3 9 3 15-3 11-4 15-5 11-11 13-9 3-15 3-11-3-15-4-11-5-13-11-3-9-3-15 3-11 4-15 5-11 11-13 9-3 15-3Z",
+      ghostish: "M50 2a48 48 0 0 1 48 48c0 14-4 30-10 38H12C6 80 2 64 2 50A48 48 0 0 1 50 2Z",
+      clover4: "M50 50a20 20 0 1 1 20-20 20 20 0 0 1 20 20 20 20 0 1 1-20 20 20 20 0 0 1-20-20Zm0 0a20 20 0 1 0-20 20 20 20 0 1 1 20-20Z",
+      clover8: "M50 8a18 18 0 0 1 18 18c0 6-3 11-8 15 6 2 11 8 11 15a18 18 0 1 1-18-18c-6 0-11-3-15-8l-24 10a18 18 0 1 1 18-18c6 0 11 3 15 8l3-22Z",
+      burst: "M50 2l8 20 20-6-6 20 20 8-20 8 6 20-20-6-8 20-8-20-20 6-6-20 20-8-6-20 20 6 8-20Z",
+      softBurst: "M50 6c4 10 6 18 14 24 8-6 18-6 26 0-6 8-6 18 0 26-10 4-18 6-24 14-8-6-18-6-26 0 6-8 6-18 0-26 10-4 18-6 24-14Z",
+      boom: "M50 2l6 22 22-8-8 22 22 6-22 8 8 22-22-8-6 22-6-22-22 8 8-22-22-6 22-8-8-22 22 8 6-22Z",
+      softBoom: "M50 6c5 11 7 19 15 25 8-6 19-6 27 0-6 8-6 19 0 27-11 5-19 7-25 15-8-6-19-6-27 0 6-8 6-19 0-27 11-5 19-7 25-15Z",
+      flower: "M50 50a14 14 0 1 1 14-14 14 14 0 1 1 14 14 14 14 0 1 1-14 14 14 14 0 1 1-14-14Zm0 0a14 14 0 1 0-14 14 14 14 0 1 1 14-14Z",
+      puffy: "M50 6c16 0 24 10 24 22 14 6 20 18 12 30-6 10-18 12-28 8-8 12-22 12-34 6-12-6-16-18-10-28C4 38 6 26 18 24 24 14 34 6 50 6Z",
+      puffyDiamond: "M50 4 94 50 50 96 6 50 50 4Zm0 10L84 50 50 86 16 50 50 14Z",
+      pixelCircle: "M34 6h32l18 18v32l10 10-10 10v8H66l-16 10-16-10H18v-8L8 66l10-10V24l16-18Z",
+      pixelTriangle: "M50 8 90 84H10L50 8Zm0 18L78 76H22L50 26Z",
+      bun: "M14 12h72a4 4 0 0 1 4 4v8H10v-8a4 4 0 0 1 4-4Zm-4 20h80a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V36a4 4 0 0 1 4-4Z",
+      heart: "M50 88C28 68 10 54 10 34a20 20 0 0 1 40-6 20 20 0 0 1 40 6c0 20-18 34-40 54Z"
+    };
+    var EXP_LOADER_SEQUENCE = ["circle", "cookie9", "semiCircle", "pill", "clover4", "sunny", "arch"];
+    module2.exports = { EXP_SHAPES: EXP_SHAPES2, EXP_LOADER_SEQUENCE };
+  }
+});
+
 // lib/expressive.js
 var require_expressive = __commonJS({
   "lib/expressive.js"(exports2, module2) {
@@ -2002,8 +2048,8 @@ var require_expressive = __commonJS({
       const surfaceHigh = isLight ? hs(h, 52, 83) : cfg.amoled ? hs(h, 38, 14) : hs(h, 36, 22);
       const onSurface = isLight ? hs(h, 55, 13) : hs(h, 95, 92);
       const primaryContainer = isLight ? hs(h, 78, 45, 0.3) : hs(h, 78, 58, 0.4);
-      const secondaryContainer = isLight ? hs(h2, 80, 42, 0.34) : hs(h2, 82, 62, 0.46);
-      const tertiaryContainer = isLight ? hs(h3, 88, 44, 0.36) : hs(h3, 90, 64, 0.5);
+      const secondaryContainer = isLight ? hs(h2, 68, 52, 0.28) : hs(h2, 70, 60, 0.38);
+      const tertiaryContainer = isLight ? hs(h3, 74, 52, 0.3) : hs(h3, 76, 62, 0.4);
       return {
         hue: h,
         isLight,
@@ -2044,6 +2090,7 @@ var require_expressive = __commonJS({
       if (!tokens) return "";
       const S = 'html[data-m3-theme="material-you"][data-m3-style="expressive"]';
       const accent = accentSolid || "var(--m3-accent)";
+      const loaderSel = ids.expLoader ? `#${ids.expLoader}` : "";
       const toolbarSel = ids.expToolbar ? `#${ids.expToolbar}` : "";
       const drawerSel = [ids.drawerMod, ids.drawerPlug].filter(Boolean).map((id) => `#${id}`);
       const drawer = drawerSel.length ? drawerSel.join(",") : "";
@@ -2445,8 +2492,8 @@ var require_expressive = __commonJS({
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35) !important;
     }
     /* Vibrant containers for description + comment composer */
-    ${S} ytd-watch-metadata #description { background: var(--m3-exp-secondary-container) !important; }
-    ${S} ytd-comment-simplebox-renderer #simplebox { background: var(--m3-exp-tertiary-container) !important; }
+    ${S} ytd-watch-metadata #description { background: var(--m3-exp-container) !important; }
+    ${S} ytd-comment-simplebox-renderer #simplebox { background: var(--m3-exp-surface-low) !important; }
     /* Search field expands its pill on focus */
     ${S} .ytSearchboxComponentInputBox { transform-origin: left center !important; }
     ${S} .ytSearchboxComponentInputBox:focus-within { transform: scale(1.02) !important; }
@@ -2477,7 +2524,7 @@ var require_expressive = __commonJS({
     ${S} #subscribe-button .ytSpecButtonShapeNextHost:hover {
       transform: scale(1.07) !important;
       border-radius: 26px 12px 26px 12px !important;
-      background: var(--m3-exp-tertiary-container) !important;
+      background: var(--m3-exp-secondary-container) !important;
     }
     ${S} ytd-masthead .ytSpecButtonShapeNextHost { background: var(--m3-exp-container) !important; }
     ${S} ytd-masthead .ytSpecButtonShapeNextHost:hover { background: var(--m3-exp-primary-container) !important; }
@@ -2508,6 +2555,34 @@ var require_expressive = __commonJS({
     ${toolbarSel} button[aria-pressed="true"] { background: var(--m3-exp-primary-container); border-radius: ${r.controlActive}; }
     ${toolbarSel} button:focus-visible { outline: 3px solid var(--m3-accent) !important; outline-offset: 2px !important; }
     ${toolbarSel} svg { width: 22px; height: 22px; display: block; }` : ""}
+    /* ===== Expressive mega-pack: shapes + morph loader ===== */
+    /* Morphing loading indicator: seven-shape sequence (official pattern) */
+    ${loaderSel ? `
+    ${loaderSel} {
+      position: fixed; top: 78px; right: 26px; width: 36px; height: 36px; z-index: 100021;
+      pointer-events: none; background: ${accent};
+      opacity: 0; transform: scale(0.6);
+      transition: opacity 180ms ${t2.emphasized}, transform 340ms ${t2.spring} !important;
+    }
+    ${loaderSel}[data-visible="1"] { opacity: 1; transform: scale(1); animation: m3ExpMorph 1.6s ${t2.emphasized} infinite; }
+    @keyframes m3ExpMorph {
+      0% { border-radius: 50%; transform: rotate(0deg) scale(0.8); }
+      16% { border-radius: 30% 70% 60% 40% / 50% 40% 60% 50%; transform: rotate(51deg) scale(1); }
+      33% { border-radius: 50% 50% 20% 20% / 60% 60% 40% 40%; transform: rotate(102deg) scale(0.88); }
+      50% { border-radius: 999px; transform: rotate(153deg) scale(1); }
+      66% { border-radius: 40% 40% 60% 60% / 30% 30% 70% 70%; transform: rotate(204deg) scale(0.92); }
+      83% { border-radius: 60% 60% 40% 40% / 40% 60% 40% 60%; transform: rotate(255deg) scale(1); }
+      100% { border-radius: 50%; transform: rotate(306deg) scale(0.8); }
+    }` : ""}
+    /* Button groups: SegmentedButton-style connected controls */
+    ${S} .m3-seg button.active { background: var(--m3-accent) !important; color: #0c1220 !important; }
+    ${S} .m3-tab[aria-selected="true"] { background: var(--m3-accent) !important; color: #0c1220 !important; }
+    /* Split play-style hero (big primary action): subscribe + create */
+    ${S} #subscribe-button .ytSpecButtonShapeNextHost { background: var(--m3-accent) !important; color: #0c1220 !important; font-weight: 800 !important; }
+    /* Expressive avatars use squircle crop */
+    ${S} :is(ytd-topbar-menu-button-renderer #avatar-btn yt-img-shadow, ytd-guide-entry-renderer yt-img-shadow, yt-img-shadow#avatar) { border-radius: 35% !important; }
+    /* Wavy progress: taller bar + bigger knob on hover */
+    ${S} .html5-video-player .ytp-progress-bar-container:hover .ytp-scrubber-button { transform: scale(1.5) !important; }
     @media (prefers-reduced-motion: reduce) {
       ${S} *, ${S} *::before, ${S} *::after { animation: none !important; transition: none !important; }
     }
@@ -2707,6 +2782,7 @@ var {
   getPaletteTokens
 } = require_pure();
 var { EXP_ICONS, EXP_MENU_KEYS } = require_expressive_icons();
+var { EXP_SHAPES } = require_expressive_shapes();
 var {
   EXPRESSIVE_THEME_ID,
   isExpressiveTheme,
@@ -2720,6 +2796,7 @@ var VERSION_CHIP_ID = "yt-mod-m3-version";
 var UPDATE_SNACKBAR_ID = "yt-mod-m3-update";
 var NEWYEAR_GREETING_ID = "yt-mod-m3-newyear-greeting";
 var NEWYEAR_ORNAMENT_CLASS = "m3-ny-ornament";
+var EXP_LOADER_ID = "yt-mod-m3-exp-loader";
 var EXP_TOOLBAR_ID = "yt-mod-m3-exp-toolbar";
 var STYLE_ID = "yt-mod-m3-style";
 var BTN_MINI_MOD_ID = "yt-mod-m3-rail-btn";
@@ -5627,12 +5704,12 @@ function buildCss(cfg) {
       color: inherit !important;
     }
     /* M3 icon states: outline (off) <-> filled (on), swapped by aria-pressed */
-    html[data-m3-theme] svg.m3-yt-icon.m3-icon-on { display: none; }
+    html[data-m3-theme] svg.m3-yt-icon.m3-icon-on { display: none !important; }
     html[data-m3-theme] :is(button, a, [role="button"])[aria-pressed="true"] svg.m3-yt-icon.m3-icon-on {
-      display: block;
+      display: block !important;
       animation: m3-icon-swap 220ms cubic-bezier(0.05, 0.7, 0.1, 1);
     }
-    html[data-m3-theme] :is(button, a, [role="button"])[aria-pressed="true"] svg.m3-yt-icon.m3-icon-off { display: none; }
+    html[data-m3-theme] :is(button, a, [role="button"])[aria-pressed="true"] svg.m3-yt-icon.m3-icon-off { display: none !important; }
     html[data-m3-theme] .ytSpecButtonShapeNextIcon > svg.m3-yt-icon { display: block; width: 24px; height: 24px; flex: 0 0 auto; }
     /* Masthead hamburger + accent search magnifier: never clipped, hidden or
        zero-sized by a late Polymer re-stamp or overlay rule. */
@@ -5783,6 +5860,7 @@ function buildCss(cfg) {
       drawerMod: DRAWER_MOD_ID,
       drawerPlug: DRAWER_PLUG_ID,
       backdrop: BACKDROP_ID,
+      expLoader: EXP_LOADER_ID,
       expToolbar: EXP_TOOLBAR_ID
     }
   }) : "";
@@ -6599,6 +6677,18 @@ function alignMiniButtons(mini, btns) {
     btn.style.marginRight = "0";
   }
 }
+function makeShapeIcon(shapeName, size = 22) {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 100 100");
+  svg.setAttribute("width", String(size));
+  svg.setAttribute("height", String(size));
+  svg.setAttribute("aria-hidden", "true");
+  const p = document.createElementNS(SVG_NS, "path");
+  p.setAttribute("d", EXP_SHAPES[shapeName] || EXP_SHAPES.circle);
+  p.setAttribute("fill", "currentColor");
+  svg.appendChild(p);
+  return svg;
+}
 function makeSnowflakeIcon(size = 22) {
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
@@ -6645,17 +6735,48 @@ function syncExpressiveToolbar() {
     snowBtn2.setAttribute("aria-label", t(lang(), "newYear"));
     snowBtn2.appendChild(makeSnowflakeIcon(22));
     snowBtn2.onclick = () => ipcRenderer.send("mod:setCfg", { newYear: currentCfg.newYear === false });
+    const shapeBtn = document.createElement("button");
+    shapeBtn.type = "button";
+    shapeBtn.dataset.expAction = "shape";
+    shapeBtn.setAttribute("aria-label", t(lang(), "theme"));
+    shapeBtn.appendChild(makeShapeIcon("cookie9", 22));
+    shapeBtn.onclick = () => {
+      const names = Object.keys(EXP_SHAPES);
+      const idx = names.indexOf(shapeBtn.dataset.shape || "cookie9");
+      const next = names[(idx + 1) % names.length];
+      shapeBtn.dataset.shape = next;
+      shapeBtn.replaceChildren(makeShapeIcon(next, 22));
+    };
     const themeBtn = document.createElement("button");
     themeBtn.type = "button";
     themeBtn.dataset.expAction = "theme";
     themeBtn.setAttribute("aria-label", t(lang(), "theme"));
     themeBtn.appendChild(createSvgIcon("moon", 22));
     themeBtn.onclick = () => ipcRenderer.send("mod:setCfg", { theme: "material-you" });
-    bar.append(settingsBtn, snowBtn2, themeBtn);
+    bar.append(settingsBtn, snowBtn2, shapeBtn, themeBtn);
     document.body.appendChild(bar);
   }
   const snowBtn = bar.querySelector('[data-exp-action="snow"]');
   if (snowBtn) snowBtn.setAttribute("aria-pressed", String(currentCfg.newYear !== false));
+}
+function syncExpressiveLoader() {
+  const want = isExpressiveTheme(currentCfg.theme) && !currentCfg.reduceMotion && Boolean(document.body);
+  const el = document.getElementById(EXP_LOADER_ID);
+  if (!want) {
+    if (el) el.remove();
+    return;
+  }
+  if (!el) {
+    const loader = document.createElement("div");
+    loader.id = EXP_LOADER_ID;
+    loader.setAttribute("aria-hidden", "true");
+    loader.dataset.visible = "0";
+    document.body.appendChild(loader);
+  }
+}
+function setExpressiveLoaderVisible(visible) {
+  const el = document.getElementById(EXP_LOADER_ID);
+  if (el) el.dataset.visible = visible ? "1" : "0";
 }
 function ensureModUi() {
   try {
@@ -6664,6 +6785,7 @@ function ensureModUi() {
     ensureSheetObserver();
     newYearOverlay.sync();
     syncShortsOrnaments();
+    syncExpressiveLoader();
     syncExpressiveToolbar();
     syncDiscordActivity();
     const mini = document.querySelector("ytd-mini-guide-renderer #items") || document.querySelector("ytd-mini-guide-renderer");
@@ -7032,8 +7154,15 @@ if (document.readyState === "loading") {
 } else {
   startLoop();
 }
-window.addEventListener("yt-navigate-finish", () => ensureModUi());
-window.addEventListener("popstate", () => ensureModUi());
+window.addEventListener("yt-navigate-start", () => setExpressiveLoaderVisible(true));
+window.addEventListener("yt-navigate-finish", () => {
+  setExpressiveLoaderVisible(false);
+  ensureModUi();
+});
+window.addEventListener("popstate", () => {
+  setExpressiveLoaderVisible(true);
+  ensureModUi();
+});
 contextBridge.exposeInMainWorld("ytModApi", {
   getCfg: () => ipcRenderer.invoke("mod:getCfg"),
   setCfg: (patch) => ipcRenderer.send("mod:setCfg", patch),
