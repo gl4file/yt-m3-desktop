@@ -2614,10 +2614,10 @@ var require_expressive = __commonJS({
       100% { transform: scale(1); }
     }
     /* Account avatar + notification icon get expressive containers */
-    ${S} #avatar-btn { border-radius: ${r.squircle} !important; transition: transform 300ms ${t2.spatialFast}, border-radius 340ms ${t2.springSoft} !important; }
+    ${S} #avatar-btn { border-radius: ${r.squircle} !important; transition: transform 300ms ${t2.spatialFast} !important; }
     ${S} #avatar-btn:hover { transform: scale(1.06) !important; }
     ${S} #avatar-btn:active { transform: scale(0.92) !important; }
-    ${S} ytd-notification-topbar-button-renderer button { transition: transform 300ms ${t2.spatialFast}, border-radius 340ms ${t2.springSoft} !important; }
+    ${S} ytd-notification-topbar-button-renderer button { transition: transform 300ms ${t2.spatialFast} !important; }
     ${S} ytd-notification-topbar-button-renderer button:hover { transform: scale(1.08) !important; }
     /* Description expand/collapse springs open */
     ${S} ytd-watch-metadata #description { transition: background-color 240ms ${t2.emphasized} !important; }
@@ -2672,8 +2672,8 @@ var require_expressive = __commonJS({
     ${S} segmented-like-dislike-button-view-model:hover { transform: scale(1.04) !important; }
     ${S} segmented-like-dislike-button-view-model:active { transform: scale(0.97) !important; }
     ${S} segmented-like-dislike-button-view-model:has(button[aria-pressed="true"]) { background: var(--m3-exp-primary-container) !important; }
-    ${S} segmented-like-dislike-button-view-model button { transition: transform 280ms ${t2.spatialFast}, background-color 200ms ${t2.emphasized}, border-radius 320ms ${t2.springSoft} !important; }
-    ${S} segmented-like-dislike-button-view-model button:active { transform: scale(0.88) !important; border-radius: 18px 8px 18px 8px !important; }
+    ${S} segmented-like-dislike-button-view-model button { transition: transform 280ms ${t2.spatialFast}, background-color 200ms ${t2.emphasized} !important; }
+    ${S} segmented-like-dislike-button-view-model button:active { transform: scale(0.88) !important; }
     /* Comment engagement count: shared mod font + tonal ink (no system grey) */
     ${S} ytd-comment-engagement-bar span.style-scope {
       font-family: var(--m3-font, Roboto, Arial, sans-serif) !important;
@@ -3793,7 +3793,7 @@ function scheduleIconSync() {
         stampEmptyYtIcons();
         replaceYouTubeLogoWithM3();
         syncFallbackRail();
-        tintPopups();
+        scheduleDeferredStyles();
       }
       syncShortsOrnaments();
       cleanVideoAds();
@@ -3802,6 +3802,20 @@ function scheduleIconSync() {
   };
   iconSyncRaf = requestAnimationFrame(fire);
   iconPassTimer = setTimeout(fire, 60);
+}
+var deferredStylesScheduled = false;
+function scheduleDeferredStyles() {
+  if (deferredStylesScheduled) return;
+  deferredStylesScheduled = true;
+  const run = () => {
+    deferredStylesScheduled = false;
+    try {
+      tintPopups();
+    } catch {
+    }
+  };
+  if (typeof requestIdleCallback === "function") requestIdleCallback(run, { timeout: 120 });
+  else setTimeout(run, 16);
 }
 function closeStalePopupsOnTileMenu(ev) {
   const target = ev.target instanceof Element ? ev.target : null;
@@ -3874,7 +3888,10 @@ function replaceMenuIconsWithM3() {
   for (const item of items) {
     const key = detectMenuIconKey(item);
     if (!key) continue;
-    const shape = item.querySelector(".yt-icon-shape > div") || item.querySelector("#content-icon yt-icon") || item.querySelector("#endpoint yt-icon");
+    const shape = item.querySelector(".yt-icon-shape > div") || item.querySelector("#content-icon yt-icon") || item.querySelector("#endpoint yt-icon") || // Polymer sometimes leaves an EMPTY span.yt-icon-shape (iconset not
+    // ready): the bell menu then renders text with NO icon at all. Stamp
+    // our glyph straight into that empty span instead of skipping.
+    item.querySelector("span.yt-icon-shape");
     if (!shape) continue;
     const shapeHost = shape.tagName && shape.tagName.toLowerCase() === "yt-icon" ? shape.querySelector(":scope > div") || shape.querySelector(":scope > span") || shape : shape;
     if (shapeHost.querySelector && shapeHost.querySelector("img") && !shapeHost.querySelector(":is(svg,span).m3-yt-icon")) continue;

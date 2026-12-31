@@ -1079,13 +1079,14 @@ function scheduleIconSync() {
         ensureAvatarClipDefs();
         // Priority pass first (likes/comments/Shorts), then the full sweep.
         // A fresh comments sheet stamps ~100 buttons; doing the whole page
-        // first delayed visible icons by hundreds of ms.
+        // first delayed visible icons by hundreds of ms. Deferred work runs
+        // on the next frame so first paint after a Shorts scroll is instant.
         replacePriorityIcons();
         replaceYouTubeIconsWithM3();
         stampEmptyYtIcons();
         replaceYouTubeLogoWithM3();
         syncFallbackRail();
-        tintPopups();
+        scheduleDeferredStyles();
       }
       syncShortsOrnaments();
       cleanVideoAds();
@@ -1095,6 +1096,22 @@ function scheduleIconSync() {
   };
   iconSyncRaf = requestAnimationFrame(fire);
   iconPassTimer = setTimeout(fire, 60);
+}
+
+let deferredStylesScheduled = false;
+// Tinting/ornaments touch style on many nodes; keep them off the priority
+// path so Shorts scrolling paints icons first, chrome catches up next frame.
+function scheduleDeferredStyles() {
+  if (deferredStylesScheduled) return;
+  deferredStylesScheduled = true;
+  const run = () => {
+    deferredStylesScheduled = false;
+    try {
+      tintPopups();
+    } catch {}
+  };
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 120 });
+  else setTimeout(run, 16);
 }
 
 // Clicking a video tile's "⋮" must never leave the notifications dropdown
@@ -1184,7 +1201,11 @@ function replaceMenuIconsWithM3() {
     const shape =
       item.querySelector('.yt-icon-shape > div') ||
       item.querySelector('#content-icon yt-icon') ||
-      item.querySelector('#endpoint yt-icon');
+      item.querySelector('#endpoint yt-icon') ||
+      // Polymer sometimes leaves an EMPTY span.yt-icon-shape (iconset not
+      // ready): the bell menu then renders text with NO icon at all. Stamp
+      // our glyph straight into that empty span instead of skipping.
+      item.querySelector('span.yt-icon-shape');
     if (!shape) continue;
     // `<yt-icon>` hosts stamp the glyph into its inner div/span; replace there.
     const shapeHost = shape.tagName && shape.tagName.toLowerCase() === 'yt-icon' ? (shape.querySelector(':scope > div') || shape.querySelector(':scope > span') || shape) : shape;
